@@ -14,9 +14,9 @@ abstract class CameraMixin {
     @ModifyArgs(method="update", at=@At(value="INVOKE",
         target="Lnet/minecraft/client/render/Camera;setRotation(FF)V", ordinal=0))
     private void amd$angle(Args args) {
-        if (active() && mode == 1) {
-            args.set(0, baseYaw + Options.ROTATION.value);
-            args.set(1, (float)Options.ANGLE.value);
+        if (Pointer.canControl()) {
+            args.set(0, cameraYaw());
+            args.set(1, mode==1 ? (float)Options.ANGLE.value : orbitPitch);
         }
     }
 

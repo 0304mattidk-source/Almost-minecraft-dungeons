@@ -152,13 +152,13 @@ public final class Veil {
                 vec3 tint = mix(vec3(0.72,0.87,1.14),vec3(1.19,1.09,0.92),warm);
                 vec3 grade = mix(vec3(lum),rgb,1.14)*tint;
                 grade += vec3(0.012,0.024,0.064)*(1.0-lum);
-                grade += vec3(0.14,0.057,0.012)*pow(amdTorch,3.0)*lum;
+                grade += vec3(0.45,0.17,0.028)*pow(amdTorch,5.0)*(lum+.18);
                 float rangeToHero = distance(amdPosition,amdFocus);
                 float pool = 1.0-smoothstep(0.0,5.5,rangeToHero);
                 grade *= mix(vec3(0.78,0.84,0.99),vec3(1.30,1.19,1.04),pool);
                 grade += vec3(0.054,0.031,0.009)*pool;
                 float mist = smoothstep(8.0,56.0,length(amdPosition))*amdLight.y;
-                grade = mix(grade,vec3(0.22,0.36,0.55),mist);
+                grade = mix(grade,vec3(0.29,0.43,0.63),mist);
                 grade *= 1.0 - amdLight.z*(1.0-sun)*0.46;
                 fragColor.rgb = mix(rgb,clamp(grade,0.0,1.0),amdLight.x);
             }

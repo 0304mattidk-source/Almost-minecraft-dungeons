@@ -16,6 +16,10 @@ abstract class MouseMixin {
             p.changeLookDirection(dx,dy);
             return;
         }
-        Pointer.move(dx,dy);
+        if (AdventureClient.mode==2) {
+            double gain=Options.SENSITIVITY.value*.15/35;
+            AdventureClient.baseYaw+=(float)(dx*gain);
+            AdventureClient.orbitPitch=Math.clamp(AdventureClient.orbitPitch+(float)(dy*gain),-82f,85f);
+        } else Pointer.move(dx,dy);
     }
 }

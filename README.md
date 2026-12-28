@@ -8,12 +8,16 @@ Et uofficielt Fabric-mod til **Minecraft Java 1.21.1** med egne bevægelses- og 
 2. Hent JAR-filen fra [Releases](https://github.com/0304mattidk-source/Almost-minecraft-dungeons/releases) og læg den sammen med Fabric API i mappen `mods`.
 3. I multiplayer installeres begge mods også på Fabric-serveren. Genstart spillet og serveren.
 
+## Frit tredjepersonskamera
+
+Du starter i fri tredjeperson, når du går ind i en verden. Drej musen for at se dig omkring uden at dreje en stillestående figur. Figuren vender i den retning, du går. Den lille prik over figuren viser, hvor du sigter, når du angriber, placerer blokke eller bruger et våben.
+
 ## Taster
 
 | Tast | Funktion |
 | --- | --- |
-| V | Skift mellem skråt kamera, frit tredjepersonskamera og den oprindelige visning |
-| WASD | Bevæg dig i forhold til skærmen i skrå visning |
+| V | Skift fra frit kamera til skråt kamera, dernæst oprindelig visning og tilbage til frit kamera |
+| WASD | Bevæg dig i forhold til skærmen i begge modkameraer |
 | Mus | Flyt markøren frit i skrå visning. Drej kameraet i fri visning |
 | R | Dash i bevægelsesretningen eller fremad, hvis du står stille |
 | ↑ / ↓ | Zoom ind og ud i de to kameratilstande |
@@ -29,9 +33,9 @@ Tryk **V** for at åbne den skrå visning. Markøren følger musen i hele spilvi
 
 ## Interface
 
-Den nye hotbar viser de ni normale pladser i midten, liv til venstre og dash til højre. Den er aktiv i alle normale kameravisninger. Lyseblå og orange streger viser rustning og sult. Den lilla bjælke viser XP.
+Minecraft tegner selv hotbar, liv, rustning, sult og XP. Dashmåleren vises kun under nedkøling. Justér dens placering under **Visning**.
 
-Åbn **O** for at tilpasse kamera, effekter og interface. Klik på en fane eller tryk Tab. Træk i skyderne eller brug piletasterne til at ændre en værdi. R nulstiller den aktive fane. Esc lukker menuen. Slå **Eventyrbjælke** fra under Interface for at bruge den normale hotbar.
+Åbn **O** og vælg en fane med musen eller Tab. Træk i skyderne eller brug piletasterne. R nulstiller den aktive fane. Esc lukker menuen.
 
 Du kan ændre tasterne i Minecrafts tastaturindstillinger. Lokale valg gemmes i `config/amd-client.properties`. Zoom og vinkler kan justeres, mens du spiller. Rulningen er synlig i tredjeperson og for andre spillere med moddet. Et dash giver ingen usårlighed.
 
@@ -54,20 +58,23 @@ Brug JDK 21. Kør `./gradlew clean build` på Linux/macOS eller `gradlew.bat cle
 
 MIT-licens. Projektet er uafhængigt af Mojang og Microsoft.
 
-## Kamera og grafik i 0.4
+## Kamera og grafik i 0.5
 
 **O → Kamera → Udton blokke** er slået til som standard. Hver blok mellem kameraet og spilleren får sin egen grad af gennemsigtighed. Ved bevægelse toner blokkene gradvist ind og ud. De mest gennemsigtige blokke kan passeres af musemarkøren, men Minecraft kontrollerer stadig rækkevidde og fri sigtelinje fra spilleren.
 
-Under **O → Grafik** kan du ændre fem lokale indstillinger.
+Under **O → Grafik** og **O → Visning** kan du ændre effekterne lokalt. Shaderen behandler verdenen før Minecraft tegner brugerfladen.
 
 | Indstilling | Standard | Virkning |
 | --- | --- | --- |
 | Lysstyrke | 80 % | Blander Minecrafts normale terrænfarver med varme højlys, blålige skygger og blødt lys ved spilleren. Vælg 0 for at slå farveeffekten fra. |
 | Dis | 45 % | Blålig dis over fjerne blokke |
+| Glød | 65 % | Spreder lys fra f.eks. lanterner over omgivelserne |
+| Kontaktskygge | 70 % | Bruger billedets dybde til at fremhæve hjørner og samlinger |
+| Vignet | 45 % | Toner kanterne af billedet mørkere |
 | Skygger | 45 % | Mørkere flader på skyggesiden af blokkene |
 | Område | 3 | Bredden af området med blokudtoning |
 | Synlighed | 15 % | Minimum for hvor synlig en ellers massiv blok forbliver, fra 5 til 45 % |
 
-Både udtoning og lys gælder for de to modkameraer. Effekterne bruger Minecrafts standardrendering og er slået fra med Sodium eller Iris. Ressourcepakker med egne terrænshadere kan give konflikter. Kister og andre separat tegnede objekter kan stadig dække figuren. Ved mange lag kan gennemsigtigheden lægge sig oven i hinanden. Det ekstra arbejde med at tegne delvist gennemsigtige blokke kan påvirke billedhastigheden.
+Både udtoning og lys gælder for de to modkameraer. Effekterne bruger Minecrafts standardrendering og er slået fra med Sodium eller Iris. Ressourcepakker med egne terrænshadere kan give konflikter. Kister og andre separat tegnede objekter kan stadig dække figuren. Ved mange lag kan gennemsigtigheden lægge sig oven i hinanden. Udtoning og efterbehandling kan påvirke billedhastigheden. Ved lav FPS kan du prøve at sætte lysstyrke til 0 og slå Udton blokke fra.
 
 Grafikken er tegnet til moddet med udgangspunkt i brugerens skærmbilleder. Se også [den officielle præsentation](https://www.minecraft.net/en-us/about-dungeons-ii) og [opdelingen af UI-lag i Default-Dungeons](https://github.com/Faithful-Pack/Default-Dungeons/tree/dungeons-latest/Content/UI/Materials/HotBar). Ingen filer fra Default-Dungeons følger med. Kør eventuelt `node design/paint.mjs` med Inkscape og DejaVu Sans installeret for at genskabe PNG-filerne. Skriften Liberation Sans Bold følger med under SIL Open Font License i `assets/almost_minecraft_dungeons/font/license.txt`.

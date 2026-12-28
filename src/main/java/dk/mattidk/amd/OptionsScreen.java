@@ -11,9 +11,9 @@ final class OptionsScreen extends Screen {
     private static final Options[][] PAGES = {
         {ZOOM, ANGLE, ROTATION, SENSITIVITY, FADE},
         {HIGHLIGHT, ACTIONS, ROLL, PARTICLES, DENSITY},
-        {HOTBAR, HUD, OFFSET}, {LIGHT, HAZE, SHADE, WIDTH, OPACITY}
+        {HUD, OFFSET, WIDTH, OPACITY, SHADE}, {LIGHT, BLOOM, CONTACT, VIGNETTE, HAZE}
     };
-    private static final int GOLD = 0xffff8c35, INK = 0xff08151f, WHITE = 0xfff1f8ff;
+    private static final int GOLD = 0xffff8c35, WHITE = 0xfff1f8ff;
     private int tab, row;
     private boolean dragging;
     private int track() { return divider()-Math.min(126,span()/4); }
@@ -41,7 +41,7 @@ final class OptionsScreen extends Screen {
     private int divider() { return left() + span()*64/100; }
     private int top() { return Math.max(40, height/2 - 80); }
     private int step() { return Math.min(30,(height-78)/5); }
-    private Text label(String id) { return AdventureBar.type(Text.translatable("amd." + id)); }
+    private Text label(String id) { return Text.translatable("amd." + id); }
     private Options current() { return PAGES[tab][row]; }
     private void select(int page) { tab = Math.floorMod(page,4); row = 0; }
     private void change(int d) {
@@ -70,70 +70,102 @@ final class OptionsScreen extends Screen {
         if (button != 0 && button != 1) return false;
         if (y < 29 && x >= left() && x < left()+span()) select((int)((x-left())*4/span()));
         else if (y > height-26) {
-            if (x < left()+82) close();
-            else if (x > width-left()-116) reset();
+            if (x >= left() && x < left()+82) close();
+            else if (x > width-left()-116 && x<width-left()) reset();
         } else if (x >= left() && x <= divider()-8 && y >= top() && y < top()+step()*PAGES[tab].length) {
             row = (int)((y-top())/step());
-            if (button==0 && current().max!=1 && x>=track()-3 && x<=divider()-45) {
+            if (button==0 && current().max!=1 && x>=track()-5 && x<=divider()-43) {
                 dragging=true;
                 slide(x);
             } else if (x >= divider()-43 || current().max == 1 || button == 1)
-                change(button == 1 || x < divider()-54 ? -1 : 1);
+                change(button == 1 ? -1 : 1);
         }
         return true;
     }
 
-    @Override public void render(DrawContext g, int mx, int my, float delta) {
-        AdventureBar.art(g,"sky",0,0,width,height);
-        g.fill(0,0,width,27,0xf4070a10);
-        int l = left(), right = width-l, split = divider();
-        for (int i=0;i<4;i++) {
+    // Draw in integral GUI pixels. A recessed control reverses the lit edges.
+    private void panel(DrawContext g,int x,int y,int w,int h,int face,int light,int dark,boolean inset) {
+        int upper=inset?dark:light, lower=inset?light:dark;
+        g.fill(x+1,y,x+w-1,y+h,0xff040a12);
+        g.fill(x,y+1,x+w,y+h-1,0xff040a12);
+        g.fill(x+1,y+1,x+w-1,y+h-1,face);
+        g.fill(x+1,y+1,x+w-1,y+2,upper);
+        g.fill(x+1,y+2,x+2,y+h-2,upper);
+        g.fill(x+1,y+h-3,x+w-1,y+h-1,lower);
+        g.fill(x+w-2,y+2,x+w-1,y+h-2,lower);
+    }
+
+    private void button(DrawContext g,int x,int y,int w,int h,Text text,boolean hot,boolean pressed) {
+        panel(g,x,y,w,h,pressed?0xffa24516:hot?0xff49748a:0xff2a4156,
+            pressed?0xffffa542:hot?0xffb3eaf0:0xff65879d,pressed?0xff68230e:0xff122332,pressed);
+        g.drawCenteredTextWithShadow(textRenderer,text,x+w/2,y+h/2-5+(pressed?1:0),pressed?0xffffefb8:WHITE);
+    }
+
+    private void slider(DrawContext g,Options o,int cy,int end,boolean sel) {
+        int a=track(), b=divider()-48;
+        int knob=a+(b-a)*(o.value-o.min)/(o.max-o.min);
+        int color=sel?0xffffab38:0xff52c8c0;
+        panel(g,a-4,cy-5,b-a+8,11,0xff0a1521,0xff465f73,0xff050d15,true);
+        g.fill(a-1,cy-2,knob+1,cy+2,color);
+        g.fill(a-1,cy-2,knob+1,cy-1,sel?0xffffe495:0xffa6fff2);
+        for(int i=1;i<5;i++){
+            int notch=a+(b-a)*i/5;
+            g.fill(notch,cy+1,notch+1,cy+3,0x99061219);
+        }
+        panel(g,knob-5,cy-8,11,17,sel?0xffffd477:0xffc7dce5,0xffffffff,
+              sel?0xffad5c1a:0xff647d90,sel&&dragging);
+        for(int i=-1;i<=1;i+=2)g.fill(knob+i,cy-3,knob+i+1,cy+3,sel?0xffa86326:0xff677c91);
+        panel(g,end-26,cy-8,29,17,0xff101e2b,0xff466179,0xff050a14,true);
+        g.drawCenteredTextWithShadow(textRenderer,Integer.toString(o.value),end-12,cy-4,sel?0xffffd67f:WHITE);
+    }
+
+    private void toggle(DrawContext g,Options o,int cy,int end){
+        panel(g,end-36,cy-8,39,17,o.on()?0xff118f70:0xff3d4656,
+                o.on()?0xff41e3af:0xff8292a5,0xff071624,true);
+        int x=o.on()?end-13:end-35;
+        panel(g,x,cy-7,15,15,0xffdce9ef,0xffffffff,0xff788c9f,false);
+        g.fill(x+6,cy-3,x+9,cy+2,0xff7c91a0);
+        g.drawCenteredTextWithShadow(textRenderer,Text.translatable(o.on()?"options.on":"options.off"),
+            end-56,cy-4,o.on()?0xff83ffce:0xffbbc6d8);
+    }
+
+    @Override public void render(DrawContext g,int mx,int my,float delta) {
+        GuiArt.art(g,"sky",0,0,width,height);
+        int l=left(), right=width-l, split=divider(), base=top(), h=step();
+        g.fill(0,0,width,31,0xb4040913);
+        for(int i=0;i<4;i++){
             int a=l+span()*i/4, b=l+span()*(i+1)/4;
-            if (tab==i) {
-                g.fillGradient(a,0,b,27,0x00201808,0x8856311b);
-                g.fill(a+4,25,b-4,27,GOLD);
-            }
-            g.drawCenteredTextWithShadow(textRenderer,label("tab"+i),(a+b)/2,10,i==tab ? WHITE : 0xff99aab3);
+            button(g,a+1,4,b-a-2,23,label("tab"+i),mx>=a&&mx<b&&my<29,tab==i);
         }
-        int base = top(), h = step();
-        g.fill(split-5,base,split-3,base+h*5,0x70365b6c);
-        g.fill(split-5,base+row*h,split-3,base+(row+1)*h,WHITE);
-        for (int i=0; i<PAGES[tab].length; i++) {
-            var o = PAGES[tab][i];
-            int y = base+h*i, cy = y+h/2-5, end = split-15;
-            boolean hover = mx>=l && mx<split-8 && my>=y && my<y+h;
-            g.fill(l,y,split-9,y+h-2,hover ? 0x85456171 : 0x59041724);
-            if (row==i) {
-                g.fillGradient(l,y,split-9,y+h-2,0x646e3716,0x30160e09);
-                g.drawBorder(l,y,split-9-l,h-2,GOLD);
-                g.drawBorder(l+1,y+1,split-11-l,h-4,GOLD);
+        panel(g,l-3,base-4,split-l-2,5*h+6,0xff081524,0xff3e576d,0xff040a10,true);
+        for(int i=0;i<PAGES[tab].length;i++){
+            var o=PAGES[tab][i];
+            int y=base+h*i, cy=y+h/2-1;
+            boolean hot=mx>=l&&mx<split-8&&my>=y&&my<y+h, sel=row==i;
+            panel(g,l,y,split-l-8,h-2,hot?0xff37546b:sel?0xff493328:0xff1a3043,
+                sel?0xfffca344:0xff486477,sel?0xff973f19:0xff0d1d2b,false);
+            if(sel) {
+                g.drawBorder(l,y,split-l-8,h-2,GOLD);
+                g.fill(l+3,cy-3,l+5,cy+4,GOLD);
+                g.fill(l+5,cy-1,l+7,cy+2,0xffffda8f);
             }
-            g.drawTextWithShadow(textRenderer,label(o.name()),l+7,cy,WHITE);
-            if (o.max==1) {
-                AdventureBar.art(g,o.on()?"on":"off",end-32,cy-2,32,12);
-                g.drawCenteredTextWithShadow(textRenderer,AdventureBar.type(Text.translatable(o.on()?"options.on":"options.off")),end-50,cy,WHITE);
-            } else {
-                int start=track(), stop=split-48;
-                int knob=start+(stop-start)*(o.value-o.min)/(o.max-o.min);
-                g.fill(start,cy+2,stop,cy+6,0xff04111c);
-                g.fill(start,cy+3,knob,cy+5,i==row?GOLD:0xff7fccde);
-                g.fillGradient(knob-2,cy-2,knob+2,cy+10,WHITE,0xff8ca6b7);
-                g.fillGradient(end-26,cy-3,end,cy+11,0xff476276,0xff1a3342);
-                g.drawCenteredTextWithShadow(textRenderer,AdventureBar.type(Text.literal(Integer.toString(o.value))),end-13,cy,WHITE);
-            }
+            g.drawTextWithShadow(textRenderer,label(o.name()),l+10,cy-4,sel?0xffffdfac:WHITE);
+            if(o.max==1) toggle(g,o,cy,split-16);
+            else slider(g,o,cy,split-16,sel);
         }
-        g.fillGradient(split+4,base,right,base+5*h,0xa5061724,0xe3020710);
-        g.fill(split+12,base+23,right-9,base+24,0x80548391);
-        for (int a : new int[]{split+4,right-1}) for (int b : new int[]{base,base+5*h-1}) {
-            g.fill(a-2,b-2,a+3,b+3,0xff79919a);
-            g.fill(a-1,b-1,a+2,b+2,INK);
+        int x=split+3,w=right-x;
+        panel(g,x,base-4,w,5*h+6,0xff0b1b2c,0xff536f81,0xff040b14,false);
+        panel(g,x+5,base+2,w-10,23,0xff142b3e,0xff334d61,0xff06101b,true);
+        g.drawCenteredTextWithShadow(textRenderer,label(current().name()),x+w/2,base+9,0xffffc067);
+        g.drawTextWrapped(textRenderer,label(current().name()+".help"),x+11,base+33,w-22,0xffc9deea);
+        int foot=base+5*h-15;
+        for(int i=0;i<4;i++) {
+            int dx=x+w/2-17+i*10;
+            g.fill(dx,foot,dx+5,foot+5,0xff020914);
+            g.fill(dx+1,foot+1,dx+4,foot+4,i==tab?GOLD:0xff41617a);
         }
-        g.drawBorder(split+4,base,right-split-4,5*h,0xff375563);
-        g.fill(split+4,base,split+21,base+2,GOLD);
-        g.drawTextWithShadow(textRenderer,label(current().name()),split+12,base+10,0xffffbf72);
-        g.drawTextWrapped(textRenderer,label(current().name()+".help"),split+12,base+29,right-split-19,0xffc6d9e3);
-        g.fill(0,height-25,width,height,INK);
-        g.drawTextWithShadow(textRenderer,label("back"),l,height-16,WHITE);
-        g.drawTextWithShadow(textRenderer,label("reset"),right-textRenderer.getWidth(label("reset")),height-16,WHITE);
+        g.fill(0,height-27,width,height,0xa0030810);
+        button(g,l,height-24,82,21,label("back"),mx>=l&&mx<l+82&&my>height-26,false);
+        button(g,right-116,height-24,116,21,label("reset"),mx>right-116&&mx<right&&my>height-26,false);
     }
 }

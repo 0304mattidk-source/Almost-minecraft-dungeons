@@ -14,6 +14,12 @@ abstract class ClientMixin {
         if (entity == Pointer.highlighted && Pointer.enabled() && Options.HIGHLIGHT.on()) cir.setReturnValue(true);
     }
 
+    @Inject(method="doAttack",at=@At("HEAD"))
+    private void amd$attack(CallbackInfoReturnable<Boolean> ci) { Pointer.faceTarget(); }
+
+    @Inject(method="doItemUse",at=@At("HEAD"))
+    private void amd$use(CallbackInfo ci) { Pointer.faceTarget(); }
+
     @Inject(method="handleInputEvents", at=@At(value="INVOKE",
         target="Lnet/minecraft/client/network/ClientPlayerInteractionManager;stopUsingItem(Lnet/minecraft/entity/player/PlayerEntity;)V"))
     private void amd$shoot(CallbackInfo ci) { Pointer.release(); }

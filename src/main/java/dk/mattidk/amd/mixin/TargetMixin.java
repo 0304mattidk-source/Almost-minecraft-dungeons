@@ -17,6 +17,11 @@ abstract class TargetMixin {
         else Pointer.highlighted = null;
     }
 
+    @Inject(method="renderWorld", at=@At(value="INVOKE",
+        target="Lnet/minecraft/client/render/WorldRenderer;render(Lnet/minecraft/client/render/RenderTickCounter;ZLnet/minecraft/client/render/Camera;Lnet/minecraft/client/render/GameRenderer;Lnet/minecraft/client/render/LightmapTextureManager;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
+        shift=At.Shift.AFTER))
+    private void amd$finish(CallbackInfo ci) { dk.mattidk.amd.Finish.draw(); }
+
     @Inject(method="bobView", at=@At("HEAD"), cancellable=true)
     private void amd$steady(CallbackInfo ci) {
         if (Pointer.enabled()) ci.cancel();

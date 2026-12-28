@@ -6,8 +6,8 @@ import java.io.IOException;
 import net.fabricmc.loader.api.FabricLoader;
 
 public enum Options {
-    LIGHT(80,0,100,5), HAZE(45,0,100,5), SHADE(45,0,100,5), WIDTH(3,1,6,1), OPACITY(15,5,45,5), FADE(1), ZOOM(8,2,16,1), ANGLE(48,20,80,2), ROTATION(0,-180,180,15),
-    SENSITIVITY(35,5,150,5), HIGHLIGHT(1), ACTIONS(1), HOTBAR(1),
+    LIGHT(80,0,100,5), HAZE(45,0,100,5), SHADE(45,0,100,5), WIDTH(3,1,6,1), OPACITY(15,5,45,5), FADE(1), ZOOM(6,2,16,1), ANGLE(48,20,80,2), ROTATION(0,-180,180,15),
+    SENSITIVITY(35,5,150,5), HIGHLIGHT(1), ACTIONS(1), BLOOM(65,0,100,5), CONTACT(70,0,100,5), VIGNETTE(45,0,100,5),
     ROLL(1), PARTICLES(1), DENSITY(2,1,8,1), HUD(1), OFFSET(68,10,140,2);
 
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("amd-client.properties");

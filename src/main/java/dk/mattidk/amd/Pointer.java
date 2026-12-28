@@ -15,8 +15,13 @@ public final class Pointer {
     public static MobEntity highlighted;
     public static boolean enabled() {
         var c = MinecraftClient.getInstance();
-        return active() && mode == 1 && c.currentScreen == null && !c.player.isSleeping()
-            && !c.player.hasVehicle() && !c.player.isSpectator();
+        return canControl() && c.currentScreen==null;
+    }
+
+    public static boolean canControl() {
+        var c=MinecraftClient.getInstance();
+        return active() && !c.player.isSleeping()
+            && !c.player.hasVehicle() && !c.player.isSpectator() && !c.player.isFallFlying() && !c.player.isSwimming();
     }
 
     public static void move(double dx, double dy) {
@@ -33,7 +38,10 @@ public final class Pointer {
         var c = MinecraftClient.getInstance();
         var camera = c.gameRenderer.getCamera();
         if (!camera.isReady()) return;
-        move(0,0);
+        if(mode==2) {
+            x=0;
+            y=-.085*c.getWindow().getScaledHeight();
+        } else move(0,0);
         var p = c.player;
         var eyes = p.getEyePos();
         double k = 2 * Math.tan(Math.toRadians(fov * .5)) / c.getWindow().getScaledHeight();
@@ -77,10 +85,27 @@ public final class Pointer {
             if (wall.getType() == HitResult.Type.MISS || wall.getBlockPos().equals(block.getBlockPos())) hit = block;
         }
         c.crosshairTarget = hit;
+        if(mode==2 && !aiming() && !forcing) return;
         var d = point.subtract(eyes);
         float yaw = (float)Math.toDegrees(Math.atan2(-d.x,d.z));
         p.setYaw(p.getYaw() + MathHelper.wrapDegrees(yaw - p.getYaw()));
         p.setPitch((float)-Math.toDegrees(Math.atan2(d.y, d.horizontalLength())));
+    }
+
+    private static boolean forcing;
+    public static boolean aiming() {
+        var c=MinecraftClient.getInstance();
+        return c.player.isUsingItem() || c.options.useKey.isPressed() || c.options.attackKey.isPressed();
+    }
+
+    public static void faceTarget() {
+        if(mode!=2 || !enabled()) return;
+        var c=MinecraftClient.getInstance();
+        var p=c.player;
+        forcing=true;
+        try { c.gameRenderer.updateCrosshairTarget(1); }
+        finally { forcing=false; }
+        p.networkHandler.sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(p.getYaw(),p.getPitch(),p.isOnGround()));
     }
 
     public static void release() {
