@@ -1,0 +1,30 @@
+name: Build Fabric release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew clean build
+      - name: Upload mod to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" build/libs/*.jar
+          else
+            gh release create "$GITHUB_REF_NAME" build/libs/*.jar --verify-tag --prerelease --title "Almost Minecraft Dungeons $GITHUB_REF_NAME · Fabric 1.21.1" --notes-file RELEASE.md
+          fi
