@@ -6,7 +6,7 @@ import static org.lwjgl.opengl.GL32.*;
 /** World-only post processing. The HUD is drawn after the colour buffer is restored. */
 public final class Finish {
     private static int vao, glow, resolve, width, height, output, highlights, scene, depth;
-    private static boolean failed;
+    static boolean failed;
     private static final String VERT = """
         #version 150
         out vec2 uv;
@@ -38,7 +38,7 @@ public final class Finish {
             result=vec4(c*.25,shafts(uv,texture(depth,uv).r));
         }
         """;
-    private static final String RESOLVE = HEADER+"""
+    private static final String RESOLVE = HEADER+Cave.GLSL+"""
         uniform vec4 sunEffects;
         uniform vec4 sunDir;
         uniform vec3 sunOrigin;
@@ -85,7 +85,7 @@ public final class Finish {
             float dy=clamp(path.y*reach/max(length(path),.001)*.105,-3.,3.);
             float mean=abs(dy)<.001?1.0:(1.0-exp(-dy))/dy;
             float density=clamp(exp(-.105*(sunOrigin.y-1.0))*mean,.1,1.55);
-            float fog=1.0-exp(-reach*density*.023*sunEffects.w*sunDir.z);
+            float fog=1.0-exp(-reach*density*.0065*sunEffects.w*sunDir.z);
             vec3 haze=mix(vec3(.29,.41,.62),vec3(.62,.72,.83),sunDir.y*.65);
             c=mix(c,haze,fog);
             vec3 sunlight=mix(vec3(1,.59,.22),vec3(1,.93,.72),sunDir.y);
@@ -95,7 +95,7 @@ public final class Finish {
             c*=1.0-settings.z*corners*vec3(.64,.53,.34);
             vec3 film=c*c*(3.0-2.0*c);
             c=mix(c,film,.29)+vec3(.009,.014,.028)*(1.0-c);
-            result=vec4(mix(src,c,settings.w),1);
+            result=vec4(mix(src,c,settings.w)*caveVisibility(path),1);
         }
         """;
 
@@ -135,7 +135,7 @@ public final class Finish {
     }
 
     public static void draw() {
-        if(failed || !Veil.VANILLA || !AdventureClient.active() || Options.LIGHT.value==0) return;
+        if(failed || (!Veil.lighting() && !Cave.active)) return;
         var target=MinecraftClient.getInstance().getFramebuffer();
         int w=target.textureWidth,h=target.textureHeight;
         if(w<4 || h<4 || !target.useDepthAttachment) return;
@@ -189,6 +189,8 @@ public final class Finish {
             glViewport(0,0,w,h);
             glUseProgram(resolve);
             Sun.bind(resolve,true);
+            LocalLight.bindCave(resolve);
+            Cave.bind(resolve);
             glUniform4f(glGetUniformLocation(resolve,"settings"),Options.BLOOM.value*.01f,
                 Options.CONTACT.value*.01f,Options.VIGNETTE.value*.01f,Options.LIGHT.value*.01f);
             glDrawArrays(GL_TRIANGLES,0,3);

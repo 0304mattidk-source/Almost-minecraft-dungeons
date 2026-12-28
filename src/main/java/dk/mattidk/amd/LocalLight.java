@@ -23,8 +23,7 @@ public final class LocalLight {
 
     public static void update(Camera camera) {
         ready=false;
-        if(!Veil.VANILLA || !AdventureClient.active() || Options.LIGHT.value==0 ||
-                (Options.LAMPS.value==0 && Options.SHADOW.value==0)) {
+        if(!Cave.active && (!Veil.lighting() || (Options.LAMPS.value==0 && Options.SHADOW.value==0))) {
             base=null;
             return;
         }
@@ -90,6 +89,12 @@ public final class LocalLight {
         glBindTexture(GL_TEXTURE_3D,texture);
         glTexSubImage3D(GL_TEXTURE_3D,0,0,0,0,SIZE,SIZE,SIZE,GL_RED,GL_UNSIGNED_BYTE,solids);
         glActiveTexture(unit);
+    }
+
+    public static void bindCave(int program) {
+        glUniform1i(glGetUniformLocation(program,"caveGrid"),6);
+        glUniform4f(glGetUniformLocation(program,"caveCamera"),(float)offset.x,(float)offset.y,(float)offset.z,
+            ready && Cave.active ? 1f:0f);
     }
 
     public static void bind(int volume,int grid,int lights,int mood) {

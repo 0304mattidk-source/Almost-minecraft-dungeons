@@ -20,8 +20,17 @@ public final class Veil {
     private static Vec3d origin=Vec3d.ZERO, focus=Vec3d.ZERO;
     private static BlockPos base=BlockPos.ORIGIN;
 
+    public static boolean shaders() {
+        var c=MinecraftClient.getInstance();
+        return VANILLA && Options.SHADERS.on() && c.world!=null && c.player!=null;
+    }
+
+    public static boolean lighting() {
+        return shaders() && Options.LIGHT.value>0;
+    }
+
     public static boolean enabled() {
-        return VANILLA && supported && Options.FADE.on() && AdventureClient.active();
+        return shaders() && supported && !Finish.failed && Options.FADE.on() && AdventureClient.active();
     }
 
     public static boolean pass(BlockPos pos) {
@@ -29,13 +38,14 @@ public final class Veil {
     }
 
     public static void update(Camera camera) {
+        Cave.update(camera);
         Sun.update(camera);
         LocalLight.update(camera);
         long now=System.nanoTime();
         float seconds=Math.min(.09f,(now-last)*1e-9f);
         last=now;
         visible=false;
-        if (AdventureClient.active()) {
+        if (lighting()) {
             var player=MinecraftClient.getInstance().player;
             focus=player.getLerpedPos(camera.getLastTickDelta()).subtract(camera.getPos());
         }
@@ -96,7 +106,7 @@ public final class Veil {
         glUniform4f(loc,(float)(origin.x-base.getX()),(float)(origin.y-base.getY()),
             (float)(origin.z-base.getZ()),visible?(overlay?2:transparent?3:1):0);
         glUniform3f(center,(float)focus.x,(float)focus.y,(float)focus.z);
-        glUniform3f(light,AdventureClient.active()?Options.LIGHT.value*.01f:0,
+        glUniform3f(light,lighting()?Options.LIGHT.value*.01f:0,
             Options.HAZE.value*.01f,Options.SHADE.value*.01f);
         if(overlay) {
             com.mojang.blaze3d.systems.RenderSystem.enableBlend();
@@ -158,11 +168,12 @@ public final class Veil {
                 float warm = max(sun*smoothstep(0.08,0.58,lum),amdTorch*amdTorch);
                 vec3 tint = mix(vec3(0.72,0.87,1.14),vec3(1.19,1.09,0.92),warm);
                 vec3 grade = mix(vec3(lum),rgb,1.14)*tint;
-                grade += vec3(0.012,0.024,0.064)*(1.0-lum);
+                grade += vec3(0.012,0.024,0.064)*(1.0-lum)*(1.0-.75*sunDir.z*amdSky);
                 grade += vec3(0.45,0.17,0.028)*pow(amdTorch,5.0)*(lum+.18);
                 float rangeToHero = distance(amdPosition,amdFocus);
-                float pool = (1.0-smoothstep(0.0,6.0,rangeToHero))*amdMood.y;
-                float dusk=amdMood.x*(1.0-pool)*(1.0-.76*amdTorch);
+                float outdoor=smoothstep(.42,.97,amdSky)*sunDir.z;
+                float pool=amdMood.y*(1.0-.96*outdoor)/(1.0+.18*rangeToHero*rangeToHero);
+                float dusk=amdMood.x*(1.0-.90*outdoor)*(1.0-pool)*(1.0-.76*amdTorch);
                 grade=mix(grade,grade*vec3(.52,.75,1.14)+vec3(.009,.021,.065),dusk);
                 grade *= mix(vec3(0.78,0.84,0.99),vec3(1.30,1.19,1.04),pool);
                 grade += vec3(0.054,0.031,0.009)*pool;
@@ -170,10 +181,12 @@ public final class Veil {
                 grade=illuminate(grade,normal,amdSky);
                 float hazeBand=1.0-smoothstep(-1.0,4.0,amdPosition.y-amdFocus.y);
                 float mist = (smoothstep(8.0,56.0,length(amdPosition))+
-                    .26*hazeBand*smoothstep(5.0,18.0,rangeToHero))*amdLight.y;
+                    .13*hazeBand*smoothstep(6.0,32.0,rangeToHero))*amdLight.y*.70;
                 grade = mix(grade,vec3(0.29,0.43,0.63),mist);
                 grade *= 1.0 - amdLight.z*(1.0-sun)*0.46;
-                fragColor.rgb = mix(rgb,clamp(grade,0.0,1.0),amdLight.x);
+                // Preserve the vanilla fog colour at the render horizon.
+                float terrainWeight=1.0-smoothstep(min(FogStart,FogEnd*.64),FogEnd,vertexDistance);
+                fragColor.rgb = mix(rgb,clamp(grade,0.0,1.0),amdLight.x*terrainWeight);
             }
         }
         """;

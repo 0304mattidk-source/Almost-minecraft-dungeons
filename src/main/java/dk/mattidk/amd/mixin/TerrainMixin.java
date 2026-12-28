@@ -25,7 +25,7 @@ abstract class TerrainMixin {
     // Draw the faded faces after opaque entities, keeping the underlying depth intact.
     @Inject(method="renderLayer",at=@At("HEAD"),require=0)
     private void amd$ghost(RenderLayer layer,double x,double y,double z,Matrix4f view,Matrix4f projection,CallbackInfo ci) {
-        if(!Veil.visible || layer!=RenderLayer.getTranslucent()) return;
+        if(!Veil.visible || dk.mattidk.amd.Cave.active || layer!=RenderLayer.getTranslucent()) return;
         Veil.overlay=true;
         try {
             renderLayer(RenderLayer.getSolid(),x,y,z,view,projection);

@@ -58,7 +58,11 @@ Brug JDK 21. Kør `./gradlew clean build` på Linux/macOS eller `gradlew.bat cle
 
 MIT-licens. Projektet er uafhængigt af Mojang og Microsoft.
 
-## Kamera og grafik i 0.7
+## Kamera og grafik i 0.8
+
+**O → Grafik → Alle shaders** styrer alle moddens shader-effekter. Slå kontakten fra for at bruge Minecrafts normale rendering og kamerakollision. Kameraet kan stadig drejes frit, og dine skyderværdier bevares.
+
+I mørke huler med loft bruger modkameraerne et sort område omkring det synlige rum. Moddet følger synslinjen fra spillerens øjne til den tegnede overflade. Massive blokke afskærmer andre rum. Beregningen er lokal i et felt på 24 × 24 × 24 blokke. Områder ved kanten bliver gradvist sorte, og detaljer som trapper, glas og hegn behandles ikke som massive vægge.
 
 **O → Kamera → Udton blokke** er slået til som standard. Hver blok mellem kameraet og spilleren får sin egen grad af gennemsigtighed. Ved bevægelse toner blokkene gradvist ind og ud. De mest gennemsigtige blokke kan passeres af musemarkøren, men Minecraft kontrollerer stadig rækkevidde og fri sigtelinje fra spilleren.
 
@@ -87,8 +91,8 @@ Under **O → Sol**, **O → Grafik**, **O → Lys** og **O → Visning** kan du
 
 De ekstra lyskilder ændrer kun det gengivne terræn. De ændrer hverken spillets lysniveauer eller hvor monstre kan dukke op. Shaderen vælger op til seks nærliggende lys i et område på 24 × 24 × 24 blokke. Massive blokke kan skærme for lokale lyskilder. Ved mange lyskilder kan lyset skifte, når du går. Slå både **Lyskilder** og **Slagskygger** ned på 0 for at spare beregninger.
 
-Solens vinkel følger tiden i verdenen. Regn dæmper solen, og solstrålerne slukker om natten. Moddet beregner lokale skygger fra blade og massive blokke i et felt på 32 × 25 × 32 blokke omkring spilleren. Det simulerer de små åbninger i løvet med et mønster. Blokke uden for feltet, figurer og detaljer som hegn kaster ikke præcise solskygger. Strålerne beregnes i halv opløsning ved at følge synslinjen gennem sollys og skygge. Overgangen ved kanten af området er gradvis.
+Solens vinkel følger tiden i verdenen. Regn dæmper solen, og solstrålerne slukker om natten. Moddet beregner lokale skygger fra blade og massive blokke i et felt på 32 × 25 × 32 blokke omkring spilleren. Det simulerer de små åbninger i løvet med et mønster. Blokke uden for feltet, figurer og detaljer som hegn kaster ikke præcise solskygger. Strålerne beregnes i halv opløsning ved at følge synslinjen gennem sollys og skygge. Direkte sollys fortsætter uden for feltet, mens lokale skygger toner ud. Solstrålerne bliver synlige tæt ved forhindringer og dæmpes under åben himmel.
 
-Både udtoning og lys gælder for de to modkameraer. Effekterne bruger Minecrafts standardrendering og er slået fra med Sodium eller Iris. Ressourcepakker med egne terrænshadere kan give konflikter. Kister og andre separat tegnede objekter kan stadig dække figuren. Ved mange lag kan gennemsigtigheden lægge sig oven i hinanden. Udtoning og efterbehandling kan påvirke billedhastigheden. Ved lav FPS kan du prøve at sætte lysstyrke til 0 og slå Udton blokke fra.
+Lyset virker i alle kameravisninger, også i første person. Blokudtoning og huleafgrænsning gælder kun for de to modkameraer. Effekterne bruger Minecrafts standardrendering og er slået fra med Sodium eller Iris. Ressourcepakker med egne terrænshadere kan give konflikter. Kister og andre separat tegnede objekter kan stadig dække figuren. Ved mange lag kan gennemsigtigheden lægge sig oven i hinanden. Udtoning og efterbehandling kan påvirke billedhastigheden. Ved lav FPS kan du sænke solkvaliteten eller slå Alle shaders fra.
 
 Grafikken er tegnet til moddet med udgangspunkt i brugerens skærmbilleder. Se også [den officielle præsentation](https://www.minecraft.net/en-us/about-dungeons-ii) og [opdelingen af UI-lag i Default-Dungeons](https://github.com/Faithful-Pack/Default-Dungeons/tree/dungeons-latest/Content/UI/Materials/HotBar). Ingen filer fra Default-Dungeons følger med. Kør eventuelt `node design/paint.mjs` med Inkscape og DejaVu Sans installeret for at genskabe PNG-filerne. Skriften Liberation Sans Bold følger med under SIL Open Font License i `assets/almost_minecraft_dungeons/font/license.txt`.

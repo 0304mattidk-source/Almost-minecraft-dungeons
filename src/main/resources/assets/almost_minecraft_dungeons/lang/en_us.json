@@ -68,7 +68,7 @@
   "amd.SUN": "Sunlight %",
   "amd.SUN.help": "Terrain lighting follows the sun and dims in rain.",
   "amd.RAYS": "Sun rays %",
-  "amd.RAYS.help": "Light shafts in the air through gaps and trees.",
+  "amd.RAYS.help": "Sun shafts near gaps and leaves. Open areas receive even light.",
   "amd.DAPPLE": "Leaf light %",
   "amd.DAPPLE.help": "Dappled sunlight through leaves. Zero gives even shade.",
   "amd.FOG": "Air haze %",
@@ -76,5 +76,7 @@
   "amd.SOFT": "Softness %",
   "amd.SOFT.help": "Soften sun shadows. Set to 0 for sharp edges.",
   "amd.QUALITY": "Sun quality",
-  "amd.QUALITY.help": "1 is fastest. 2 is standard. 3 gives finer shafts and shadows."
+  "amd.QUALITY.help": "1 is fastest. 2 is standard. 3 gives finer shafts and shadows.",
+  "amd.SHADERS": "All shaders",
+  "amd.SHADERS.help": "Toggle lighting, fog and block fading in all views. Your slider values are preserved."
 }

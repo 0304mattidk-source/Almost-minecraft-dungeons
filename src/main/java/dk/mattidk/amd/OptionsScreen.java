@@ -11,7 +11,7 @@ final class OptionsScreen extends Screen {
     private static final Options[][] PAGES = {
         {ZOOM, ANGLE, ROTATION, SENSITIVITY, FADE},
         {HIGHLIGHT, ACTIONS, ROLL, PARTICLES, DENSITY},
-        {HUD, OFFSET, WIDTH, OPACITY, SHADE}, {LIGHT, BLOOM, CONTACT, VIGNETTE, HAZE},
+        {HUD, OFFSET, WIDTH, OPACITY, SHADE}, {SHADERS, LIGHT, BLOOM, CONTACT, VIGNETTE, HAZE},
         {LAMPS, SHADOW, DUSK, HERO, QUALITY},
         {SUN, RAYS, DAPPLE, FOG, SOFT}
     };
@@ -42,7 +42,8 @@ final class OptionsScreen extends Screen {
     private int span() { return width - left()*2; }
     private int divider() { return left() + span()*64/100; }
     private int top() { return Math.max(40, height/2 - 80); }
-    private int step() { return Math.min(30,(height-78)/5); }
+    private int rows() { return Math.max(5,PAGES[tab].length); }
+    private int step() { return Math.min(30,(height-78)/rows()); }
     private Text label(String id) { return Text.translatable("amd." + id); }
     private Options current() { return PAGES[tab][row]; }
     private void select(int page) { tab = Math.floorMod(page,PAGES.length); row = 0; }
@@ -139,7 +140,7 @@ final class OptionsScreen extends Screen {
             int a=l+span()*i/PAGES.length, b=l+span()*(i+1)/PAGES.length;
             button(g,a+1,4,b-a-2,23,label("tab"+i),mx>=a&&mx<b&&my<29,tab==i);
         }
-        panel(g,l-3,base-4,split-l-2,5*h+6,0xff081524,0xff3e576d,0xff040a10,true);
+        panel(g,l-3,base-4,split-l-2,rows()*h+6,0xff081524,0xff3e576d,0xff040a10,true);
         for(int i=0;i<PAGES[tab].length;i++){
             var o=PAGES[tab][i];
             int y=base+h*i, cy=y+h/2-1;
@@ -156,11 +157,11 @@ final class OptionsScreen extends Screen {
             else slider(g,o,cy,split-16,sel);
         }
         int x=split+3,w=right-x;
-        panel(g,x,base-4,w,5*h+6,0xff0b1b2c,0xff536f81,0xff040b14,false);
+        panel(g,x,base-4,w,rows()*h+6,0xff0b1b2c,0xff536f81,0xff040b14,false);
         panel(g,x+5,base+2,w-10,23,0xff142b3e,0xff334d61,0xff06101b,true);
         g.drawCenteredTextWithShadow(textRenderer,label(current().name()),x+w/2,base+9,0xffffc067);
         g.drawTextWrapped(textRenderer,label(current().name()+".help"),x+11,base+33,w-22,0xffc9deea);
-        int foot=base+5*h-15;
+        int foot=base+rows()*h-15;
         for(int i=0;i<PAGES.length;i++) {
             int dx=x+w/2-22+i*10;
             g.fill(dx,foot,dx+5,foot+5,0xff020914);

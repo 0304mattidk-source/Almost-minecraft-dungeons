@@ -68,7 +68,7 @@
   "amd.SUN": "Sollys %",
   "amd.SUN.help": "Sollys på terrænet følger tiden på dagen og dæmpes i regn.",
   "amd.RAYS": "Solstråler %",
-  "amd.RAYS.help": "Lysstråler i luften gennem åbninger og trækroner.",
+  "amd.RAYS.help": "Solstråler tæt ved åbninger og løv. På åbne flader er lyset jævnt.",
   "amd.DAPPLE": "Bladlys %",
   "amd.DAPPLE.help": "Små lyspletter fra solen gennem løv. Nul giver jævn skygge.",
   "amd.FOG": "Dis i luften %",
@@ -76,5 +76,7 @@
   "amd.SOFT": "Blødhed %",
   "amd.SOFT.help": "Blødgør kanten af solskygger. Vælg 0 for skarpe kanter.",
   "amd.QUALITY": "Solkvalitet",
-  "amd.QUALITY.help": "1 er hurtigst. 2 er standard. 3 giver finere stråler og skygger."
+  "amd.QUALITY.help": "1 er hurtigst. 2 er standard. 3 giver finere stråler og skygger.",
+  "amd.SHADERS": "Alle shaders",
+  "amd.SHADERS.help": "Slå moddens lys, dis og blokudtoning til eller fra i alle kameraer. Dine værdier gemmes."
 }

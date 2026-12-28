@@ -18,13 +18,13 @@ public final class Sun {
     private static boolean lit;
 
     public static void view(Matrix4f view,Matrix4f projection) {
-        if(lit) inverse.set(projection).mul(view).invert();
+        if(lit || Cave.active) inverse.set(projection).mul(view).invert();
     }
 
     public static void update(Camera camera) {
         var c=MinecraftClient.getInstance();
         lit=false;
-        if(!Veil.VANILLA || !AdventureClient.active() || Options.LIGHT.value==0
+        if(!Veil.lighting() || Cave.active
                 || !c.world.getDimension().hasSkyLight() || c.world.getDimension().hasCeiling()) {
             base=null;
             return;
@@ -33,6 +33,8 @@ public final class Sun {
         float angle=c.world.getSkyAngleRadians(delta);
         float elevation=(float)Math.cos(angle);
         strength=Math.clamp((elevation-.025f)*4f,0f,1f)*(1-.9f*c.world.getRainGradient(delta));
+        float sky=c.world.getLightLevel(net.minecraft.world.LightType.SKY,BlockPos.ofFloored(c.player.getEyePos()));
+        strength*=Math.clamp(sky/9f,0f,1f);
         if(strength<=0) { base=null; return; }
         var center=c.player.getBlockPos();
         if(base==null || !base.isWithinDistance(center,2) || AdventureClient.tick-last>=3
@@ -103,7 +105,9 @@ public final class Sun {
         }
         vec2 sunUV(vec3 p) { return vec2(dot(p.xy,vec2(sunDir.y,-sunDir.x)),p.z); }
         float sunBounds(vec3 p) {
-            return 1.0-smoothstep(11.0,15.0,max(max(abs(p.x),abs(p.z)),abs(sunUV(p).x)));
+            vec2 margin=max(abs(p.xz),abs(sunUV(p)));
+            vec2 factor=1.0-smoothstep(vec2(6.0),vec2(15.0),margin);
+            return factor.x*factor.y;
         }
         float sunSample(vec2 coord,float d) {
             vec2 z=texture(sunDepth,vec3(clamp(coord/32.0+.5,.001,.999),0)).rg;
@@ -119,30 +123,46 @@ public final class Sun {
         vec3 sunlight(vec3 rgb,vec3 n,vec3 relative,float sky,float torch) {
             if(sunDir.z<=0.0 || sunDir.w<=0.0) return rgb;
             vec3 p=relative+sunOrigin+n*.043;
-            float weight=sunBounds(p)*sunDir.z*sunDir.w*smoothstep(.08,.72,sky);
+            float weight=sunDir.z*sunDir.w*smoothstep(.08,.85,sky);
+            float local=sunBounds(p);
             if(weight<.001) return rgb;
             vec2 st=sunUV(p);
             float d=dot(p.xy,sunDir.xy);
-            float light=sunSample(st,d);
-            if(sunEffects.y>0.0) {
-                float radius=.24*sunEffects.y;
-                int count=sunQuality*3;
-                vec2 tap=vec2(1,0);
-                for(int i=0;i<count;i++){
-                    tap=mat2(-.737,.676,-.676,-.737)*tap;
-                    light+=sunSample(st+tap*radius*sqrt((float(i)+.5)/float(count)),d);
+            float light=1.0;
+            if(local>.001){
+                light=sunSample(st,d);
+                if(sunEffects.y>0.0) {
+                    float radius=.24*sunEffects.y;
+                    int count=sunQuality*3;
+                    vec2 tap=vec2(1,0);
+                    for(int i=0;i<count;i++){
+                        tap=mat2(-.737,.676,-.676,-.737)*tap;
+                        light+=sunSample(st+tap*radius*sqrt((float(i)+.5)/float(count)),d);
+                    }
+                    light/=float(count+1);
                 }
-                light/=float(count+1);
             }
+            // Only occlusion fades with map coverage. Daylight itself has no range cutoff.
+            light=mix(1.0,light,local);
             float face=max(0.0,dot(n.xy,sunDir.xy));
             vec3 cold=rgb*vec3(.48,.62,.81)+vec3(.013,.026,.057);
             vec3 gold=mix(vec3(1.0,.53,.20),vec3(1.0,.91,.65),sunDir.y);
-            vec3 bright=rgb+gold*(rgb+.10)*(.52*face+.08);
+            vec3 bright=rgb+gold*(rgb+.10)*(.24*face+.025);
             return mix(rgb,mix(cold,bright,light),weight*(1.0-.65*torch));
         }
         """;
     public static final String AIR=COMMON+"""
         uniform mat4 sunInverse;
+        // Shafts require a nearby caster above the sample. Empty sky contributes
+        // no local scattering, even on a long sight line over flat ground.
+        float cover(vec2 st,float d,float height) {
+            vec2 z=texture(sunDepth,vec3(clamp(st/32.0+.5,.001,.999),0)).rg;
+            // Convert depth back to world height, so grazing light cannot
+            // mistake a neighbouring patch of flat ground for a tall occluder.
+            float caster=max(z.r,z.g);
+            float rise=caster*sunDir.y-st.x*sunDir.x-height;
+            return smoothstep(.24,1.65,rise)*smoothstep(.2,1.0,caster-d);
+        }
         float shafts(vec2 coord,float depthValue) {
             if(sunDir.z<=0.0 || sunEffects.z<=0.0) return 0.0;
             vec4 endpoint=sunInverse*vec4(coord*2.0-1.0,depthValue*2.0-1.0,1.0);
@@ -156,15 +176,21 @@ public final class Sun {
             for(int i=0;i<count;i++){
                 float dist=(float(i)+jitter)*stepSize;
                 vec3 p=sunOrigin+dir*dist;
-                float gain=sunBounds(p)*smoothstep(.2,2.0,dist);
+                float gain=sunBounds(p)*smoothstep(.7,3.2,dist)*(1.0-smoothstep(10.0,20.0,dist));
                 if(gain>0.0) {
                     float density=exp(-.10*max(0.0,p.y-1.0)-.022*dist);
-                    float visible=sunSample(sunUV(p),dot(p.xy,sunDir.xy));
-                    sum+=gain*density*visible*visible;
+                    vec2 st=sunUV(p);
+                    float d=dot(p.xy,sunDir.xy);
+                    float visible=sunSample(st,d);
+                    if(visible<=0.0) continue;
+                    float a=6.2831853*fract(float(i)*.618034+jitter);
+                    vec2 tap=vec2(cos(a),sin(a))*(1.1+1.6*fract(float(i)*.417));
+                    float shelter=max(cover(st,d,p.y),max(cover(st+tap,d,p.y),cover(st-tap,d,p.y)));
+                    sum+=gain*density*visible*visible*shelter;
                 }
             }
             float phase=.75+.65*max(dot(dir.xy,sunDir.xy),0.0);
-            return min(1.0,sum*stepSize*.131*phase*sunDir.z*sunEffects.z);
+            return min(1.0,sum*stepSize*.108*phase*sunDir.z*sunEffects.z);
         }
         """;
 }
