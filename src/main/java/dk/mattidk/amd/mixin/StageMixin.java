@@ -9,9 +9,12 @@ import org.spongepowered.asm.mixin.injection.*;
 abstract class StageMixin {
     @ModifyVariable(method="load", at=@At("STORE"), index=5)
     private static String amd$terrain(String source, ShaderStage.Type type, String name) {
-        if (type != ShaderStage.Type.FRAGMENT || !Veil.terrain(name)) return source;
-        String patched = source.replace("void main() {", Veil.MAIN);
-        if (name.equals("rendertype_solid")) Veil.supported = !patched.equals(source);
-        return patched;
+        if (!Veil.VANILLA || !Veil.terrain(name)) return source;
+        String main="void main() {";
+        if (type==ShaderStage.Type.VERTEX) {
+            return source.replace(main,Veil.VERTEX);
+        }
+        if (name.equals("rendertype_solid")) Veil.supported=source.contains(main);
+        return source.contains(main) ? source.replace(main,Veil.FRAGMENT)+Veil.FINISH : source;
     }
 }

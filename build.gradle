@@ -2,7 +2,7 @@ plugins {
     id 'fabric-loom' version '1.10.5'
 }
 
-version = '0.3.0+1.21.1'
+version = '0.4.0+1.21.1'
 group = 'dk.mattidk'
 
 dependencies {
@@ -25,3 +25,10 @@ tasks.register('checkDash', JavaExec) {
     mainClass = 'dk.mattidk.amd.DashTest'
 }
 check.dependsOn checkDash
+
+tasks.register('checkFade', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.output + sourceSets.main.output
+    mainClass = 'dk.mattidk.amd.FadeTest'
+}
+check.dependsOn checkFade

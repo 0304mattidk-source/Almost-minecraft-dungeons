@@ -11,7 +11,7 @@ final class OptionsScreen extends Screen {
     private static final Options[][] PAGES = {
         {ZOOM, ANGLE, ROTATION, SENSITIVITY, FADE},
         {HIGHLIGHT, ACTIONS, ROLL, PARTICLES, DENSITY},
-        {HOTBAR, HUD, OFFSET}
+        {HOTBAR, HUD, OFFSET}, {LIGHT, HAZE, SHADE, WIDTH, OPACITY}
     };
     private static final int GOLD = 0xffff8c35, INK = 0xff08151f, WHITE = 0xfff1f8ff;
     private int tab, row;
@@ -43,7 +43,7 @@ final class OptionsScreen extends Screen {
     private int step() { return Math.min(30,(height-78)/5); }
     private Text label(String id) { return AdventureBar.type(Text.translatable("amd." + id)); }
     private Options current() { return PAGES[tab][row]; }
-    private void select(int page) { tab = Math.floorMod(page,3); row = 0; }
+    private void select(int page) { tab = Math.floorMod(page,4); row = 0; }
     private void change(int d) {
         var o = current();
         o.adjust(o.max == 1 ? (o.on() ? -1 : 1) : d);
@@ -68,7 +68,7 @@ final class OptionsScreen extends Screen {
 
     @Override public boolean mouseClicked(double x, double y, int button) {
         if (button != 0 && button != 1) return false;
-        if (y < 29 && x >= left() && x < left()+span()) select((int)((x-left())*3/span()));
+        if (y < 29 && x >= left() && x < left()+span()) select((int)((x-left())*4/span()));
         else if (y > height-26) {
             if (x < left()+82) close();
             else if (x > width-left()-116) reset();
@@ -87,8 +87,8 @@ final class OptionsScreen extends Screen {
         AdventureBar.art(g,"sky",0,0,width,height);
         g.fill(0,0,width,27,0xf4070a10);
         int l = left(), right = width-l, split = divider();
-        for (int i=0;i<3;i++) {
-            int a=l+span()*i/3, b=l+span()*(i+1)/3;
+        for (int i=0;i<4;i++) {
+            int a=l+span()*i/4, b=l+span()*(i+1)/4;
             if (tab==i) {
                 g.fillGradient(a,0,b,27,0x00201808,0x8856311b);
                 g.fill(a+4,25,b-4,27,GOLD);

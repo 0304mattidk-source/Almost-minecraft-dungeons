@@ -3,45 +3,103 @@ package dk.mattidk.amd;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.world.RaycastContext;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import org.lwjgl.BufferUtils;
+import static org.lwjgl.opengl.GL33.*;
 
 public final class Veil {
-    private static final boolean VANILLA = !FabricLoader.getInstance().isModLoaded("sodium")
+    public static final boolean VANILLA = !FabricLoader.getInstance().isModLoaded("sodium")
         && !FabricLoader.getInstance().isModLoaded("iris");
-    public static boolean supported;
-    public static float depth, radius;
-    private static float amount;
+    public static boolean supported, overlay, visible;
     private static long last;
+    private static int texture;
+    private static final int SIZE=32;
+    private static final java.nio.ByteBuffer grid=BufferUtils.createByteBuffer(SIZE*SIZE*SIZE);
+    private static final java.util.Map<BlockPos,Float> fades=new java.util.HashMap<>();
+    private static Vec3d origin=Vec3d.ZERO, focus=Vec3d.ZERO;
+    private static BlockPos base=BlockPos.ORIGIN;
 
     public static boolean enabled() {
         return VANILLA && supported && Options.FADE.on() && AdventureClient.active();
     }
 
+    public static boolean pass(BlockPos pos) {
+        return visible && fades.getOrDefault(pos,0f)>.45f;
+    }
+
     public static void update(Camera camera) {
-        long now = System.nanoTime();
-        float step = Math.min(1, (now-last)/155000000f);
-        last = now;
+        long now=System.nanoTime();
+        float seconds=Math.min(.09f,(now-last)*1e-9f);
+        last=now;
+        visible=false;
+        if (AdventureClient.active()) {
+            var player=MinecraftClient.getInstance().player;
+            focus=player.getLerpedPos(camera.getLastTickDelta()).subtract(camera.getPos());
+        }
         if (!enabled()) {
-            amount = radius = 0;
+            fades.clear();
             return;
         }
-        var c = MinecraftClient.getInstance();
-        var p = c.player;
-        var pos = camera.getPos();
-        var eyes = p.getCameraPosVec(camera.getLastTickDelta());
-        depth = (float)pos.distanceTo(eyes) - .22f;
-        boolean blocked = false;
-        for (double offset : new double[]{0, -.85, -1.42}) {
-            if (c.world.raycast(new RaycastContext(pos,eyes.add(0,offset,0),
-                    RaycastContext.ShapeType.VISUAL,RaycastContext.FluidHandling.NONE,p))
-                    .getType() == HitResult.Type.BLOCK) {
-                blocked = true;
-                break;
-            }
+        var c=MinecraftClient.getInstance();
+        var eye=c.player.getCameraPosVec(camera.getLastTickDelta());
+        origin=camera.getPos();
+        var axis=eye.subtract(origin).normalize();
+        double distance=origin.distanceTo(eye);
+        base=BlockPos.ofFloored(origin.lerp(eye,.5)).add(-16,-16,-16);
+        // Keep individual fade history in world coordinates when the camera moves.
+        fades.replaceAll((pos,v)->Math.max(0,v-seconds*3.5f));
+        int pad=Options.WIDTH.value+1;
+        for(var cursor:BlockPos.iterate(BlockPos.ofFloored(origin).add(-pad,-pad,-pad),
+                BlockPos.ofFloored(eye).add(pad,pad,pad))) {
+            if (axis.y<=0 && cursor.getY()<c.player.getBlockY()) continue;
+            var relative=cursor.toCenterPos().subtract(origin);
+            double z=relative.dotProduct(axis);
+            if(z<-.8 || z>distance-.05) continue;
+            double radius=1.1+Options.WIDTH.value*z/Math.max(1,distance);
+            double lateral=Math.sqrt(Math.max(0,relative.lengthSquared()-z*z));
+            if(lateral>=radius || c.world.getBlockState(cursor).isAir()) continue;
+            float target=FadeMath.target(lateral,radius,Options.OPACITY.value);
+            float old=fades.getOrDefault(cursor,0f);
+            float next=Math.min(target,old+seconds*9f);
+            if(next>old) fades.put(cursor.toImmutable(),next);
         }
-        amount = Math.clamp(amount + (blocked ? step : -step),0f,1f);
-        radius = amount*amount*(3-2*amount)*Math.clamp(3.2f/Math.max(1,depth),.18f,.52f);
+        fades.values().removeIf(v->v<=0);
+        if(fades.isEmpty()) return;
+        org.lwjgl.system.MemoryUtil.memSet(grid,0);
+        for(var entry:fades.entrySet()) {
+            var p=entry.getKey().subtract(base);
+            int x=p.getX(), y=p.getY(), z=p.getZ();
+            if((x|y|z)<0 || (x|y|z)>=SIZE) continue;
+            grid.put(x+SIZE*(y+SIZE*z),(byte)Math.round(entry.getValue()*255));
+        }
+        int unit=glGetInteger(GL_ACTIVE_TEXTURE);
+        glActiveTexture(GL_TEXTURE7);
+        if(texture==0) {
+            texture=glGenTextures();
+            glBindTexture(GL_TEXTURE_3D,texture);
+            glTexParameteri(GL_TEXTURE_3D,GL_TEXTURE_MIN_FILTER,GL_NEAREST);
+            glTexParameteri(GL_TEXTURE_3D,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
+            glTexImage3D(GL_TEXTURE_3D,0,GL_R8,SIZE,SIZE,SIZE,0,GL_RED,GL_UNSIGNED_BYTE,0L);
+        }
+        glBindTexture(GL_TEXTURE_3D,texture);
+        glTexSubImage3D(GL_TEXTURE_3D,0,0,0,0,SIZE,SIZE,SIZE,GL_RED,GL_UNSIGNED_BYTE,grid);
+        glActiveTexture(unit);
+        visible=true;
+    }
+
+    public static void bind(int loc,int sampler,int light,int center,boolean transparent) {
+        glUniform1i(sampler,7);
+        glUniform4f(loc,(float)(origin.x-base.getX()),(float)(origin.y-base.getY()),
+            (float)(origin.z-base.getZ()),visible?(overlay?2:transparent?3:1):0);
+        glUniform3f(center,(float)focus.x,(float)focus.y,(float)focus.z);
+        glUniform3f(light,AdventureClient.active()?Options.LIGHT.value*.01f:0,
+            Options.HAZE.value*.01f,Options.SHADE.value*.01f);
+        if(overlay) {
+            com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+            com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+            com.mojang.blaze3d.systems.RenderSystem.depthMask(false);
+        }
     }
 
     public static boolean terrain(String name) {
@@ -49,15 +107,61 @@ public final class Veil {
             || name.equals("rendertype_cutout_mipped") || name.equals("rendertype_translucent");
     }
 
-    // Screen-door transparency keeps the depth buffer correct for solid terrain.
-    public static final String MAIN = """
+    public static final String VERTEX="""
         uniform vec4 amdVeil;
+        out vec3 amdPosition;
+        out float amdTorch;
         void main() {
-            if (amdVeil.w > 0.0 && gl_FragCoord.w * amdVeil.z > 1.0) {
-                vec2 d = (gl_FragCoord.xy - amdVeil.xy) / amdVeil.w;
-                float coverage = smoothstep(0.70, 1.0, length(d));
-                float noise = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-                if (noise >= coverage) discard;
+            if (amdVeil.w == 2.0 && any(greaterThan(abs(ChunkOffset + amdVeil.xyz - vec3(8.0)), vec3(25.0)))) {
+                gl_Position = vec4(2.0,2.0,2.0,1.0);
+                return;
             }
+            amdPosition = Position + ChunkOffset;
+            amdTorch = float(UV2.x) / 240.0;
+        """;
+
+    public static final String FRAGMENT="""
+        in vec3 amdPosition;
+        in float amdTorch;
+        uniform vec4 amdVeil;
+        uniform vec3 amdLight;
+        uniform vec3 amdFocus;
+        uniform sampler3D amdGrid;
+        void amdSurface() {
+        """;
+
+    public static final String FINISH="""
+
+        void main() {
+            vec3 normal = normalize(cross(dFdx(amdPosition), dFdy(amdPosition)));
+            float fade = 0.0;
+            if (amdVeil.w > 0.0) {
+                ivec3 cell = ivec3(floor(amdPosition + amdVeil.xyz - normal * 0.002));
+                if (all(greaterThanEqual(cell, ivec3(0))) && all(lessThan(cell, ivec3(32))))
+                    fade = texelFetch(amdGrid, cell, 0).r;
+                if (amdVeil.w == 1.0 && fade > 0.0) discard;
+                if (amdVeil.w == 2.0 && fade == 0.0) discard;
+            }
+            amdSurface();
+            fragColor.a *= 1.0 - fade;
+            if (amdLight.x > 0.0) {
+                vec3 rgb = fragColor.rgb;
+                float lum = dot(rgb, vec3(0.2126,0.7152,0.0722));
+                float sun = max(dot(normal,normalize(vec3(-0.4,0.82,0.4))),0.0);
+                float warm = max(sun*smoothstep(0.08,0.58,lum),amdTorch*amdTorch);
+                vec3 tint = mix(vec3(0.72,0.87,1.14),vec3(1.19,1.09,0.92),warm);
+                vec3 grade = mix(vec3(lum),rgb,1.14)*tint;
+                grade += vec3(0.012,0.024,0.064)*(1.0-lum);
+                grade += vec3(0.14,0.057,0.012)*pow(amdTorch,3.0)*lum;
+                float rangeToHero = distance(amdPosition,amdFocus);
+                float pool = 1.0-smoothstep(0.0,5.5,rangeToHero);
+                grade *= mix(vec3(0.78,0.84,0.99),vec3(1.30,1.19,1.04),pool);
+                grade += vec3(0.054,0.031,0.009)*pool;
+                float mist = smoothstep(8.0,56.0,length(amdPosition))*amdLight.y;
+                grade = mix(grade,vec3(0.22,0.36,0.55),mist);
+                grade *= 1.0 - amdLight.z*(1.0-sun)*0.46;
+                fragColor.rgb = mix(rgb,clamp(grade,0.0,1.0),amdLight.x);
+            }
+        }
         """;
 }

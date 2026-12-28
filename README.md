@@ -50,14 +50,24 @@ Serveren kontrollerer ventetiden og spillerens tilstand. Dash er blokeret under 
 
 ## Byg med Gradle Wrapper
 
-Brug JDK 21. Kør `./gradlew clean build` på Linux/macOS eller `gradlew.bat clean build` på Windows. Opgaven `checkDash` afprøver retninger og diagonal hastighed. Den færdige JAR ligger i `build/libs/`.
+Brug JDK 21. Kør `./gradlew clean build` på Linux/macOS eller `gradlew.bat clean build` på Windows. Opgaven `checkDash` afprøver retninger og diagonal hastighed. `checkFade` tester synlighedsgrænser og overgangen fra centrum til kant. Den færdige JAR ligger i `build/libs/`.
 
 MIT-licens. Projektet er uafhængigt af Mojang og Microsoft.
 
-## Kamera og grafik i 0.3
+## Kamera og grafik i 0.4
 
-**O → Kamera → Udton blokke** er slået til som standard. I begge modkameraer toner terrænet mellem dig og kameraet ud i et blødt afgrænset felt. I feltets klare midte kan markøren pege gennem taget. Minecraft kontrollerer stadig rækkevidde og fri sigtelinje fra spilleren.
+**O → Kamera → Udton blokke** er slået til som standard. Hver blok mellem kameraet og spilleren får sin egen grad af gennemsigtighed. Ved bevægelse toner blokkene gradvist ind og ud. De mest gennemsigtige blokke kan passeres af musemarkøren, men Minecraft kontrollerer stadig rækkevidde og fri sigtelinje fra spilleren.
 
-Effekten anvender Minecrafts normale terrænshadere og et fint punktmønster i overgangen. Med Sodium eller Iris bruger kameraet i stedet almindelig kamerakollision. Ressourcepakker, som erstatter shadere, kan påvirke effekten. Kister og andre separat tegnede objekter kan stadig dække figuren.
+Under **O → Grafik** kan du ændre fem lokale indstillinger.
+
+| Indstilling | Standard | Virkning |
+| --- | --- | --- |
+| Lysstyrke | 80 % | Blander Minecrafts normale terrænfarver med varme højlys, blålige skygger og blødt lys ved spilleren. Vælg 0 for at slå farveeffekten fra. |
+| Dis | 45 % | Blålig dis over fjerne blokke |
+| Skygger | 45 % | Mørkere flader på skyggesiden af blokkene |
+| Område | 3 | Bredden af området med blokudtoning |
+| Synlighed | 15 % | Minimum for hvor synlig en ellers massiv blok forbliver, fra 5 til 45 % |
+
+Både udtoning og lys gælder for de to modkameraer. Effekterne bruger Minecrafts standardrendering og er slået fra med Sodium eller Iris. Ressourcepakker med egne terrænshadere kan give konflikter. Kister og andre separat tegnede objekter kan stadig dække figuren. Ved mange lag kan gennemsigtigheden lægge sig oven i hinanden. Det ekstra arbejde med at tegne delvist gennemsigtige blokke kan påvirke billedhastigheden.
 
 Grafikken er tegnet til moddet med udgangspunkt i brugerens skærmbilleder. Se også [den officielle præsentation](https://www.minecraft.net/en-us/about-dungeons-ii) og [opdelingen af UI-lag i Default-Dungeons](https://github.com/Faithful-Pack/Default-Dungeons/tree/dungeons-latest/Content/UI/Materials/HotBar). Ingen filer fra Default-Dungeons følger med. Kør eventuelt `node design/paint.mjs` med Inkscape og DejaVu Sans installeret for at genskabe PNG-filerne. Skriften Liberation Sans Bold følger med under SIL Open Font License i `assets/almost_minecraft_dungeons/font/license.txt`.
