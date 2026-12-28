@@ -1,0 +1,23 @@
+{
+  "category.amd": "Almost Minecraft Dungeons",
+  "key.amd.dash": "Dash / rul",
+  "key.amd.camera": "Skift kamera",
+  "key.amd.menu": "Kamera og effekter",
+  "key.amd.closer": "Zoom ind",
+  "key.amd.farther": "Zoom ud",
+  "amd.mode.0": "Normalt kamera",
+  "amd.mode.1": "Skråt kamera",
+  "amd.mode.2": "Frit kamera",
+  "amd.missing": "Serveren har ikke dash aktiveret",
+  "amd.ZOOM": "Zoom",
+  "amd.ANGLE": "Vinkel °",
+  "amd.ROTATION": "Rotation °",
+  "amd.AIM": "Sigte °",
+  "amd.SENSITIVITY": "Mus %",
+  "amd.RADIUS": "Markørradius",
+  "amd.ROLL": "Rulning",
+  "amd.PARTICLES": "Partikler",
+  "amd.DENSITY": "Antal",
+  "amd.HUD": "Dashbjælke",
+  "amd.OFFSET": "HUD-højde"
+}

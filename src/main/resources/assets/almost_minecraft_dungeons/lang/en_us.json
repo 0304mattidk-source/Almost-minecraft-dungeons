@@ -1,0 +1,23 @@
+{
+  "category.amd": "Almost Minecraft Dungeons",
+  "key.amd.dash": "Dash / roll",
+  "key.amd.camera": "Cycle camera",
+  "key.amd.menu": "Camera and effects",
+  "key.amd.closer": "Zoom in",
+  "key.amd.farther": "Zoom out",
+  "amd.mode.0": "Normal camera",
+  "amd.mode.1": "Overhead camera",
+  "amd.mode.2": "Free camera",
+  "amd.missing": "Dash unavailable on this server",
+  "amd.ZOOM": "Zoom",
+  "amd.ANGLE": "Pitch °",
+  "amd.ROTATION": "Rotation °",
+  "amd.AIM": "Aim °",
+  "amd.SENSITIVITY": "Mouse %",
+  "amd.RADIUS": "Cursor radius",
+  "amd.ROLL": "Roll",
+  "amd.PARTICLES": "Particles",
+  "amd.DENSITY": "Density",
+  "amd.HUD": "Dash bar",
+  "amd.OFFSET": "HUD offset"
+}

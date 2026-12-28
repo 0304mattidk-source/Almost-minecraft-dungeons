@@ -1,0 +1,51 @@
+package dk.mattidk.amd;
+
+import java.util.Properties;
+import java.nio.file.*;
+import java.io.IOException;
+import net.fabricmc.loader.api.FabricLoader;
+
+public enum Options {
+    ZOOM(8,2,16,1), ANGLE(48,20,80,2), ROTATION(0,-180,180,15),
+    AIM(8,-30,60,2), SENSITIVITY(35,5,150,5), RADIUS(72,20,100,4),
+    ROLL(1), PARTICLES(1), DENSITY(2,1,8,1), HUD(1), OFFSET(68,10,140,2);
+
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("amd-client.properties");
+    final int initial, min, max, step;
+    public int value;
+
+    Options(int initial) { this(initial,0,1,1); }
+    Options(int initial, int min, int max, int step) {
+        this.initial = value = initial;
+        this.min = min;
+        this.max = max;
+        this.step = step;
+    }
+    public boolean on() { return value != 0; }
+
+    void adjust(int direction) {
+        value = Math.clamp(value + step * direction, min, max);
+        save();
+    }
+    static void load() {
+        if (!Files.exists(FILE)) return;
+        try (var in = Files.newInputStream(FILE)) {
+            var props = new Properties();
+            props.load(in);
+            for (var option : values()) {
+                try {
+                    option.value = Math.clamp(Integer.parseInt(props.getProperty(option.name())), option.min, option.max);
+                } catch (NumberFormatException ignored) { option.value = option.initial; }
+            }
+        } catch (IOException | IllegalArgumentException e) {
+            System.err.println("Cannot read AMD settings: " + e);
+        }
+    }
+    static void save() {
+        var props = new Properties();
+        for (var option : values()) props.setProperty(option.name(), Integer.toString(option.value));
+        try (var out = Files.newOutputStream(FILE)) {
+            props.store(out, "Almost Minecraft Dungeons");
+        } catch (IOException e) { System.err.println("Cannot save AMD settings: " + e); }
+    }
+}

@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dk.mattidk.amd.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["CameraMixin", "MouseMixin", "InputMixin", "RollMixin"],
+  "injectors": {"defaultRequire": 1}
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "almost_minecraft_dungeons",
+  "version": "${version}",
+  "name": "Almost Minecraft Dungeons",
+  "description": "Adventure cameras, mouse aiming and dodge rolls for Fabric.",
+  "authors": ["0304mattidk-source"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dk.mattidk.amd.Adventure"],
+    "client": ["dk.mattidk.amd.AdventureClient"]
+  },
+  "mixins": ["amd.mixins.json"],
+  "depends": {
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabricloader": ">=0.16.14",
+    "fabric-api": ">=0.116.1"
+  }
+}
