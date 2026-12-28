@@ -54,19 +54,25 @@ Serveren kontrollerer ventetiden og spillerens tilstand. Dash er blokeret under 
 
 ## Byg med Gradle Wrapper
 
-Brug JDK 21. Kør `./gradlew clean build` på Linux/macOS eller `gradlew.bat clean build` på Windows. Opgaven `checkDash` afprøver retninger og diagonal hastighed. `checkFade` tester synlighedsgrænser og overgangen fra centrum til kant. Den færdige JAR ligger i `build/libs/`.
+Brug JDK 21. Kør `./gradlew clean build` på Linux/macOS eller `gradlew.bat clean build` på Windows. Opgaven `checkDash` afprøver retninger og diagonal hastighed. `checkFade` tester synlighedsgrænser og overgangen fra centrum til kant. `checkSun` tester skyggeretning, åbninger og adskillelsen af blade og massive blokke. Den færdige JAR ligger i `build/libs/`.
 
 MIT-licens. Projektet er uafhængigt af Mojang og Microsoft.
 
-## Kamera og grafik i 0.6
+## Kamera og grafik i 0.7
 
 **O → Kamera → Udton blokke** er slået til som standard. Hver blok mellem kameraet og spilleren får sin egen grad af gennemsigtighed. Ved bevægelse toner blokkene gradvist ind og ud. De mest gennemsigtige blokke kan passeres af musemarkøren, men Minecraft kontrollerer stadig rækkevidde og fri sigtelinje fra spilleren.
 
-Under **O → Grafik**, **O → Lys** og **O → Visning** kan du ændre effekterne lokalt. Shaderen behandler verdenen før Minecraft tegner brugerfladen.
+Under **O → Sol**, **O → Grafik**, **O → Lys** og **O → Visning** kan du ændre effekterne lokalt. Shaderen behandler verdenen før Minecraft tegner brugerfladen.
 
 | Indstilling | Standard | Virkning |
 | --- | --- | --- |
 | Lysstyrke | 80 % | Blander Minecrafts normale terrænfarver med varme højlys, blålige skygger og blødt lys ved spilleren. Vælg 0 for at slå farveeffekten fra. |
+| Sollys | 85 % | Direkte lys på terrænet følger Minecrafts sol |
+| Solstråler | 85 % | Stråler gennem huller og trækroner |
+| Bladlys | 95 % | Uregelmæssige lyspletter under blade. Vælg 0 for ensartet løvskygge |
+| Dis i luften | 55 % | Højdeafhængig dis langs synslinjen |
+| Blødhed | 65 % | Bredden af overgangen fra sol til skygge. Vælg 0 for skarpe skygger |
+| Solkvalitet | 2 | Vælg 1, 2 eller 3 under Lys. Højere trin bruger flere prøver til stråler og skygger |
 | Dis | 45 % | Blålig dis over fjerne blokke |
 | Lyskilder | 90 % | Varmt lys fra bl.a. fakler og lanterner, koldt lys fra sjælelys og havlanterner |
 | Slagskygger | 85 % | Lad massive blokke dæmpe lyset lokalt |
@@ -79,7 +85,9 @@ Under **O → Grafik**, **O → Lys** og **O → Visning** kan du ændre effekte
 | Område | 3 | Bredden af området med blokudtoning |
 | Synlighed | 15 % | Minimum for hvor synlig en ellers massiv blok forbliver, fra 5 til 45 % |
 
-De ekstra lyskilder ændrer kun det gengivne terræn. De ændrer hverken spillets lysniveauer eller hvor monstre kan dukke op. Shaderen vælger op til seks nærliggende lys i et område på 24 × 24 × 24 blokke. Den beregner omtrentlige skygger fra massive blokke med en fast lysretning og lokale lyskilder. Ved mange lyskilder kan lyset skifte, når du går. Slå både **Lyskilder** og **Slagskygger** ned på 0 for at spare beregninger.
+De ekstra lyskilder ændrer kun det gengivne terræn. De ændrer hverken spillets lysniveauer eller hvor monstre kan dukke op. Shaderen vælger op til seks nærliggende lys i et område på 24 × 24 × 24 blokke. Massive blokke kan skærme for lokale lyskilder. Ved mange lyskilder kan lyset skifte, når du går. Slå både **Lyskilder** og **Slagskygger** ned på 0 for at spare beregninger.
+
+Solens vinkel følger tiden i verdenen. Regn dæmper solen, og solstrålerne slukker om natten. Moddet beregner lokale skygger fra blade og massive blokke i et felt på 32 × 25 × 32 blokke omkring spilleren. Det simulerer de små åbninger i løvet med et mønster. Blokke uden for feltet, figurer og detaljer som hegn kaster ikke præcise solskygger. Strålerne beregnes i halv opløsning ved at følge synslinjen gennem sollys og skygge. Overgangen ved kanten af området er gradvis.
 
 Både udtoning og lys gælder for de to modkameraer. Effekterne bruger Minecrafts standardrendering og er slået fra med Sodium eller Iris. Ressourcepakker med egne terrænshadere kan give konflikter. Kister og andre separat tegnede objekter kan stadig dække figuren. Ved mange lag kan gennemsigtigheden lægge sig oven i hinanden. Udtoning og efterbehandling kan påvirke billedhastigheden. Ved lav FPS kan du prøve at sætte lysstyrke til 0 og slå Udton blokke fra.
 

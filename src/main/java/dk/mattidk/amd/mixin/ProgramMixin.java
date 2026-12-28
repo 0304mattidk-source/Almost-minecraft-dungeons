@@ -29,6 +29,7 @@ abstract class ProgramMixin {
                 amd$light=GL20.glGetUniformLocation(getGlRef(),"amdLight");
             }
         }
+        if(amd$location>=0) dk.mattidk.amd.Sun.bind(getGlRef(),false);
         if(amd$location>=0) LocalLight.bind(amd$volume,amd$solids,amd$lamps,amd$mood);
         if(amd$location>=0) Veil.bind(amd$location,amd$grid,amd$light,amd$center,getName().equals("rendertype_translucent"));
     }

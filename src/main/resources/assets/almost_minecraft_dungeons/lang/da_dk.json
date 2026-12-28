@@ -63,5 +63,18 @@
   "amd.DUSK": "Blå toner %",
   "amd.DUSK.help": "Giv omgivelserne et blåt skær uden for spillerens lysfelt.",
   "amd.HERO": "Spillerlys %",
-  "amd.HERO.help": "Justér det varme lys, der følger figuren. Lyset er kun visuelt."
+  "amd.HERO.help": "Justér det varme lys, der følger figuren. Lyset er kun visuelt.",
+  "amd.tab5": "SOL",
+  "amd.SUN": "Sollys %",
+  "amd.SUN.help": "Sollys på terrænet følger tiden på dagen og dæmpes i regn.",
+  "amd.RAYS": "Solstråler %",
+  "amd.RAYS.help": "Lysstråler i luften gennem åbninger og trækroner.",
+  "amd.DAPPLE": "Bladlys %",
+  "amd.DAPPLE.help": "Små lyspletter fra solen gennem løv. Nul giver jævn skygge.",
+  "amd.FOG": "Dis i luften %",
+  "amd.FOG.help": "Justér hvor meget sollyset spredes i luften med afstanden.",
+  "amd.SOFT": "Blødhed %",
+  "amd.SOFT.help": "Blødgør kanten af solskygger. Vælg 0 for skarpe kanter.",
+  "amd.QUALITY": "Solkvalitet",
+  "amd.QUALITY.help": "1 er hurtigst. 2 er standard. 3 giver finere stråler og skygger."
 }

@@ -121,10 +121,6 @@ public final class LocalLight {
             if(amdVolume.w<0.0 || blend<=0.0) return color;
             vec3 start=cell+n*.24;
             vec3 lit=color;
-            if(amdVolume.w>0.0 && sky>.1){
-                float shade=obstruction(start,vec3(-3.6,5.1,2.4));
-                lit*=1.0-vec3(.68,.57,.34)*shade*amdVolume.w*sky;
-            }
             for(int i=0;i<6;i++) {
                 vec4 lamp=amdLamps[i];
                 if(lamp.w==0.0) break;

@@ -29,6 +29,7 @@ public final class Veil {
     }
 
     public static void update(Camera camera) {
+        Sun.update(camera);
         LocalLight.update(camera);
         long now=System.nanoTime();
         float seconds=Math.min(.09f,(now-last)*1e-9f);
@@ -53,7 +54,8 @@ public final class Veil {
         int pad=Options.WIDTH.value+1;
         for(var cursor:BlockPos.iterate(BlockPos.ofFloored(origin).add(-pad,-pad,-pad),
                 BlockPos.ofFloored(eye).add(pad,pad,pad))) {
-            if (axis.y<=0 && cursor.getY()<c.player.getBlockY()) continue;
+            // A path or slab can put the feet inside the ground block.
+            if (axis.y<=0 && cursor.getY()+.5<=c.player.getY()+.001) continue;
             var relative=cursor.toCenterPos().subtract(origin);
             double z=relative.dotProduct(axis);
             if(z<-.8 || z>distance-.05) continue;
@@ -131,7 +133,7 @@ public final class Veil {
         uniform vec3 amdLight;
         uniform vec3 amdFocus;
         uniform sampler3D amdGrid;
-        """+ LocalLight.GLSL +"""
+        """+ Sun.SURFACE + LocalLight.GLSL +"""
         void amdSurface() {
         """;
 
@@ -152,7 +154,7 @@ public final class Veil {
             if (amdLight.x > 0.0) {
                 vec3 rgb = fragColor.rgb;
                 float lum = dot(rgb, vec3(0.2126,0.7152,0.0722));
-                float sun = max(dot(normal,normalize(vec3(-0.4,0.82,0.4))),0.0);
+                float sun = max(dot(normal.xy,sunDir.xy),0.0)*sunDir.z*sunDir.w;
                 float warm = max(sun*smoothstep(0.08,0.58,lum),amdTorch*amdTorch);
                 vec3 tint = mix(vec3(0.72,0.87,1.14),vec3(1.19,1.09,0.92),warm);
                 vec3 grade = mix(vec3(lum),rgb,1.14)*tint;
@@ -164,6 +166,7 @@ public final class Veil {
                 grade=mix(grade,grade*vec3(.52,.75,1.14)+vec3(.009,.021,.065),dusk);
                 grade *= mix(vec3(0.78,0.84,0.99),vec3(1.30,1.19,1.04),pool);
                 grade += vec3(0.054,0.031,0.009)*pool;
+                grade=sunlight(grade,normal,amdPosition,amdSky,amdTorch);
                 grade=illuminate(grade,normal,amdSky);
                 float hazeBand=1.0-smoothstep(-1.0,4.0,amdPosition.y-amdFocus.y);
                 float mist = (smoothstep(8.0,56.0,length(amdPosition))+

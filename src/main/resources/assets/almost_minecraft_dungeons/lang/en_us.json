@@ -63,5 +63,18 @@
   "amd.DUSK": "Cool tones %",
   "amd.DUSK.help": "Tint terrain beyond your light pool in shades of blue.",
   "amd.HERO": "Hero light %",
-  "amd.HERO.help": "Adjust the warm pool of light around your character. Visual only."
+  "amd.HERO.help": "Adjust the warm pool of light around your character. Visual only.",
+  "amd.tab5": "SUN",
+  "amd.SUN": "Sunlight %",
+  "amd.SUN.help": "Terrain lighting follows the sun and dims in rain.",
+  "amd.RAYS": "Sun rays %",
+  "amd.RAYS.help": "Light shafts in the air through gaps and trees.",
+  "amd.DAPPLE": "Leaf light %",
+  "amd.DAPPLE.help": "Dappled sunlight through leaves. Zero gives even shade.",
+  "amd.FOG": "Air haze %",
+  "amd.FOG.help": "Control light scattering with distance.",
+  "amd.SOFT": "Softness %",
+  "amd.SOFT.help": "Soften sun shadows. Set to 0 for sharp edges.",
+  "amd.QUALITY": "Sun quality",
+  "amd.QUALITY.help": "1 is fastest. 2 is standard. 3 gives finer shafts and shadows."
 }

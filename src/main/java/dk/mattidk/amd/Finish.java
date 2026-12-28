@@ -24,7 +24,7 @@ public final class Finish {
         uniform sampler2D highlights;
         uniform vec4 settings;
         """;
-    private static final String GLOW = HEADER+"""
+    private static final String GLOW = HEADER+Sun.AIR+"""
         void main(){
             vec3 c=vec3(0);
             vec2 pixel=1.0/vec2(textureSize(scene,0));
@@ -35,10 +35,14 @@ public final class Finish {
                 float amount=smoothstep(.55,1.0,peak);
                 c+=rgb*rgb*amount;
             }
-            result=vec4(c*.25,1);
+            result=vec4(c*.25,shafts(uv,texture(depth,uv).r));
         }
         """;
     private static final String RESOLVE = HEADER+"""
+        uniform vec4 sunEffects;
+        uniform vec4 sunDir;
+        uniform vec3 sunOrigin;
+        uniform mat4 sunInverse;
         float distanceAt(vec2 st){
             return .05/max(.0001,1.0-texture(depth,st).r);
         }
@@ -73,6 +77,19 @@ public final class Finish {
             vec3 c=src*(1.0-contact(z,pixel)*settings.y*.85);
             vec3 bloom=halo(1.5)*.44+halo(3.0)*.64+halo(4.5)*.87;
             c+=settings.x*sqrt(max(vec3(0),bloom))*(1.0-c)*vec3(.69,.55,.44);
+            float beam=mix(textureLod(highlights,uv,0.0).a,textureLod(highlights,uv,1.5).a,.52);
+            // Integrate exponential height fog between camera and visible surface.
+            vec4 endpoint=sunInverse*vec4(uv*2.0-1.0,texture(depth,uv).r*2.0-1.0,1.0);
+            vec3 path=endpoint.xyz/max(.00001,endpoint.w);
+            float reach=min(length(path),46.0);
+            float dy=clamp(path.y*reach/max(length(path),.001)*.105,-3.,3.);
+            float mean=abs(dy)<.001?1.0:(1.0-exp(-dy))/dy;
+            float density=clamp(exp(-.105*(sunOrigin.y-1.0))*mean,.1,1.55);
+            float fog=1.0-exp(-reach*density*.023*sunEffects.w*sunDir.z);
+            vec3 haze=mix(vec3(.29,.41,.62),vec3(.62,.72,.83),sunDir.y*.65);
+            c=mix(c,haze,fog);
+            vec3 sunlight=mix(vec3(1,.59,.22),vec3(1,.93,.72),sunDir.y);
+            c+=sunlight*beam*(.43+.4*sunEffects.w)*(1.0-c);
             vec2 q=uv*2.0-1.0;
             float corners=smoothstep(.32,1.85,dot(q,q));
             c*=1.0-settings.z*corners*vec3(.64,.53,.34);
@@ -165,11 +182,13 @@ public final class Finish {
                 throw new IllegalStateException("Bloom target unavailable");
             glViewport(0,0,w/2,h/2);
             glUseProgram(glow);
+            Sun.bind(glow,true);
             glDrawArrays(GL_TRIANGLES,0,3);
             glBindFramebuffer(GL_DRAW_FRAMEBUFFER,target.fbo);
             glGenerateMipmap(GL_TEXTURE_2D);
             glViewport(0,0,w,h);
             glUseProgram(resolve);
+            Sun.bind(resolve,true);
             glUniform4f(glGetUniformLocation(resolve,"settings"),Options.BLOOM.value*.01f,
                 Options.CONTACT.value*.01f,Options.VIGNETTE.value*.01f,Options.LIGHT.value*.01f);
             glDrawArrays(GL_TRIANGLES,0,3);

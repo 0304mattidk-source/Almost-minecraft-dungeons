@@ -12,7 +12,8 @@ final class OptionsScreen extends Screen {
         {ZOOM, ANGLE, ROTATION, SENSITIVITY, FADE},
         {HIGHLIGHT, ACTIONS, ROLL, PARTICLES, DENSITY},
         {HUD, OFFSET, WIDTH, OPACITY, SHADE}, {LIGHT, BLOOM, CONTACT, VIGNETTE, HAZE},
-        {LAMPS, SHADOW, DUSK, HERO}
+        {LAMPS, SHADOW, DUSK, HERO, QUALITY},
+        {SUN, RAYS, DAPPLE, FOG, SOFT}
     };
     private static final int GOLD = 0xffff8c35, WHITE = 0xfff1f8ff;
     private int tab, row;
