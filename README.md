@@ -58,22 +58,28 @@ Brug JDK 21. Kør `./gradlew clean build` på Linux/macOS eller `gradlew.bat cle
 
 MIT-licens. Projektet er uafhængigt af Mojang og Microsoft.
 
-## Kamera og grafik i 0.5
+## Kamera og grafik i 0.6
 
 **O → Kamera → Udton blokke** er slået til som standard. Hver blok mellem kameraet og spilleren får sin egen grad af gennemsigtighed. Ved bevægelse toner blokkene gradvist ind og ud. De mest gennemsigtige blokke kan passeres af musemarkøren, men Minecraft kontrollerer stadig rækkevidde og fri sigtelinje fra spilleren.
 
-Under **O → Grafik** og **O → Visning** kan du ændre effekterne lokalt. Shaderen behandler verdenen før Minecraft tegner brugerfladen.
+Under **O → Grafik**, **O → Lys** og **O → Visning** kan du ændre effekterne lokalt. Shaderen behandler verdenen før Minecraft tegner brugerfladen.
 
 | Indstilling | Standard | Virkning |
 | --- | --- | --- |
 | Lysstyrke | 80 % | Blander Minecrafts normale terrænfarver med varme højlys, blålige skygger og blødt lys ved spilleren. Vælg 0 for at slå farveeffekten fra. |
 | Dis | 45 % | Blålig dis over fjerne blokke |
+| Lyskilder | 90 % | Varmt lys fra bl.a. fakler og lanterner, koldt lys fra sjælelys og havlanterner |
+| Slagskygger | 85 % | Lad massive blokke dæmpe lyset lokalt |
+| Blå toner | 80 % | Køligere farver væk fra spilleren |
+| Spillerlys | 85 % | Varmt lysfelt ved spillerens fødder |
 | Glød | 65 % | Spreder lys fra f.eks. lanterner over omgivelserne |
 | Kontaktskygge | 70 % | Bruger billedets dybde til at fremhæve hjørner og samlinger |
 | Vignet | 45 % | Toner kanterne af billedet mørkere |
 | Skygger | 45 % | Mørkere flader på skyggesiden af blokkene |
 | Område | 3 | Bredden af området med blokudtoning |
 | Synlighed | 15 % | Minimum for hvor synlig en ellers massiv blok forbliver, fra 5 til 45 % |
+
+De ekstra lyskilder ændrer kun det gengivne terræn. De ændrer hverken spillets lysniveauer eller hvor monstre kan dukke op. Shaderen vælger op til seks nærliggende lys i et område på 24 × 24 × 24 blokke. Den beregner omtrentlige skygger fra massive blokke med en fast lysretning og lokale lyskilder. Ved mange lyskilder kan lyset skifte, når du går. Slå både **Lyskilder** og **Slagskygger** ned på 0 for at spare beregninger.
 
 Både udtoning og lys gælder for de to modkameraer. Effekterne bruger Minecrafts standardrendering og er slået fra med Sodium eller Iris. Ressourcepakker med egne terrænshadere kan give konflikter. Kister og andre separat tegnede objekter kan stadig dække figuren. Ved mange lag kan gennemsigtigheden lægge sig oven i hinanden. Udtoning og efterbehandling kan påvirke billedhastigheden. Ved lav FPS kan du prøve at sætte lysstyrke til 0 og slå Udton blokke fra.
 

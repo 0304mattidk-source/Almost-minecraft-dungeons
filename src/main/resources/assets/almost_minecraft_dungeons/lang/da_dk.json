@@ -54,5 +54,14 @@
   "amd.CONTACT": "Kontaktskygge %",
   "amd.CONTACT.help": "Brug billedets dybde til at gøre hjørner og samlinger mørkere.",
   "amd.VIGNETTE": "Vignet %",
-  "amd.VIGNETTE.help": "Ton kanterne mørkere for at fremhæve midten."
+  "amd.VIGNETTE.help": "Ton kanterne mørkere for at fremhæve midten.",
+  "amd.tab4": "LYS",
+  "amd.LAMPS": "Lyskilder %",
+  "amd.LAMPS.help": "Giv fakler og lanterner et blødt lysskær. Sjælelys og havlanterner lyser blåt.",
+  "amd.SHADOW": "Slagskygger %",
+  "amd.SHADOW.help": "Lad massive blokke dæmpe lyset i nærheden af dig.",
+  "amd.DUSK": "Blå toner %",
+  "amd.DUSK.help": "Giv omgivelserne et blåt skær uden for spillerens lysfelt.",
+  "amd.HERO": "Spillerlys %",
+  "amd.HERO.help": "Justér det varme lys, der følger figuren. Lyset er kun visuelt."
 }

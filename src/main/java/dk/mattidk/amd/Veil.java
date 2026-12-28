@@ -29,6 +29,7 @@ public final class Veil {
     }
 
     public static void update(Camera camera) {
+        LocalLight.update(camera);
         long now=System.nanoTime();
         float seconds=Math.min(.09f,(now-last)*1e-9f);
         last=now;
@@ -111,22 +112,26 @@ public final class Veil {
         uniform vec4 amdVeil;
         out vec3 amdPosition;
         out float amdTorch;
+        out float amdSky;
         void main() {
             if (amdVeil.w == 2.0 && any(greaterThan(abs(ChunkOffset + amdVeil.xyz - vec3(8.0)), vec3(25.0)))) {
                 gl_Position = vec4(2.0,2.0,2.0,1.0);
                 return;
             }
             amdPosition = Position + ChunkOffset;
+            amdSky = clamp(float(UV2.y)/240.0,0.0,1.0);
             amdTorch = float(UV2.x) / 240.0;
         """;
 
     public static final String FRAGMENT="""
         in vec3 amdPosition;
         in float amdTorch;
+        in float amdSky;
         uniform vec4 amdVeil;
         uniform vec3 amdLight;
         uniform vec3 amdFocus;
         uniform sampler3D amdGrid;
+        """+ LocalLight.GLSL +"""
         void amdSurface() {
         """;
 
@@ -154,10 +159,15 @@ public final class Veil {
                 grade += vec3(0.012,0.024,0.064)*(1.0-lum);
                 grade += vec3(0.45,0.17,0.028)*pow(amdTorch,5.0)*(lum+.18);
                 float rangeToHero = distance(amdPosition,amdFocus);
-                float pool = 1.0-smoothstep(0.0,5.5,rangeToHero);
+                float pool = (1.0-smoothstep(0.0,6.0,rangeToHero))*amdMood.y;
+                float dusk=amdMood.x*(1.0-pool)*(1.0-.76*amdTorch);
+                grade=mix(grade,grade*vec3(.52,.75,1.14)+vec3(.009,.021,.065),dusk);
                 grade *= mix(vec3(0.78,0.84,0.99),vec3(1.30,1.19,1.04),pool);
                 grade += vec3(0.054,0.031,0.009)*pool;
-                float mist = smoothstep(8.0,56.0,length(amdPosition))*amdLight.y;
+                grade=illuminate(grade,normal,amdSky);
+                float hazeBand=1.0-smoothstep(-1.0,4.0,amdPosition.y-amdFocus.y);
+                float mist = (smoothstep(8.0,56.0,length(amdPosition))+
+                    .26*hazeBand*smoothstep(5.0,18.0,rangeToHero))*amdLight.y;
                 grade = mix(grade,vec3(0.29,0.43,0.63),mist);
                 grade *= 1.0 - amdLight.z*(1.0-sun)*0.46;
                 fragColor.rgb = mix(rgb,clamp(grade,0.0,1.0),amdLight.x);

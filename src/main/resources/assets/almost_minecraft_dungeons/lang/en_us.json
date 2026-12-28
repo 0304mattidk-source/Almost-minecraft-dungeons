@@ -54,5 +54,14 @@
   "amd.CONTACT": "Contact shade %",
   "amd.CONTACT.help": "Use scene depth to darken corners and contact points.",
   "amd.VIGNETTE": "Vignette %",
-  "amd.VIGNETTE.help": "Darken the edges of the screen to focus on the centre."
+  "amd.VIGNETTE.help": "Darken the edges of the screen to focus on the centre.",
+  "amd.tab4": "LIGHTS",
+  "amd.LAMPS": "Lamps %",
+  "amd.LAMPS.help": "Light nearby surfaces with warm lanterns or blue soul lights and sea lanterns.",
+  "amd.SHADOW": "Cast shade %",
+  "amd.SHADOW.help": "Let solid blocks cast local shadows.",
+  "amd.DUSK": "Cool tones %",
+  "amd.DUSK.help": "Tint terrain beyond your light pool in shades of blue.",
+  "amd.HERO": "Hero light %",
+  "amd.HERO.help": "Adjust the warm pool of light around your character. Visual only."
 }

@@ -11,7 +11,8 @@ final class OptionsScreen extends Screen {
     private static final Options[][] PAGES = {
         {ZOOM, ANGLE, ROTATION, SENSITIVITY, FADE},
         {HIGHLIGHT, ACTIONS, ROLL, PARTICLES, DENSITY},
-        {HUD, OFFSET, WIDTH, OPACITY, SHADE}, {LIGHT, BLOOM, CONTACT, VIGNETTE, HAZE}
+        {HUD, OFFSET, WIDTH, OPACITY, SHADE}, {LIGHT, BLOOM, CONTACT, VIGNETTE, HAZE},
+        {LAMPS, SHADOW, DUSK, HERO}
     };
     private static final int GOLD = 0xffff8c35, WHITE = 0xfff1f8ff;
     private int tab, row;
@@ -43,7 +44,7 @@ final class OptionsScreen extends Screen {
     private int step() { return Math.min(30,(height-78)/5); }
     private Text label(String id) { return Text.translatable("amd." + id); }
     private Options current() { return PAGES[tab][row]; }
-    private void select(int page) { tab = Math.floorMod(page,4); row = 0; }
+    private void select(int page) { tab = Math.floorMod(page,PAGES.length); row = 0; }
     private void change(int d) {
         var o = current();
         o.adjust(o.max == 1 ? (o.on() ? -1 : 1) : d);
@@ -68,7 +69,7 @@ final class OptionsScreen extends Screen {
 
     @Override public boolean mouseClicked(double x, double y, int button) {
         if (button != 0 && button != 1) return false;
-        if (y < 29 && x >= left() && x < left()+span()) select((int)((x-left())*4/span()));
+        if (y < 29 && x >= left() && x < left()+span()) select((int)((x-left())*PAGES.length/span()));
         else if (y > height-26) {
             if (x >= left() && x < left()+82) close();
             else if (x > width-left()-116 && x<width-left()) reset();
@@ -133,8 +134,8 @@ final class OptionsScreen extends Screen {
         GuiArt.art(g,"sky",0,0,width,height);
         int l=left(), right=width-l, split=divider(), base=top(), h=step();
         g.fill(0,0,width,31,0xb4040913);
-        for(int i=0;i<4;i++){
-            int a=l+span()*i/4, b=l+span()*(i+1)/4;
+        for(int i=0;i<PAGES.length;i++){
+            int a=l+span()*i/PAGES.length, b=l+span()*(i+1)/PAGES.length;
             button(g,a+1,4,b-a-2,23,label("tab"+i),mx>=a&&mx<b&&my<29,tab==i);
         }
         panel(g,l-3,base-4,split-l-2,5*h+6,0xff081524,0xff3e576d,0xff040a10,true);
@@ -159,8 +160,8 @@ final class OptionsScreen extends Screen {
         g.drawCenteredTextWithShadow(textRenderer,label(current().name()),x+w/2,base+9,0xffffc067);
         g.drawTextWrapped(textRenderer,label(current().name()+".help"),x+11,base+33,w-22,0xffc9deea);
         int foot=base+5*h-15;
-        for(int i=0;i<4;i++) {
-            int dx=x+w/2-17+i*10;
+        for(int i=0;i<PAGES.length;i++) {
+            int dx=x+w/2-22+i*10;
             g.fill(dx,foot,dx+5,foot+5,0xff020914);
             g.fill(dx+1,foot+1,dx+4,foot+4,i==tab?GOLD:0xff41617a);
         }
