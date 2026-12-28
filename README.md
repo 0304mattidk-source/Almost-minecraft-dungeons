@@ -29,9 +29,9 @@ Tryk **V** for at åbne den skrå visning. Markøren følger musen i hele spilvi
 
 ## Interface
 
-Den nye hotbar viser de ni normale pladser i midten, liv til venstre og dash til højre. Den er aktiv i alle normale kameravisninger. Grønblå og orange streger viser rustning og sult. Den lilla bjælke viser XP.
+Den nye hotbar viser de ni normale pladser i midten, liv til venstre og dash til højre. Den er aktiv i alle normale kameravisninger. Lyseblå og orange streger viser rustning og sult. Den lilla bjælke viser XP.
 
-Åbn **O** for at tilpasse kamera, effekter og interface. Klik på en fane eller tryk Tab. Brug piletaster eller knapperne på rækken til at ændre en værdi. R nulstiller den aktive fane. Esc lukker menuen. Slå **Eventyrbjælke** fra under Interface for at bruge den normale hotbar.
+Åbn **O** for at tilpasse kamera, effekter og interface. Klik på en fane eller tryk Tab. Træk i skyderne eller brug piletasterne til at ændre en værdi. R nulstiller den aktive fane. Esc lukker menuen. Slå **Eventyrbjælke** fra under Interface for at bruge den normale hotbar.
 
 Du kan ændre tasterne i Minecrafts tastaturindstillinger. Lokale valg gemmes i `config/amd-client.properties`. Zoom og vinkler kan justeres, mens du spiller. Rulningen er synlig i tredjeperson og for andre spillere med moddet. Et dash giver ingen usårlighed.
 
@@ -53,3 +53,11 @@ Serveren kontrollerer ventetiden og spillerens tilstand. Dash er blokeret under 
 Brug JDK 21. Kør `./gradlew clean build` på Linux/macOS eller `gradlew.bat clean build` på Windows. Opgaven `checkDash` afprøver retninger og diagonal hastighed. Den færdige JAR ligger i `build/libs/`.
 
 MIT-licens. Projektet er uafhængigt af Mojang og Microsoft.
+
+## Kamera og grafik i 0.3
+
+**O → Kamera → Udton blokke** er slået til som standard. I begge modkameraer toner terrænet mellem dig og kameraet ud i et blødt afgrænset felt. I feltets klare midte kan markøren pege gennem taget. Minecraft kontrollerer stadig rækkevidde og fri sigtelinje fra spilleren.
+
+Effekten anvender Minecrafts normale terrænshadere og et fint punktmønster i overgangen. Med Sodium eller Iris bruger kameraet i stedet almindelig kamerakollision. Ressourcepakker, som erstatter shadere, kan påvirke effekten. Kister og andre separat tegnede objekter kan stadig dække figuren.
+
+Grafikken er tegnet til moddet med udgangspunkt i brugerens skærmbilleder. Se også [den officielle præsentation](https://www.minecraft.net/en-us/about-dungeons-ii) og [opdelingen af UI-lag i Default-Dungeons](https://github.com/Faithful-Pack/Default-Dungeons/tree/dungeons-latest/Content/UI/Materials/HotBar). Ingen filer fra Default-Dungeons følger med. Kør eventuelt `node design/paint.mjs` med Inkscape og DejaVu Sans installeret for at genskabe PNG-filerne. Skriften Liberation Sans Bold følger med under SIL Open Font License i `assets/almost_minecraft_dungeons/font/license.txt`.

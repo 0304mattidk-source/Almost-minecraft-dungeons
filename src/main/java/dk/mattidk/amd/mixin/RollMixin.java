@@ -21,11 +21,11 @@ abstract class RollMixin {
         float t = Math.clamp((tick - roll.start() + delta)/Dash.DURATION, 0f, 1f);
         float tuck = (float)Math.sin(t * Math.PI);
         float turn = bodyYaw - roll.yaw();
-        matrices.translate(0, .9f - .21f*tuck, 0);
+        matrices.translate(0, .9f + .11f*tuck - .13f*tuck*tuck, 0);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(turn));
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-360*t*t*(3-2*t)));
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-turn));
-        matrices.scale(1,1-.34f*tuck,1);
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(12*tuck));
         matrices.translate(0,-.9f,0);
     }
 }

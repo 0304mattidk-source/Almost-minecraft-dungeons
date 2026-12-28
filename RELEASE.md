@@ -1,10 +1,9 @@
-**Almost Minecraft Dungeons 0.2.0-alpha** til Minecraft Java 1.21.1.
+**Almost Minecraft Dungeons 0.3.0-alpha** til Minecraft Java 1.21.1
 
-- Ny menu med faner, hjælp og indstillinger for kamera, kamp og interface på **O**.
-- Ni normale pladser i midten, hjerte til venstre og dash til højre i alle normale kameravisninger.
-- Tryk **V** for at pege på en blokflade og bygge med højreklik.
-- Træk en bue eller trefork, peg på et væsen og slip for at skyde mod det markerede mål. Minecraft beregner selve skuddet.
-- Nye bevægelser til sværd, bue, trefork og rulning i tredjeperson.
+- Ny hotbar med glatte metalrammer, rubinhjerte, ni nummererede pladser og blå dashmåler. Minecrafts egne genstande bevarer deres pixelgrafik.
+- Tage og vægge toner ud omkring spilleren i begge modkameraer. Vælg **O → Kamera → Udton blokke** for at skifte tilbage til normal kamerakollision. Sodium og Iris bruger automatisk normal kamerakollision.
+- Menu med justerbare skydere, tydeligere markering og hjælpetekst. Markøren skifter farve, når du sigter på et væsen.
+- Nyt sværdhug med optræk og afslutning, ændrede bevægelser med bue og trefork, sprint og rul over skulderen.
 
 Udskift den gamle JAR på klient og server. Brug Java 21, Fabric Loader 0.16.14+ og Fabric API 0.116.1+ til 1.21.1.
 

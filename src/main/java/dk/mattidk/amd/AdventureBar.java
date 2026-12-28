@@ -1,37 +1,43 @@
 package dk.mattidk.amd;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.Identifier;
+import java.util.HashMap;
 import static dk.mattidk.amd.AdventureClient.*;
 
 public final class AdventureBar {
-    private static final int DARK = 0xff101217, RIM = 0xff849199, GOLD = 0xffffb947;
+    private static final HashMap<String,Identifier> ART = new HashMap<>();
 
     public static boolean visible() {
         var p = MinecraftClient.getInstance().player;
         return p != null && Options.HOTBAR.on() && !p.isSpectator();
     }
 
-    private static void icon(DrawContext g, int x, int y, boolean heart, float amount) {
-        for (int i=0; i<36; i++) {
-            int half = heart ? (i<6 ? 10+i*2 : i<21 ? 20 : 20-(i-20)*19/15)
-                : (i<10 ? 2+i*17/9 : i<27 ? 19 : 19-(i-26)*17/9);
-            int notch = heart && i<6 ? 6-i : 0;
-            int shade = i<10 ? 0xffb3bec3 : i<25 ? 0xff626c73 : 0xff424951;
-            int color = i<36-amount*36 ? 0xff23242c : heart ?
-                net.minecraft.util.math.ColorHelper.Argb.lerp(i/36f,0xffff5766,0xffa70428) :
-                net.minecraft.util.math.ColorHelper.Argb.lerp(i/36f,0xff81e6ff,0xff1570b7);
-            for (int dir=-1; dir<=1; dir+=2) {
-                int a=x+(dir<0?-half:notch), b=x+(dir<0?-notch:half);
-                g.fill(a-(dir<0?1:0),y+i,b+(dir>0?1:0),y+i+1,0xff06070b);
-                g.fill(a,y+i,b,y+i+1,shade);
-                int inner = notch>0 ? 3 : 0;
-                int u=a+(dir<0?3:inner), v=b-(dir<0?inner:3);
-                if (u<v && i>=3 && i<33) g.fill(u,y+i,v,y+i+1,color);
-            }
-        }
+    static net.minecraft.text.Text type(net.minecraft.text.MutableText text) {
+        return text.styled(style -> style.withFont(Identifier.of("almost_minecraft_dungeons","heading")));
+    }
+
+    static void art(DrawContext g, String part, int x, int y, int w, int h) {
+        crop(g,part,x,y,w,h,0);
+    }
+
+    private static void crop(DrawContext g, String part, int x, int y, int w, int h, int top) {
+        var id = ART.computeIfAbsent(part, key ->
+            Identifier.of("almost_minecraft_dungeons","textures/gui/"+key+".png"));
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        g.drawTexture(id,x,y+top,0,top,w,h-top,w,h);
+        RenderSystem.disableBlend();
+    }
+
+    private static void meter(DrawContext g, String part, int x, float amount) {
+        art(g,part,x,0,64,60);
+        if (amount <= 0) return;
+        crop(g,part+"_fill",x,0,64,60,Math.round(53-47*Math.min(1,amount)));
     }
 
     private static void item(DrawContext g, ItemStack stack, int x, int y) {
@@ -43,50 +49,49 @@ public final class AdventureBar {
         var c=MinecraftClient.getInstance();
         var p=c.player;
         var font=c.textRenderer;
-        int cx=g.getScaledWindowWidth()/2, base=g.getScaledWindowHeight()-2;
-        int left=cx-99;
-        for (int i=0;i<20;i++) {
-            int w=153-Math.abs(10-i)/2;
-            g.fill(cx-w,base-20+i,cx+w,base-19+i,i==0 || i==19 ? RIM : 0xec080c12);
-        }
-        g.fill(left,base-5,cx+99,base-2,0xff34263e);
-        g.fill(left,base-5,left+(int)(198*p.experienceProgress),base-2,0xffbd78ff);
+        var m=g.getMatrices();
+        float scale=Math.min(1,g.getScaledWindowWidth()/538f);
+        m.push();
+        m.translate(g.getScaledWindowWidth()*.5f-230*scale,g.getScaledWindowHeight()-61*scale,0);
+        m.scale(scale,scale,1);
+        art(g,"base",0,34,460,26);
+        g.fill(88,52,372,56,0xff050407);
+        g.fillGradient(89,53,89+(int)(282*p.experienceProgress),55,0xffedc4ff,0xff9337e3);
         for (int i=0;i<9;i++) {
-            int x=left+i*22, y=base-31;
+            int x=86+i*32;
             boolean selected=i==p.getInventory().selectedSlot;
-            g.fill(x,y,x+21,y+23,DARK);
-            g.drawBorder(x,y,21,23,selected?GOLD:0xff54626a);
-            g.fillGradient(x+2,y+2,x+19,y+21,selected?0xff654631:0xff26353c,0xff0a1014);
-            if (selected) g.drawBorder(x-1,y-1,23,25,0xfff8dfa2);
-            item(g,p.getInventory().getStack(i),x+2,y+3);
+            int y=selected?8:10;
+            art(g,selected?"active":"slot",x,y,32,32);
+            item(g,p.getInventory().getStack(i),x+8,y+6);
+            art(g,"n"+(i+1),x+20,y+23,12,12);
         }
-        icon(g,cx-122,base-37,true,Math.min(1,p.getHealth()/p.getMaxHealth()));
-        g.drawCenteredTextWithShadow(font,Integer.toString((int)Math.ceil(p.getHealth()+p.getAbsorptionAmount())),cx-122,base-23,0xffffffff);
-        if (!p.getOffHandStack().isEmpty()) item(g,p.getOffHandStack(),cx-158,base-19);
+        meter(g,"heart",21,p.getHealth()/p.getMaxHealth());
+        if (!p.getOffHandStack().isEmpty()) item(g,p.getOffHandStack(),7,38);
         if (Options.HUD.on()) {
-            icon(g,cx+122,base-37,false,remaining==0?1:1-remaining/(float)total);
+            meter(g,"dash",371,remaining==0?1:1-remaining/(float)total);
             String key = remaining==0 ? dash.getBoundKeyLocalizedText().getString() :
                 String.format(java.util.Locale.ROOT,"%.1f",remaining/20f);
-            g.drawCenteredTextWithShadow(font,key,cx+122,base-23,0xffffffff);
+            g.drawCenteredTextWithShadow(font,type(net.minecraft.text.Text.literal(font.trimToWidth(key,31))),403,26,0xffffffff);
         }
-        g.drawTextWithShadow(font,Integer.toString(p.experienceLevel),left-10,base-9,0xffdca4ff);
-        for (int i=0; i<20; i++) {
-            int x=left+i*3;
-            g.fill(x,base-36,x+2,base-33,i<p.getArmor()?0xffd7ecfa:0x90384344);
-            x=cx+96-i*3;
-            g.fill(x,base-36,x+2,base-33,i<p.getHungerManager().getFoodLevel()?0xfff8a34c:0x90384344);
+        g.drawCenteredTextWithShadow(font,Integer.toString(p.experienceLevel),78,50,0xffdca4ff);
+        g.drawCenteredTextWithShadow(font,type(net.minecraft.text.Text.literal(Integer.toString((int)Math.ceil(p.getHealth()+p.getAbsorptionAmount())))),
+            53,26,p.getAbsorptionAmount()>0?0xffffdf7b:0xffffffff);
+        for (int i=0;i<20;i++) {
+            int x=88+i*4;
+            g.fill(x,4,x+4,7,0xbb080f16);
+            if(i<p.getArmor()) g.fill(x,5,x+4,6,0xffd5efff);
+            x=368-i*4;
+            g.fill(x,4,x+4,7,0xbb080f16);
+            if(i<p.getHungerManager().getFoodLevel()) g.fill(x,5,x+4,6,0xffffae53);
         }
         if (p.getAir()<p.getMaxAir()) {
-            g.fill(cx-30,base-37,cx+30,base-33,DARK);
-            g.fill(cx-30,base-37,cx-30+60*Math.max(0,p.getAir())/p.getMaxAir(),base-33,0xff70deff);
+            g.fill(200,2,260,6,0xff101217);
+            g.fill(200,2,200+60*Math.max(0,p.getAir())/p.getMaxAir(),6,0xff70deff);
         } else if (p.getMainHandStack().isOf(Items.BOW) || p.getOffHandStack().isOf(Items.BOW)) {
             int arrows = p.getInventory().count(Items.ARROW)+p.getInventory().count(Items.SPECTRAL_ARROW)+p.getInventory().count(Items.TIPPED_ARROW);
-            g.getMatrices().push();
-            g.getMatrices().translate(cx-15,base-44,0);
-            g.getMatrices().scale(.65f,.65f,1);
-            g.drawItem(Items.ARROW.getDefaultStack(),0,0);
-            g.getMatrices().pop();
-            g.drawTextWithShadow(font,Integer.toString(arrows),cx-2,base-43,0xfff1f8ff);
+            g.drawItem(Items.ARROW.getDefaultStack(),211,-7);
+            g.drawTextWithShadow(font,Integer.toString(arrows),229,-2,0xfff1f8ff);
         }
+        m.pop();
     }
 }

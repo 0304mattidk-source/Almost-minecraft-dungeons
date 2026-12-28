@@ -110,13 +110,7 @@ public class AdventureClient implements ClientModInitializer {
         if (Pointer.enabled()) {
             int u = cx + (int)x, v = cy + (int)y;
             boolean lock = Pointer.highlighted != null && HIGHLIGHT.on();
-            int color = lock ? 0xffffad47 : 0xfff1f6fc;
-            for (int i=0;i<12;i++) {
-                int end = i<8 ? i : 11-i;
-                draw.fill(u-1,v+i,u+end+2,v+i+1,0xff0b1521);
-                if (i>0 && i<11) draw.fill(u,v+i,u+end+1,v+i+1,color);
-            }
-            if (lock) draw.drawBorder(u-4,v-4,9,9,0xffffb432);
+            AdventureBar.art(draw,lock?"aim":"pointer",u-1,v-1,16,16);
         }
         if (AdventureBar.visible() || !HUD.on() || !ClientPlayNetworking.canSend(Adventure.Request.ID)) return;
         int left = cx-39, top = cy*2 - OFFSET.value;
