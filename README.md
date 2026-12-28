@@ -1,6 +1,6 @@
 # Almost Minecraft Dungeons
 
-Et uofficielt Fabric-mod til **Minecraft Java 1.21.1** med egne bevægelses- og kamerafunktioner inspireret af Minecraft Dungeons II. Første alfa fokuserer på styring, rulning og sigte. Moddet indeholder ingen grafik, animationer eller lydfiler fra Dungeons II.
+Et uofficielt Fabric-mod til **Minecraft Java 1.21.1** med egne bevægelses- og kamerafunktioner inspireret af Minecraft Dungeons II. Moddet indeholder ingen grafik, animationer eller lydfiler fra Dungeons II.
 
 ## Installation
 
@@ -14,12 +14,24 @@ Et uofficielt Fabric-mod til **Minecraft Java 1.21.1** med egne bevægelses- og 
 | --- | --- |
 | V | Skift mellem skråt kamera, frit tredjepersonskamera og den oprindelige visning |
 | WASD | Bevæg dig i forhold til skærmen i skrå visning |
-| Mus | Drej figuren mod den gyldne markør i skrå visning. Drej kameraet i fri visning |
+| Mus | Flyt markøren frit i skrå visning. Drej kameraet i fri visning |
 | R | Dash i bevægelsesretningen eller fremad, hvis du står stille |
 | ↑ / ↓ | Zoom ind og ud i de to kameratilstande |
 | O | Åbn indstillinger for kamera, sigte, rulning, partikler og dashbjælke |
 
-Vælg først den retning, du vil se banen fra, og tryk V. I skrå visning styrer markøren den vandrette sigteretning. Højdevinklen vælges i menuen under **Sigte**. Markøren er en retningsviser og vælger ikke en bestemt blok. Brug frit kamera til præcis lodret sigtning. Minecraft håndterer stadig rækkevidde og kollisioner.
+## Byg og kæmp med markøren
+
+Tryk **V** for at åbne den skrå visning. Markøren følger musen i hele spilvinduet.
+
+- Vælg en blok, peg på en synlig blokflade og højreklik for at placere. Venstreklik for at angribe eller grave. Minecrafts normale rækkevidde gælder.
+- Hold højre museknap nede med bue eller trefork. Flyt markøren hen over et synligt væsen og slip, når omridset lyser. Moddet sigter mod kroppen og anslår projektilfald. Bevægelse, spredning, ladetid og forhindringer kan påvirke skuddet. Våbnene bruger Minecrafts normale regler for ammunition, holdbarhed og fortryllelser.
+- Se sværdhug, buespænding, treforkkast og rulninger i tredjeperson.
+
+## Interface
+
+Den nye hotbar viser de ni normale pladser i midten, liv til venstre og dash til højre. Den er aktiv i alle normale kameravisninger. Grønblå og orange streger viser rustning og sult. Den lilla bjælke viser XP.
+
+Åbn **O** for at tilpasse kamera, effekter og interface. Klik på en fane eller tryk Tab. Brug piletaster eller knapperne på rækken til at ændre en værdi. R nulstiller den aktive fane. Esc lukker menuen. Slå **Eventyrbjælke** fra under Interface for at bruge den normale hotbar.
 
 Du kan ændre tasterne i Minecrafts tastaturindstillinger. Lokale valg gemmes i `config/amd-client.properties`. Zoom og vinkler kan justeres, mens du spiller. Rulningen er synlig i tredjeperson og for andre spillere med moddet. Et dash giver ingen usårlighed.
 

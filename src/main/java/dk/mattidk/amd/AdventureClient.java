@@ -23,7 +23,7 @@ public class AdventureClient implements ClientModInitializer {
     public static double x, y = -42;
     public static float baseYaw;
     private static Perspective previous;
-    private static KeyBinding dash, camera, menu, closer, farther;
+    static KeyBinding dash, camera, menu, closer, farther;
 
     public static boolean active() {
         var c = MinecraftClient.getInstance();
@@ -46,6 +46,7 @@ public class AdventureClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(AdventureClient::update);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, c) -> {
             rolls.clear();
+            Pointer.highlighted = null;
             remaining = 0;
             if (mode != 0) c.options.setPerspective(previous);
             mode = 0;
@@ -87,7 +88,6 @@ public class AdventureClient implements ClientModInitializer {
             c.worldRenderer.scheduleTerrainUpdate();
             p.sendMessage(Text.translatable("amd.mode." + mode), true);
         }
-        if (mode == 1 && active() && !p.hasVehicle() && !p.isSleeping()) aim();
         while (closer.wasPressed()) if (active()) ZOOM.adjust(-1);
         while (farther.wasPressed()) if (active()) ZOOM.adjust(1);
         while (dash.wasPressed()) {
@@ -102,27 +102,23 @@ public class AdventureClient implements ClientModInitializer {
         if (menu.wasPressed()) c.setScreen(new OptionsScreen());
     }
 
-    public static void aim() {
-        var p = MinecraftClient.getInstance().player;
-        if (Math.hypot(x, y) < 2) return;
-        double forward = -y / Math.sin(Math.toRadians(ANGLE.value));
-        float target = baseYaw + ROTATION.value + (float)Math.toDegrees(Math.atan2(x, forward));
-        p.setYaw(p.getYaw() + net.minecraft.util.math.MathHelper.wrapDegrees(target - p.getYaw()));
-        p.setPitch(AIM.value);
-    }
 
     private static void hud(DrawContext draw) {
         var c = MinecraftClient.getInstance();
         if (c.player == null || c.options.hudHidden || c.currentScreen != null) return;
         int cx = draw.getScaledWindowWidth()/2, cy = draw.getScaledWindowHeight()/2;
-        if (active() && mode == 1) {
+        if (Pointer.enabled()) {
             int u = cx + (int)x, v = cy + (int)y;
-            draw.fill(u-4,v-1,u+5,v+2,0xff15212d);
-            draw.fill(u-1,v-4,u+2,v+5,0xff15212d);
-            draw.fill(u-3,v,u+4,v+1,0xffffda7a);
-            draw.fill(u,v-3,u+1,v+4,0xffffda7a);
+            boolean lock = Pointer.highlighted != null && HIGHLIGHT.on();
+            int color = lock ? 0xffffad47 : 0xfff1f6fc;
+            for (int i=0;i<12;i++) {
+                int end = i<8 ? i : 11-i;
+                draw.fill(u-1,v+i,u+end+2,v+i+1,0xff0b1521);
+                if (i>0 && i<11) draw.fill(u,v+i,u+end+1,v+i+1,color);
+            }
+            if (lock) draw.drawBorder(u-4,v-4,9,9,0xffffb432);
         }
-        if (!HUD.on() || !ClientPlayNetworking.canSend(Adventure.Request.ID)) return;
+        if (AdventureBar.visible() || !HUD.on() || !ClientPlayNetworking.canSend(Adventure.Request.ID)) return;
         int left = cx-39, top = cy*2 - OFFSET.value;
         int color = remaining == 0 ? 0xff70f5ce : 0xffffbd62;
         draw.fill(left-2,top-2,left+80,top+6,0xdf101527);

@@ -7,7 +7,7 @@ import net.fabricmc.loader.api.FabricLoader;
 
 public enum Options {
     ZOOM(8,2,16,1), ANGLE(48,20,80,2), ROTATION(0,-180,180,15),
-    AIM(8,-30,60,2), SENSITIVITY(35,5,150,5), RADIUS(72,20,100,4),
+    SENSITIVITY(35,5,150,5), HIGHLIGHT(1), ACTIONS(1), HOTBAR(1),
     ROLL(1), PARTICLES(1), DENSITY(2,1,8,1), HUD(1), OFFSET(68,10,140,2);
 
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("amd-client.properties");
