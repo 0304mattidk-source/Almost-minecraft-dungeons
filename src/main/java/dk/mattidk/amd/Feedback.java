@@ -13,6 +13,25 @@ final class Feedback {
     static final int[] palette={0xffffac42,0xff51e0cc,0xff62bdff,0xffcd93ff,0xffff7886,0xffc7ec57};
     static int accent() { return palette[TINT.value]; }
 
+    static final org.joml.Matrix4f screen=new org.joml.Matrix4f();
+    static void enemies(DrawContext g,MinecraftClient c,float dt){
+        if(!ENEMIES.on()||c.world==null)return;
+        var cam=c.gameRenderer.getCamera().getPos();
+        for(var e:c.world.getEntitiesByClass(net.minecraft.entity.mob.HostileEntity.class,
+                c.player.getBoundingBox().expand(16),mob->mob.isAlive()&&!mob.isInvisibleTo(c.player))){
+            var at=e.getLerpedPos(dt).add(0,e.getHeight()+.28,0);
+            var rel=at.subtract(cam);
+            var q=screen.transform(new org.joml.Vector4f((float)rel.x,(float)rel.y,(float)rel.z,1));
+            if(q.w<.15f||Math.abs(q.x)>q.w||Math.abs(q.y)>q.w||!c.player.canSee(e))continue;
+            int x=Math.round((1+q.x/q.w)*g.getScaledWindowWidth()*.5f)-13;
+            int y=Math.round((1-q.y/q.w)*g.getScaledWindowHeight()*.5f)-2;
+            int hp=Math.round(26*Math.clamp(e.getHealth()/e.getMaxHealth(),0f,1f));
+            g.fill(x-1,y-1,x+27,y+4,0xe7140d1a);
+            g.fill(x,y,x+hp,y+3,0xffba243d);
+            g.fill(x,y,x+hp,y+1,0xffff8464);
+        }
+    }
+
     static void prompt(DrawContext g,MinecraftClient c,int x,int y) {
         if(!PROMPT.on() || !(c.crosshairTarget instanceof BlockHitResult hit)
             || hit.getType()!=HitResult.Type.BLOCK || c.player.isSneaking() || c.player.isUsingItem()) return;

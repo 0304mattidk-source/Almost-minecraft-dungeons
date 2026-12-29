@@ -6,6 +6,9 @@ import java.io.IOException;
 import net.fabricmc.loader.api.FabricLoader;
 
 public enum Options {
+    ENEMIES(0), BOSS(1), PRESET(1,0,3,1), CLOUDS(65,0,100,5), WIND(65,0,100,5), FLICKER(65,0,100,5), GROUND(45,0,100,5), DUST(1),
+    CLEAR(45,0,85,5), FLOW(60,0,100,5), CAUSTICS(75,0,100,5), FOAM(1), SPLASH(1), DETAIL(2,1,4,1),
+    JOINTS(1), IDLE(65,0,100,5), SHAKE(35,0,100,5), PULL(55,0,100,5), NIGHT(1), EMBERS(1),
     SMOOTH(40,0,100,5), FOV(5,0,12,1), PROFILES(85,0,100,5), TINT(0,0,5,1), PROMPT(1), COMBO(1), READY(1),
     SHADERS(1), SUN(85,0,100,5), RAYS(85,0,100,5), DAPPLE(95,0,100,5), FOG(55,0,100,5),
     SOFT(65,0,100,5), QUALITY(2,1,3,1),
@@ -44,6 +47,19 @@ public enum Options {
         } catch (IOException | IllegalArgumentException e) {
             System.err.println("Cannot read AMD settings: " + e);
         }
+    }
+    static void profile(int level) {
+        PRESET.value=level;
+        QUALITY.value=Math.min(3,level+1);
+        DETAIL.value=level+1;
+        RAYS.value=new int[]{0,85,90,100}[level];
+        SHADOW.value=new int[]{0,85,95,100}[level];
+        BLOOM.value=new int[]{0,65,75,90}[level];
+        CAUSTICS.value=new int[]{0,75,90,100}[level];
+        GROUND.value=new int[]{0,45,55,65}[level];
+        CLOUDS.value=new int[]{0,65,75,85}[level];
+        FOAM.value=DUST.value=EMBERS.value=SPLASH.value=level==0?0:1;
+        save();
     }
     static void save() {
         var props = new Properties();

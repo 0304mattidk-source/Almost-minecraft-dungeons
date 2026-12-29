@@ -3,6 +3,14 @@ package dk.mattidk.amd;
 final class EffectMath {
     private EffectMath() {}
 
+    static float seam(float z,float sine,float cosine){
+        return -z*sine/(1+cosine);
+    }
+
+    static float shock(float power,double distance) {
+        return Math.clamp(power*.25f,0f,1f)*(float)Math.pow(Math.clamp(1-distance/18,0,1),2);
+    }
+
     static float follow(double dt,int smooth) {
         return smooth==0 || dt>.35 ? 1 : (float)-Math.expm1(-dt/(smooth*.0012));
     }

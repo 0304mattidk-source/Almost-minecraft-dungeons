@@ -7,6 +7,7 @@ import java.util.Random;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.block.Blocks;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.*;
 import net.minecraft.client.world.ClientWorld;
@@ -47,6 +48,7 @@ final class Nature {
             world=client.world;
         }
         clock++;
+        atmosphere(client.player.getBlockPos());
         if(Options.LEAVES.on()) {
             leaves.removeIf(Leaf::step);
             var center=client.player.getBlockPos();
@@ -76,6 +78,56 @@ final class Nature {
         }
     }
 
+    // Visit one vertical slice each tick. Limit emission even inside a large lava lake.
+    private static void atmosphere(BlockPos origin) {
+        if(Options.DUST.on()&&Veil.lighting()&&clock%3==0){
+            var p=origin.add(random.nextInt(13)-6,random.nextInt(4),random.nextInt(13)-6);
+            if(world.isAir(p)&&world.getLightLevel(p)>8){
+                world.addParticle(ParticleTypes.WHITE_ASH,p.getX()+random.nextDouble(),p.getY()+.6,p.getZ()+.5,.008,-.004,.003);
+                if(Options.GROUND.value>random.nextInt(100)&&!world.isAir(p.down()))
+                    world.addParticle(ParticleTypes.CLOUD,p.getX()+.5,p.getY()+.08,p.getZ()+.5,.012,0,.002);
+            }
+        }
+        if(!Options.EMBERS.on() && !(Options.WATER.on()&&Options.SPLASH.on()))return;
+        int budget=4;
+        for(int x=-7;x<=7;x++)for(int y=-4;y<=4;y++){
+            var p=origin.add(x,y,clock%15-7);
+            var b=world.getBlockState(p);
+            if(Options.EMBERS.on()&&b.getLuminance()>0&&world.isAir(p.up())
+               &&(b.isOf(Blocks.LAVA)||b.getBlock() instanceof net.minecraft.block.CampfireBlock
+               ||b.getBlock() instanceof net.minecraft.block.TorchBlock||b.isOf(Blocks.FIRE))){
+                world.addParticle(ParticleTypes.SMALL_FLAME,p.getX()+.5,p.getY()+.87,p.getZ()+.5,
+                    random.nextGaussian()*.015,.04+random.nextDouble()*.04,random.nextGaussian()*.015);
+                if(--budget==0)return;
+            }
+            if(!Options.WATER.on()||!Options.SPLASH.on()||!b.isOf(Blocks.WATER)
+                    ||!b.getFluidState().get(net.minecraft.fluid.FlowableFluid.FALLING))continue;
+            var below=world.getBlockState(p.down());
+            if(!below.isSolidBlock(world,p.down())&&!below.getFluidState().isStill())continue;
+            if(below.isAir())continue;
+            for(var side:net.minecraft.util.math.Direction.Type.HORIZONTAL){
+                var edge=p.offset(side);
+                if(!world.isAir(edge))continue;
+                double surface=surface(edge.down());
+                if(Double.isNaN(surface))surface=p.getY()+.08;
+                var center=new Vec3d(edge.getX()+.5-side.getOffsetX()*.44,surface+.03,edge.getZ()+.5-side.getOffsetZ()*.44);
+                splash(center,6);
+                if(Options.FOAM.on()&&waves.size()<96)waves.add(new Wave(center,clock,18,0,.68,false));
+                if(--budget==0)return;
+                break;
+            }
+        }
+    }
+
+    private static void splash(Vec3d pos,int count){
+        if(!Options.SPLASH.on())return;
+        for(int i=0;i<count;i++){
+            double a=6.283*i/count;
+            world.addParticle(ParticleTypes.SPLASH,pos.x+.21*Math.cos(a),pos.y,pos.z+.21*Math.sin(a),
+                    .1*Math.cos(a),random.nextDouble()*.24,.1*Math.sin(a));
+        }
+    }
+
     private static double surface(BlockPos pos) {
         var fluid=world.getFluidState(pos);
         if(!fluid.isIn(FluidTags.WATER) || !world.getBlockState(pos.up()).isAir()
@@ -99,6 +151,7 @@ final class Nature {
             var center=new Vec3d(pos.x,y+.024,pos.z);
             if(!old.wet && old.pos.y>y && delta.y<-.08 && delta.y>-5 && speed<2) {
                 double size=1.35+Math.min(1.35,-delta.y*1.6);
+                splash(center,(int)(size*6));
                 waves.add(new Wave(center,clock,34,0,size,false));
                 waves.add(new Wave(center,clock+5,28,0,size*.76,false));
                 emitted=clock;

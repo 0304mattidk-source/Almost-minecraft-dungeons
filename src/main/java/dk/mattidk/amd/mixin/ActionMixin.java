@@ -13,6 +13,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(BipedEntityModel.class)
 abstract class ActionMixin {
+    @Inject(method="setAngles(Lnet/minecraft/entity/LivingEntity;FFFFF)V",at=@At("RETURN"),order=1100)
+    private void amd$pose(LivingEntity e,float phase,float amount,float age,float yaw,float pitch,CallbackInfo ci){
+        Pose.apply((BipedEntityModel<?>)(Object)this,e,phase,amount,age);
+    }
     @org.spongepowered.asm.mixin.Unique
     private static float amd$ease(float value) {
         float t=Math.clamp(value,0f,1f);

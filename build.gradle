@@ -2,7 +2,7 @@ plugins {
     id 'fabric-loom' version '1.10.5'
 }
 
-version = '0.10.0+1.21.1'
+version = '0.11.0+1.21.1'
 group = 'dk.mattidk'
 
 dependencies {
@@ -46,3 +46,4 @@ tasks.register('checkEffects', JavaExec) {
     mainClass = 'dk.mattidk.amd.EffectTest'
 }
 check.dependsOn checkEffects
+loom { accessWidenerPath = file('src/main/resources/amd.accesswidener') }

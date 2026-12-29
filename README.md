@@ -58,7 +58,15 @@ Brug JDK 21. Kør `./gradlew clean build` på Linux/macOS eller `gradlew.bat cle
 
 MIT-licens. Projektet er uafhængigt af Mojang og Microsoft.
 
-## Kamera og grafik i 0.10
+## Nye effekter i 0.11
+
+- **O → Miljø** indeholder grafikprofilerne Performance, Balanced, High og Cinematic. Venstreklik går frem, højreklik går tilbage. Profilen ændrer solkvalitet, stråler, skygger, glød, skyer, jordtåge, støv, gløder, stænk, skum, bundlys og vandafstand. Derefter kan hver indstilling finjusteres. Navnet viser den sidst valgte profil. Performance slår de dyreste ekstraeffekter fra. Hovedkontakten for shaders findes stadig under Grafik.
+- **O → Vand** justerer klarhed og bevægelse i normalt Minecraft-vand. Lysmønstre på bunden og skum langs bredden bruger en lokal blokmåling og toner ud med afstanden. Højere vandafstand bevarer overfladedetaljer længere. Vandoverfladens bevægelse er visuel. Vandringene følger den oprindelige vandhøjde, så de kan svæve lidt ved kraftig bølgegang. Stænk ved vandfald opspores stikprøvevis i nærheden af spilleren. Slå Vandringe og kølvand til under Visning for stænk ved nedslag og vandfald.
+- **O → Figur → Ledanimation** bøjer arme og ben på spillermodellen og tilpasser håndens greb. Animationerne supplerer Minecrafts grundbevægelser ved gang, sprint, hop, landing, spisning, våbenskift, skud og rul. Slå dem fra ved konflikter med andre spillermodeller. Kræver Kampbevægelser under Kamp.
+- **O → Figur** styrer også kameraafstand ved høj fart og om natten. Rystelser ved hårde landinger og eksplosioner aftager med tiden og undertrykkes under sigte. Indstil Rystelser til 0 for at slå dem fra.
+- **O → HUD** kan vise små livsbjælker over fjendtlige mobs i nærheden med fri sigtelinje fra spilleren. De er slået fra som standard. Bossbjælker har markeringer ved hvert kvart liv.
+
+## Kamera og grafik
 
 - **O → Effekt** styrer udjævning af kameravinkler og zoom, ekstra synsfelt ved fart, signalfarve, dashsignal og brugstips. Sæt udjævning og ekstra synsfelt til 0 for direkte kamerastyring uden moddens ekstra zoom ved fart. Minecrafts egen indstilling for synsfelteffekter skalerer også ændringen.
 - **O → Kamp → Slagserie** viser et skråt hug, et baghåndsslag og et lodret hug. Næste slag skal startes inden for 22 spilticks. I luften vises et særskilt hug. Dette er visuelle variationer på spillermodellen og kræver **Kampbevægelser**. Serverens kampregler er uændrede.
@@ -98,7 +106,7 @@ Under **O → Sol**, **O → Grafik**, **O → Lys** og **O → Visning** kan du
 | Område | 3 | Bredden af området med blokudtoning |
 | Synlighed | 15 % | Minimum for hvor synlig en ellers massiv blok forbliver, fra 5 til 45 % |
 
-De ekstra lyskilder ændrer kun det gengivne terræn. De ændrer hverken spillets lysniveauer eller hvor monstre kan dukke op. Shaderen vælger op til seks nærliggende lys i et område på 24 × 24 × 24 blokke. Massive blokke kan skærme for lokale lyskilder. Ved mange lyskilder kan lyset skifte, når du går. Slå både **Lyskilder** og **Slagskygger** ned på 0 for at spare beregninger.
+De ekstra lyskilder ændrer kun det gengivne terræn. De ændrer hverken spillets lysniveauer eller hvor monstre kan dukke op. Shaderen vælger op til seks nærliggende lys i et område på 24 × 24 × 24 blokke. Massive blokke kan skærme for lokale lyskilder. Ved mange lyskilder kan lyset skifte, når du går. Vand og lokale skygger deler den samme blokmåling.
 
 Solens vinkel følger tiden i verdenen. Regn dæmper solen, og solstrålerne slukker om natten. Moddet beregner lokale skygger fra blade og massive blokke i et felt på 32 × 25 × 32 blokke omkring spilleren. To lag bladformede skygger følger træernes placering og solens retning. Bladspidserne kan rage ud i lysåbningerne. Former og placering er simuleret og følger ikke teksturpakken. Blokke uden for feltet, figurer og detaljer som hegn kaster ikke præcise solskygger. Strålerne beregnes i halv opløsning ved at følge synslinjen gennem sollys og skygge. Direkte sollys fortsætter uden for feltet, mens lokale skygger toner ud. Solstrålerne bliver synlige tæt ved forhindringer og dæmpes under åben himmel.
 

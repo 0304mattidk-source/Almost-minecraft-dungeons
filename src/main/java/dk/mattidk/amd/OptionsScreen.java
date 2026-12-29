@@ -16,7 +16,8 @@ final class OptionsScreen extends Screen {
         {HUD, OFFSET, WIDTH, OPACITY, LEAVES, WATER}, {SHADERS, LIGHT, BLOOM, CONTACT, VIGNETTE, HAZE},
         {LAMPS, SHADOW, DUSK, HERO, QUALITY, SHADE},
         {SUN, RAYS, DAPPLE, FOG, SOFT, PROFILES},
-        {SMOOTH, FOV, TINT, READY, PROMPT}, {}
+        {SMOOTH, FOV, TINT, READY, PROMPT}, {PRESET,CLOUDS,WIND,FLICKER,GROUND,DUST},
+        {CLEAR,FLOW,CAUSTICS,FOAM,SPLASH,DETAIL}, {JOINTS,IDLE,SHAKE,PULL,NIGHT,EMBERS}, {ENEMIES,BOSS}, {}
     };
     private final KeyBinding[] keys={AdventureClient.dash,AdventureClient.camera,AdventureClient.menu,
             AdventureClient.closer,AdventureClient.farther};
@@ -61,7 +62,8 @@ final class OptionsScreen extends Screen {
     private void change(int d){
         if(keysPage()){ listening=true; warning=null; return; }
         var o=current();
-        if(o==TINT) {o.value=Math.floorMod(o.value+d,Feedback.palette.length);Options.save();}
+        if(o==PRESET) Options.profile(Math.floorMod(o.value+d,4));
+        else if(o==TINT) {o.value=Math.floorMod(o.value+d,Feedback.palette.length);Options.save();}
         else o.adjust(o.max==1?(o.on()?-1:1):d);
         clicked=System.nanoTime();press=d;
     }
@@ -138,7 +140,8 @@ final class OptionsScreen extends Screen {
             else if(x>right-116 && x<=right)reset();
         }else if(x>=left() && x<split()-6 && y>=top() && y<top()+count()*step()){
             row=(int)((y-top())/step());
-            if(keysPage()||current().max==1||button==1)change(button==1?-1:1);
+            if(!keysPage()&&current()==PRESET) change(button==1?-1:1);
+            else if(keysPage()||current().max==1||button==1)change(button==1?-1:1);
             else if(current()==TINT){
                 int cell=(end()-start())/6;
                 if(x>=start() && x<start()+6*cell){
@@ -246,7 +249,8 @@ final class OptionsScreen extends Screen {
             }else{
                 int k=o.ordinal();
                 positions[k]+=(fraction(o)-positions[k])*(sel&&dragging?1:gain);
-                if(o.max==1)toggle(g,o,cy);
+                if(o==PRESET)button(g,start(),cy-9,end()-start(),19,label("preset"+o.value),hot,sel);
+                else if(o.max==1)toggle(g,o,cy);
                 else if(o==TINT)swatches(g,cy);
                 else slider(g,o,cy,mx,hot,sel);
             }
@@ -268,8 +272,8 @@ final class OptionsScreen extends Screen {
             Feedback.meter(g,0,0,40-(clock/50000000%40),40,0,key);
             matrices.pop();
         }
-        else for(int i=0;i<8;i++){
-            int dx=x+w/2-37+i*10;
+        else for(int i=0;i<PAGES.length;i++){
+            int dx=x+w/2-35+i*6;
             g.fill(dx,foot,dx+5,foot+5,i==tab?GOLD:0xff41617a);
         }
         g.fill(0,height-27,width,height,0xa0030810);

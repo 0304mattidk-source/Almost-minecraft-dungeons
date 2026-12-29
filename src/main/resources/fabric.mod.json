@@ -11,6 +11,7 @@
     "main": ["dk.mattidk.amd.Adventure"],
     "client": ["dk.mattidk.amd.AdventureClient"]
   },
+  "accessWidener": "amd.accesswidener",
   "mixins": ["amd.mixins.json"],
   "depends": {
     "minecraft": "1.21.1",

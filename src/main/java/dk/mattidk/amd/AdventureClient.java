@@ -94,7 +94,7 @@ public class AdventureClient implements ClientModInitializer {
         Nature.tick(c);
         Motion.tick(p.getPos());
         Ambience.tick(c);
-        for(var player:c.world.getPlayers()) Combos.track(player);
+        for(var player:c.world.getPlayers()) { Combos.track(player); Pose.tick(player); }
         if (remaining > 0) ready=--remaining==0?13:0;
         else if(ready>0) ready--;
         rolls.entrySet().removeIf(entry -> tick - entry.getValue().start() >= Dash.DURATION
@@ -139,6 +139,7 @@ public class AdventureClient implements ClientModInitializer {
     private static void hud(DrawContext draw,float dt) {
         var c = MinecraftClient.getInstance();
         if (c.player == null || c.options.hudHidden || c.currentScreen != null) return;
+        Feedback.enemies(draw,c,dt);
         int cx = draw.getScaledWindowWidth()/2, cy = draw.getScaledWindowHeight()/2;
         if (Pointer.enabled()) {
             int u = cx + (int)x, v = cy + (int)y;

@@ -18,6 +18,7 @@ public final class Sun {
     private static boolean lit;
 
     public static void view(Matrix4f view,Matrix4f projection) {
+        if(Options.ENEMIES.on()) Feedback.screen.set(projection).mul(view);
         if(lit || Cave.active) inverse.set(projection).mul(view).invert();
     }
 
@@ -85,6 +86,7 @@ public final class Sun {
     }
 
     public static void bind(int id,boolean fog) {
+        WeatherLight.bind(id);
         glUniform1i(glGetUniformLocation(id,"twigs"),4);
         glUniform1i(glGetUniformLocation(id,"sunDepth"),5);
         glUniform4f(glGetUniformLocation(id,"sunDir"),map.x,map.y,lit?strength:0,Options.SUN.value*.01f);
@@ -99,6 +101,7 @@ public final class Sun {
     public static final String COMMON="""
         uniform sampler2DArray sunDepth, twigs;
         uniform vec2 leafShift;
+        uniform vec4 season;
         uniform vec4 sunDir;
         uniform vec3 sunOrigin;
         uniform vec4 sunEffects;
@@ -127,7 +130,7 @@ public final class Sun {
             float flatLight=z.g<=d+.035?1.0:.29;
             if(sunEffects.x<=0.0) return flatLight;
             // Keep the penumbra narrow enough to retain individual leaf tips.
-            vec2 at=coord+blur*.22;
+            vec2 at=coord+blur*.22+season.y*.046*vec2(sin(season.x*1.7+coord.y),cos(season.x*1.1+coord.x));
             vec4 roots=textureLod(twigs,vec3((at+leafShift)/8.0,0),0.0);
             float a=leafShadow(at,roots.xy,d), b=leafShadow(at,roots.zw,d);
             return mix(flatLight,(1.0-.85*a)*(1.0-.85*b),sunEffects.x);

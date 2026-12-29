@@ -5,6 +5,16 @@ public class EffectTest {
         if(!ok) throw new AssertionError(name);
     }
     public static void main(String[] args) {
+        check(EffectMath.shock(4,0)==1&&EffectMath.shock(4,18)==0&&EffectMath.shock(8,50)==0,"impact range");
+        check(EffectMath.shock(4,9)==.25f&&EffectMath.shock(0,0)==0,"impact fade");
+        for(int i=-170;i<=170;i++){
+            float a=i*.01f,s=(float)Math.sin(a),c=(float)Math.cos(a);
+            for(float z:new float[]{-3,-2,2,3}){
+                float y=EffectMath.seam(z,s,c);
+                check(Math.abs(c*z-s*y-z)<.00001,"shared elbow seam in lower limb coordinates");
+                check(Math.abs(y)<6,"joint within limb");
+            }
+        }
         for(int fps:new int[]{20,60,144}) {
             float value=0;
             for(int i=0;i<fps/4;i++) value+=(1-value)*EffectMath.follow(1.0/fps,50);

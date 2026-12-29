@@ -12,9 +12,10 @@ import static org.lwjgl.opengl.GL32.*;
 /** Small camera-relative light volume, independent of the block-fade texture. */
 public final class LocalLight {
     private static final int SIZE=24, COUNT=6;
-    private static final java.nio.ByteBuffer solids=BufferUtils.createByteBuffer(SIZE*SIZE*SIZE);
+    private static final java.nio.ByteBuffer solids=BufferUtils.createByteBuffer(SIZE*SIZE*SIZE*2);
     private static final BlockPos[] positions=new BlockPos[COUNT];
     private static final float[] power=new float[COUNT], data=new float[COUNT*4];
+    private static final boolean[] flame=new boolean[COUNT];
     private static final double[] distances=new double[COUNT];
     private static BlockPos base;
     private static Vec3d offset=Vec3d.ZERO;
@@ -23,7 +24,7 @@ public final class LocalLight {
 
     public static void update(Camera camera) {
         ready=false;
-        if(!Cave.active && (!Veil.lighting() || (Options.LAMPS.value==0 && Options.SHADOW.value==0))) {
+        if(!Cave.active && !Veil.lighting()) {
             base=null;
             return;
         }
@@ -43,7 +44,9 @@ public final class LocalLight {
             data[i*4]=(float)relative.x;
             data[i*4+1]=(float)relative.y;
             data[i*4+2]=(float)relative.z;
-            data[i*4+3]=power[i]*Options.LAMPS.value*.01f;
+            float t=(AdventureClient.tick+camera.getLastTickDelta())*.05f+positions[i].hashCode()%107;
+            float pulse=flame[i]?1+Options.FLICKER.value*.001f*(float)(Math.sin(t*7)+.62*Math.sin(t*16.7)):1;
+            data[i*4+3]=power[i]*Options.LAMPS.value*.01f*pulse;
         }
         ready=true;
     }
@@ -58,20 +61,23 @@ public final class LocalLight {
             pos.set(base.getX()+x,base.getY()+y,base.getZ()+z);
             var state=world.getBlockState(pos);
             solids.put((byte)(state.isOpaqueFullCube(world,pos)?255:0));
+            solids.put((byte)(state.getFluidState().isIn(net.minecraft.registry.tag.FluidTags.WATER)?255:0));
             int brightness=state.getLuminance();
-            if(brightness<9 || state.isOf(Blocks.LAVA)) continue;
+            if(brightness<9 || (state.isOf(Blocks.LAVA) && ((pos.getX()+pos.getZ())&3)!=0)) continue;
             double distance=pos.getSquaredDistance(center);
             if(distance>=distances[COUNT-1]) continue;
             int slot=COUNT-1;
             while(slot>0 && distance<distances[slot-1]) {
                 distances[slot]=distances[slot-1];
                 positions[slot]=positions[slot-1];
-                power[slot]=power[slot-1];
+                power[slot]=power[slot-1];flame[slot]=flame[slot-1];
                 slot--;
             }
             boolean cold=state.isOf(Blocks.SOUL_LANTERN)||state.isOf(Blocks.SOUL_TORCH)
                 ||state.isOf(Blocks.SOUL_WALL_TORCH)||state.isOf(Blocks.SOUL_FIRE)
                 ||state.isOf(Blocks.SOUL_CAMPFIRE)||state.isOf(Blocks.SEA_LANTERN);
+            flame[slot]=state.getBlock() instanceof net.minecraft.block.TorchBlock || state.isOf(Blocks.LAVA)
+                ||state.getBlock() instanceof net.minecraft.block.CampfireBlock || state.isOf(Blocks.FIRE);
             positions[slot]=pos.toImmutable();
             distances[slot]=distance;
             power[slot]=brightness*(cold?-.075f:.067f);
@@ -84,10 +90,10 @@ public final class LocalLight {
             glBindTexture(GL_TEXTURE_3D,texture);
             glTexParameteri(GL_TEXTURE_3D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);
             glTexParameteri(GL_TEXTURE_3D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
-            glTexImage3D(GL_TEXTURE_3D,0,GL_R8,SIZE,SIZE,SIZE,0,GL_RED,GL_UNSIGNED_BYTE,0L);
+            glTexImage3D(GL_TEXTURE_3D,0,GL_RG8,SIZE,SIZE,SIZE,0,GL_RG,GL_UNSIGNED_BYTE,0L);
         }
         glBindTexture(GL_TEXTURE_3D,texture);
-        glTexSubImage3D(GL_TEXTURE_3D,0,0,0,0,SIZE,SIZE,SIZE,GL_RED,GL_UNSIGNED_BYTE,solids);
+        glTexSubImage3D(GL_TEXTURE_3D,0,0,0,0,SIZE,SIZE,SIZE,GL_RG,GL_UNSIGNED_BYTE,solids);
         glActiveTexture(unit);
     }
 

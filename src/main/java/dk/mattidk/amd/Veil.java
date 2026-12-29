@@ -124,7 +124,8 @@ public final class Veil {
             || name.equals("rendertype_cutout_mipped") || name.equals("rendertype_translucent");
     }
 
-    public static final String VERTEX="""
+    public static final String WAVES=WeatherLight.WAVES;
+    public static final String VERTEX=WeatherLight.VERTEX+"""
         uniform vec4 amdVeil;
         out vec3 amdPosition;
         out float amdTorch;
@@ -134,6 +135,7 @@ public final class Veil {
                 gl_Position = vec4(2.0,2.0,2.0,1.0);
                 return;
             }
+            lake=(insideSprite(UV0,stillUV)||insideSprite(UV0,flowUV))?1.0:0.0;
             amdPosition = Position + ChunkOffset;
             amdSky = clamp(float(UV2.y)/240.0,0.0,1.0);
             amdTorch = float(UV2.x) / 240.0;
@@ -147,7 +149,7 @@ public final class Veil {
         uniform vec3 amdLight;
         uniform vec3 amdFocus;
         uniform sampler3D amdGrid;
-        """+ Sun.SURFACE + LocalLight.GLSL +"""
+        """+ Sun.SURFACE + LocalLight.GLSL + WeatherLight.FRAGMENT +"""
         void amdSurface() {
         """;
 
@@ -182,7 +184,7 @@ public final class Veil {
                 grade *= mix(vec3(0.78,0.84,0.99),vec3(1.30,1.19,1.04),pool);
                 grade += vec3(0.054,0.031,0.009)*pool;
                 grade=sunlight(grade,normal,amdPosition,amdSky,amdTorch);
-                grade=illuminate(grade,normal,amdSky);
+                grade=atmosphere(illuminate(grade,normal,amdSky),normal);
                 float hazeBand=1.0-smoothstep(-1.0,4.0,amdPosition.y-amdFocus.y);
                 float mist = (smoothstep(8.0,56.0,length(amdPosition))+
                     .13*hazeBand*smoothstep(6.0,32.0,rangeToHero))*amdLight.y*.70;

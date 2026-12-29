@@ -12,6 +12,7 @@ abstract class StageMixin {
         if (!Veil.VANILLA || !Veil.terrain(name)) return source;
         String main="void main() {";
         if (type==ShaderStage.Type.VERTEX) {
+            if(name.equals("rendertype_translucent"))source=source.replace("gl_Position = ProjMat",Veil.WAVES+"gl_Position = ProjMat");
             return source.replace(main,Veil.VERTEX);
         }
         if (name.equals("rendertype_solid")) Veil.supported=source.contains(main);
