@@ -1,11 +1,11 @@
-**Almost Minecraft Dungeons 0.8.0-alpha** til Minecraft Java 1.21.1
+**Almost Minecraft Dungeons 0.9.0-alpha** til Minecraft Java 1.21.1
 
-- Solstråler kræver nu skygge i nærheden. På åbne arealer er der mindre dis og mindre lys ved fødderne. Sollyset fortsætter ud over den lokale skyggegrænse.
-- **O → Grafik → Alle shaders** slår moddens lyseffekter og blokudtoning fra eller til uden at nulstille dine skydere. Når kontakten er slået fra, bruger kameraet Minecrafts normale kollision.
-- Lyseffekterne virker også i Minecrafts egne kameravisninger.
-- I mørke huler med et loft bliver områder bag massive vægge sorte i modkameraerne. Det synlige område beregnes ud fra spillerens øjne.
+- Sollys gennem trækroner får takkede kanter med små grupper af spidse blade. Justér mønstret under **O → Sol → Bladlys**.
+- Blokke toner gradvist ud og ind, også i huler. **O → Kamera → Udtoning (ms)** styrer tiden fra 100 til 1500 ms. Standard er 500 ms.
+- Under **O → Visning** kan du slå **Faldende blade** og **Vandringe og kølvand** til og fra uafhængigt af shaderne. Indstillingen **Skygger** er flyttet til **Lys**.
+- Når du hopper i vand, breder to ringe sig fra nedslaget. Svømmere ved overfladen og både trækker et spor efter sig.
 
-Kræver Minecrafts standardrendering. Shader og blokudtoning er fortsat deaktiveret med Sodium og Iris. Huleafgrænsningen er lokal og tager udgangspunkt i massive blokke.
+Vandeffekterne er visuelle og beregnet til åbent vand. Løvskygger og blokudtoning kræver Minecrafts standardrendering uden Sodium eller Iris.
 
 Udskift den gamle JAR på klient og server. Brug Java 21, Fabric Loader 0.16.14+ og Fabric API 0.116.1+ til 1.21.1.
 

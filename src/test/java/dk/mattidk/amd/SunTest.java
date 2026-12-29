@@ -14,6 +14,18 @@ public final class SunTest {
     }
 
     public static void main(String[] args) {
+        byte[] tile=Canopy.make();
+        int covered=0,overhang=0;
+        for(int i=0;i<tile.length;i+=4) {
+            if(tile[i]!=0 || tile[i+2]!=0) covered++;
+            // Look for tips in an opening whose twig lies across the edge.
+            int col=(i/4)%Canopy.SIZE;
+            int dx=(Byte.toUnsignedInt(tile[i])-128)/4;
+            if(tile[i]!=0 && col%64+dx>=64) overhang++;
+        }
+        int pixels=tile.length/4;
+        require(covered>pixels*.5 && covered<pixels*.96,"Canopy needs shade and holes");
+        require(overhang>pixels*.01,"No leaves reach into an opening");
         map.start(0);
         map.caster(0,6,0,true);
         require(blocked(.5f,0,.5f,1),"Canopy missing");

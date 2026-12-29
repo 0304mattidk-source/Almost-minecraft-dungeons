@@ -16,7 +16,7 @@ public final class Veil {
     private static int texture;
     private static final int SIZE=32;
     private static final java.nio.ByteBuffer grid=BufferUtils.createByteBuffer(SIZE*SIZE*SIZE);
-    private static final java.util.Map<BlockPos,Float> fades=new java.util.HashMap<>();
+    private static final java.util.Map<BlockPos,FadeMath.Transition> fades=new java.util.HashMap<>();
     private static Vec3d origin=Vec3d.ZERO, focus=Vec3d.ZERO;
     private static BlockPos base=BlockPos.ORIGIN;
 
@@ -34,7 +34,8 @@ public final class Veil {
     }
 
     public static boolean pass(BlockPos pos) {
-        return visible && fades.getOrDefault(pos,0f)>.45f;
+        var fade=fades.get(pos);
+        return visible && fade!=null && fade.value>.45f;
     }
 
     public static void update(Camera camera) {
@@ -60,7 +61,7 @@ public final class Veil {
         double distance=origin.distanceTo(eye);
         base=BlockPos.ofFloored(origin.lerp(eye,.5)).add(-16,-16,-16);
         // Keep individual fade history in world coordinates when the camera moves.
-        fades.replaceAll((pos,v)->Math.max(0,v-seconds*3.5f));
+
         int pad=Options.WIDTH.value+1;
         for(var cursor:BlockPos.iterate(BlockPos.ofFloored(origin).add(-pad,-pad,-pad),
                 BlockPos.ofFloored(eye).add(pad,pad,pad))) {
@@ -71,20 +72,23 @@ public final class Veil {
             if(z<-.8 || z>distance-.05) continue;
             double radius=1.1+Options.WIDTH.value*z/Math.max(1,distance);
             double lateral=Math.sqrt(Math.max(0,relative.lengthSquared()-z*z));
-            if(lateral>=radius || c.world.getBlockState(cursor).isAir()) continue;
-            float target=FadeMath.target(lateral,radius,Options.OPACITY.value);
-            float old=fades.getOrDefault(cursor,0f);
-            float next=Math.min(target,old+seconds*9f);
-            if(next>old) fades.put(cursor.toImmutable(),next);
+            if(lateral>=radius) continue;
+            var state=c.world.getBlockState(cursor);
+            if(state.isAir() || state.isOf(net.minecraft.block.Blocks.WATER)) continue;
+            float target=FadeMath.position(lateral,radius);
+            if(target>0) fades.computeIfAbsent(cursor.toImmutable(),key->new FadeMath.Transition()).target=target;
         }
-        fades.values().removeIf(v->v<=0);
+        fades.values().removeIf(fade->{
+            fade.advance(seconds,Options.FADE_MS.value,Options.OPACITY.value);
+            return fade.value<=0;
+        });
         if(fades.isEmpty()) return;
         org.lwjgl.system.MemoryUtil.memSet(grid,0);
         for(var entry:fades.entrySet()) {
             var p=entry.getKey().subtract(base);
             int x=p.getX(), y=p.getY(), z=p.getZ();
             if((x|y|z)<0 || (x|y|z)>=SIZE) continue;
-            grid.put(x+SIZE*(y+SIZE*z),(byte)Math.round(entry.getValue()*255));
+            grid.put(x+SIZE*(y+SIZE*z),(byte)Math.round(entry.getValue().value*255));
         }
         int unit=glGetInteger(GL_ACTIVE_TEXTURE);
         glActiveTexture(GL_TEXTURE7);

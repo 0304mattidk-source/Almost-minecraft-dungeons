@@ -52,6 +52,7 @@ public class AdventureClient implements ClientModInitializer {
 
     public void onInitializeClient() {
         Options.load();
+        Nature.install();
         dash = bind("dash", GLFW.GLFW_KEY_R);
         camera = bind("camera", GLFW.GLFW_KEY_V);
         menu = bind("menu", GLFW.GLFW_KEY_O);
@@ -62,6 +63,7 @@ public class AdventureClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, c) -> {
             startFree=false;
             rolls.clear();
+            Nature.clear();
             Pointer.highlighted = null;
             remaining = 0;
             if (mode != 0) c.options.setPerspective(previous);
@@ -86,6 +88,7 @@ public class AdventureClient implements ClientModInitializer {
             enterFree(c);
         }
         tick++;
+        Nature.tick(c);
         if (remaining > 0) remaining--;
         rolls.entrySet().removeIf(entry -> tick - entry.getValue().start() >= Dash.DURATION
             || entry.getKey().isRemoved());

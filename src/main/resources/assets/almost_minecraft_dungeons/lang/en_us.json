@@ -70,7 +70,7 @@
   "amd.RAYS": "Sun rays %",
   "amd.RAYS.help": "Sun shafts near gaps and leaves. Open areas receive even light.",
   "amd.DAPPLE": "Leaf light %",
-  "amd.DAPPLE.help": "Dappled sunlight through leaves. Zero gives even shade.",
+  "amd.DAPPLE.help": "Leaf silhouettes around gaps in the canopy. Zero gives even shade.",
   "amd.FOG": "Air haze %",
   "amd.FOG.help": "Control light scattering with distance.",
   "amd.SOFT": "Softness %",
@@ -78,5 +78,11 @@
   "amd.QUALITY": "Sun quality",
   "amd.QUALITY.help": "1 is fastest. 2 is standard. 3 gives finer shafts and shadows.",
   "amd.SHADERS": "All shaders",
-  "amd.SHADERS.help": "Toggle lighting, fog and block fading in all views. Your slider values are preserved."
+  "amd.SHADERS.help": "Toggle lighting, fog and block fading in all views. Your slider values are preserved.",
+  "amd.FADE_MS": "Fade time (ms)",
+  "amd.FADE_MS.help": "Time for each block to fade out or return. 500 ms is half a second.",
+  "amd.LEAVES": "Falling leaves",
+  "amd.LEAVES.help": "Leaves tumble and drift down from nearby trees.",
+  "amd.WATER": "Ripples and wakes",
+  "amd.WATER.help": "Show expanding rings on water entry and wakes behind boats and swimmers."
 }

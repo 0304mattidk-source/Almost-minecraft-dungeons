@@ -70,7 +70,7 @@
   "amd.RAYS": "Solstråler %",
   "amd.RAYS.help": "Solstråler tæt ved åbninger og løv. På åbne flader er lyset jævnt.",
   "amd.DAPPLE": "Bladlys %",
-  "amd.DAPPLE.help": "Små lyspletter fra solen gennem løv. Nul giver jævn skygge.",
+  "amd.DAPPLE.help": "Bladformede skygger langs åbninger i løvet. Nul giver jævn skygge.",
   "amd.FOG": "Dis i luften %",
   "amd.FOG.help": "Justér hvor meget sollyset spredes i luften med afstanden.",
   "amd.SOFT": "Blødhed %",
@@ -78,5 +78,11 @@
   "amd.QUALITY": "Solkvalitet",
   "amd.QUALITY.help": "1 er hurtigst. 2 er standard. 3 giver finere stråler og skygger.",
   "amd.SHADERS": "Alle shaders",
-  "amd.SHADERS.help": "Slå moddens lys, dis og blokudtoning til eller fra i alle kameraer. Dine værdier gemmes."
+  "amd.SHADERS.help": "Slå moddens lys, dis og blokudtoning til eller fra i alle kameraer. Dine værdier gemmes.",
+  "amd.FADE_MS": "Udtoning (ms)",
+  "amd.FADE_MS.help": "Tid for hver blok til at tone ud eller komme tilbage. 500 ms er et halvt sekund.",
+  "amd.LEAVES": "Faldende blade",
+  "amd.LEAVES.help": "Lad blade dale og hvirvle ned fra træer i nærheden.",
+  "amd.WATER": "Vandringe og kølvand",
+  "amd.WATER.help": "Vis ringe ved nedslag og kølvand efter både og svømmere."
 }

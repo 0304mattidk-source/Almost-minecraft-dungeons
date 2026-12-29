@@ -58,13 +58,17 @@ Brug JDK 21. Kør `./gradlew clean build` på Linux/macOS eller `gradlew.bat cle
 
 MIT-licens. Projektet er uafhængigt af Mojang og Microsoft.
 
-## Kamera og grafik i 0.8
+## Kamera og grafik i 0.9
+
+Under **O → Visning** styrer **Faldende blade** og **Vandringe og kølvand** to separate effekter. De virker også med **Alle shaders** slået fra. Skygger findes nu under **O → Lys**.
+
+Blade daler fra undersiden af løvblokke og hvirvler med vinden. Et spring i vand laver to voksende ringe. Svømmere ved overfladen og både trækker kølvand efter sig. Effekterne beregnes lokalt for spillere og både inden for cirka 32 blokke. De ændrer ikke vandets fysik og er beregnet til åbne vandoverflader. Strømmende vand, vandplanter og højdeforskelle kan give afbrudte bølger.
 
 **O → Grafik → Alle shaders** styrer alle moddens shader-effekter. Slå kontakten fra for at bruge Minecrafts normale rendering og kamerakollision. Kameraet kan stadig drejes frit, og dine skyderværdier bevares.
 
 I mørke huler med loft bruger modkameraerne et sort område omkring det synlige rum. Moddet følger synslinjen fra spillerens øjne til den tegnede overflade. Massive blokke afskærmer andre rum. Beregningen er lokal i et felt på 24 × 24 × 24 blokke. Områder ved kanten bliver gradvist sorte, og detaljer som trapper, glas og hegn behandles ikke som massive vægge.
 
-**O → Kamera → Udton blokke** er slået til som standard. Hver blok mellem kameraet og spilleren får sin egen grad af gennemsigtighed. Ved bevægelse toner blokkene gradvist ind og ud. De mest gennemsigtige blokke kan passeres af musemarkøren, men Minecraft kontrollerer stadig rækkevidde og fri sigtelinje fra spilleren.
+**O → Kamera → Udton blokke** er slået til som standard. Hver blok mellem kameraet og spilleren får sin egen grad af gennemsigtighed. Under **O → Kamera → Udtoning (ms)** vælger du varigheden for en fuld overgang fra 100 til 1500 ms. Standard er 500 ms i hver retning. Hvis kameraet skifter retning undervejs, fortsætter blokken fra sin nuværende synlighed. De mest gennemsigtige blokke kan passeres af musemarkøren, men Minecraft kontrollerer stadig rækkevidde og fri sigtelinje fra spilleren.
 
 Under **O → Sol**, **O → Grafik**, **O → Lys** og **O → Visning** kan du ændre effekterne lokalt. Shaderen behandler verdenen før Minecraft tegner brugerfladen.
 
@@ -91,7 +95,7 @@ Under **O → Sol**, **O → Grafik**, **O → Lys** og **O → Visning** kan du
 
 De ekstra lyskilder ændrer kun det gengivne terræn. De ændrer hverken spillets lysniveauer eller hvor monstre kan dukke op. Shaderen vælger op til seks nærliggende lys i et område på 24 × 24 × 24 blokke. Massive blokke kan skærme for lokale lyskilder. Ved mange lyskilder kan lyset skifte, når du går. Slå både **Lyskilder** og **Slagskygger** ned på 0 for at spare beregninger.
 
-Solens vinkel følger tiden i verdenen. Regn dæmper solen, og solstrålerne slukker om natten. Moddet beregner lokale skygger fra blade og massive blokke i et felt på 32 × 25 × 32 blokke omkring spilleren. Det simulerer de små åbninger i løvet med et mønster. Blokke uden for feltet, figurer og detaljer som hegn kaster ikke præcise solskygger. Strålerne beregnes i halv opløsning ved at følge synslinjen gennem sollys og skygge. Direkte sollys fortsætter uden for feltet, mens lokale skygger toner ud. Solstrålerne bliver synlige tæt ved forhindringer og dæmpes under åben himmel.
+Solens vinkel følger tiden i verdenen. Regn dæmper solen, og solstrålerne slukker om natten. Moddet beregner lokale skygger fra blade og massive blokke i et felt på 32 × 25 × 32 blokke omkring spilleren. To lag bladformede skygger følger træernes placering og solens retning. Bladspidserne kan rage ud i lysåbningerne. Former og placering er simuleret og følger ikke teksturpakken. Blokke uden for feltet, figurer og detaljer som hegn kaster ikke præcise solskygger. Strålerne beregnes i halv opløsning ved at følge synslinjen gennem sollys og skygge. Direkte sollys fortsætter uden for feltet, mens lokale skygger toner ud. Solstrålerne bliver synlige tæt ved forhindringer og dæmpes under åben himmel.
 
 Lyset virker i alle kameravisninger, også i første person. Blokudtoning og huleafgrænsning gælder kun for de to modkameraer. Effekterne bruger Minecrafts standardrendering og er slået fra med Sodium eller Iris. Ressourcepakker med egne terrænshadere kan give konflikter. Kister og andre separat tegnede objekter kan stadig dække figuren. Ved mange lag kan gennemsigtigheden lægge sig oven i hinanden. Udtoning og efterbehandling kan påvirke billedhastigheden. Ved lav FPS kan du sænke solkvaliteten eller slå Alle shaders fra.
 

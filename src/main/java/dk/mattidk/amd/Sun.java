@@ -13,7 +13,7 @@ public final class Sun {
     private static final Matrix4f inverse=new Matrix4f();
     private static BlockPos base;
     private static Vec3d offset=Vec3d.ZERO;
-    private static int texture,last;
+    private static int texture,canopy,last;
     private static float strength,phaseX,phaseZ;
     private static boolean lit;
 
@@ -57,6 +57,17 @@ public final class Sun {
                 if(leaves || state.isOpaqueFullCube(c.world,pos)) map.caster(x,y,z,leaves);
             }
             int unit=glGetInteger(GL_ACTIVE_TEXTURE);
+            glActiveTexture(GL_TEXTURE4);
+            if(canopy==0) {
+                canopy=glGenTextures();
+                glBindTexture(GL_TEXTURE_2D_ARRAY,canopy);
+                glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MIN_FILTER,GL_NEAREST);
+                glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
+                var tile=org.lwjgl.BufferUtils.createByteBuffer(Canopy.SIZE*Canopy.SIZE*4);
+                tile.put(Canopy.make()).flip();
+                glTexImage3D(GL_TEXTURE_2D_ARRAY,0,GL_RGBA8,Canopy.SIZE,Canopy.SIZE,1,0,GL_RGBA,GL_UNSIGNED_BYTE,tile);
+            }
+            glBindTexture(GL_TEXTURE_2D_ARRAY,canopy);
             glActiveTexture(GL_TEXTURE5);
             if(texture==0) {
                 texture=glGenTextures();
@@ -74,6 +85,7 @@ public final class Sun {
     }
 
     public static void bind(int id,boolean fog) {
+        glUniform1i(glGetUniformLocation(id,"twigs"),4);
         glUniform1i(glGetUniformLocation(id,"sunDepth"),5);
         glUniform4f(glGetUniformLocation(id,"sunDir"),map.x,map.y,lit?strength:0,Options.SUN.value*.01f);
         glUniform3f(glGetUniformLocation(id,"sunOrigin"),(float)offset.x,(float)offset.y,(float)offset.z);
@@ -85,7 +97,7 @@ public final class Sun {
     }
 
     public static final String COMMON="""
-        uniform sampler2DArray sunDepth;
+        uniform sampler2DArray sunDepth, twigs;
         uniform vec2 leafShift;
         uniform vec4 sunDir;
         uniform vec3 sunOrigin;
@@ -97,11 +109,11 @@ public final class Sun {
             q+=dot(q,q.yzx+33.33);
             return fract((q.x+q.y)*q.z);
         }
-        float sunLeaf(vec2 p) {
-            vec2 grid=floor(p), t=fract(p);
-            t=t*t*(3.0-2.0*t);
-            return mix(mix(sunNoise(grid),sunNoise(grid+vec2(1,0)),t.x),
-                       mix(sunNoise(grid+vec2(0,1)),sunNoise(grid+1.0),t.x),t.y);
+        float leafShadow(vec2 coord,vec2 encoded,float d) {
+            if(encoded.x==0.0) return 0.0;
+            vec2 twig=coord+(encoded*255.0-128.0)/256.0;
+            float depth=textureLod(sunDepth,vec3(clamp(twig/32.0+.5,.001,.999),0),0.0).g;
+            return step(d+.035,depth);
         }
         vec2 sunUV(vec3 p) { return vec2(dot(p.xy,vec2(sunDir.y,-sunDir.x)),p.z); }
         float sunBounds(vec3 p) {
@@ -109,14 +121,16 @@ public final class Sun {
             vec2 factor=1.0-smoothstep(vec2(6.0),vec2(15.0),margin);
             return factor.x*factor.y;
         }
-        float sunSample(vec2 coord,float d) {
-            vec2 z=texture(sunDepth,vec3(clamp(coord/32.0+.5,.001,.999),0)).rg;
+        float sunSample(vec2 coord,float d,vec2 blur) {
+            vec2 z=textureLod(sunDepth,vec3(clamp((coord+blur)/32.0+.5,.001,.999),0),0.0).rg;
             if(z.r>d+.035) return 0.0;
-            if(z.g<=d+.035) return 1.0;
-            // Small irregular gaps within a leaf block, shared by shafts and ground light.
-            coord+=leafShift;
-            float mask=sunLeaf(coord*3.0)*.7+sunLeaf(coord*7.0)*.3;
-            return mix(.29,.035+.965*smoothstep(.43,.64,mask),sunEffects.x);
+            float flatLight=z.g<=d+.035?1.0:.29;
+            if(sunEffects.x<=0.0) return flatLight;
+            // Keep the penumbra narrow enough to retain individual leaf tips.
+            vec2 at=coord+blur*.22;
+            vec4 roots=textureLod(twigs,vec3((at+leafShift)/8.0,0),0.0);
+            float a=leafShadow(at,roots.xy,d), b=leafShadow(at,roots.zw,d);
+            return mix(flatLight,(1.0-.85*a)*(1.0-.85*b),sunEffects.x);
         }
         """;
     public static final String SURFACE=COMMON+"""
@@ -130,14 +144,14 @@ public final class Sun {
             float d=dot(p.xy,sunDir.xy);
             float light=1.0;
             if(local>.001){
-                light=sunSample(st,d);
+                light=sunSample(st,d,vec2(0));
                 if(sunEffects.y>0.0) {
                     float radius=.24*sunEffects.y;
                     int count=sunQuality*3;
                     vec2 tap=vec2(1,0);
                     for(int i=0;i<count;i++){
                         tap=mat2(-.737,.676,-.676,-.737)*tap;
-                        light+=sunSample(st+tap*radius*sqrt((float(i)+.5)/float(count)),d);
+                        light+=sunSample(st,d,tap*radius*sqrt((float(i)+.5)/float(count)));
                     }
                     light/=float(count+1);
                 }
@@ -181,7 +195,7 @@ public final class Sun {
                     float density=exp(-.10*max(0.0,p.y-1.0)-.022*dist);
                     vec2 st=sunUV(p);
                     float d=dot(p.xy,sunDir.xy);
-                    float visible=sunSample(st,d);
+                    float visible=sunSample(st,d,vec2(0));
                     if(visible<=0.0) continue;
                     float a=6.2831853*fract(float(i)*.618034+jitter);
                     vec2 tap=vec2(cos(a),sin(a))*(1.1+1.6*fract(float(i)*.417));

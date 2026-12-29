@@ -9,10 +9,10 @@ import static org.lwjgl.glfw.GLFW.*;
 final class OptionsScreen extends Screen {
     OptionsScreen() { super(Text.literal("Almost Minecraft Dungeons")); }
     private static final Options[][] PAGES = {
-        {ZOOM, ANGLE, ROTATION, SENSITIVITY, FADE},
+        {ZOOM, ANGLE, ROTATION, SENSITIVITY, FADE, FADE_MS},
         {HIGHLIGHT, ACTIONS, ROLL, PARTICLES, DENSITY},
-        {HUD, OFFSET, WIDTH, OPACITY, SHADE}, {SHADERS, LIGHT, BLOOM, CONTACT, VIGNETTE, HAZE},
-        {LAMPS, SHADOW, DUSK, HERO, QUALITY},
+        {HUD, OFFSET, WIDTH, OPACITY, LEAVES, WATER}, {SHADERS, LIGHT, BLOOM, CONTACT, VIGNETTE, HAZE},
+        {LAMPS, SHADOW, DUSK, HERO, QUALITY, SHADE},
         {SUN, RAYS, DAPPLE, FOG, SOFT}
     };
     private static final int GOLD = 0xffff8c35, WHITE = 0xfff1f8ff;
