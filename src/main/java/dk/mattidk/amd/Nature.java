@@ -167,30 +167,26 @@ final class Nature {
         void wave(Wave w,float dt) {
             double t=(clock-w.born+dt)/w.life;
             if(t<0 || t>=1) return;
-            double radius=.12+w.scale*t*(1.55-.55*t);
-            double alpha=.86*(1-t)*(1-t*.58)*Math.min(1,t*12);
-            int segments=w.wake?12:64;
-            for(int side=0;side<=(w.wake?1:0);side++) {
-                double start=w.wake?w.heading+(side==0?-1.87:.79):0;
-                double step=(w.wake?1.08:Math.PI*2)/segments;
-                for(int i=0;i<segments;i++) {
-                    double a=start+step*i;
-                    var u=new Vec3d(Math.cos(a),0,Math.sin(a));
-                    var v=new Vec3d(Math.cos(a+step),0,Math.sin(a+step));
-                    var p=w.center.add(u.multiply(radius));
-                    var q=w.center.add(v.multiply(radius));
-                    // Drop sections at shores and height discontinuities.
-                    if(!overWater(p) || !overWater(q)) continue;
-                    double f=alpha*(w.wake?Math.sin(Math.PI*(i+.5)/segments):.86+.14*Math.cos(a*7));
-                    double width=(w.wake?.11:.069)*(1-.4*t);
-                    for(int sign:new int[]{-1,1}) {
-                        double extent=sign*width*(sign<0?1.6:.62);
-                        vertex(p,0xeaffff,f);
-                        vertex(q,0xeaffff,f);
-                        vertex(q.add(v.multiply(extent)),0x65dafa,0);
-                        vertex(p.add(u.multiply(extent)),0x65dafa,0);
-                    }
-                }
+            // Rasterise the crest in a world-aligned 8 x 8 grid per block.
+            // Quantise age, not camera position, so pixels stay put while looking around.
+            int r=(int)Math.round(8*(.12+w.scale*t*(1.55-.55*t)));
+            int cx=(int)Math.floor(8*w.center.x), cz=(int)Math.floor(8*w.center.z);
+            double forwardX=Math.cos(w.heading), forwardZ=Math.sin(w.heading);
+            double alpha=Math.ceil(6*(1-t))/6.0;
+            for(int z=-r;z<=r;z++) for(int x=-r;x<=r;x++) {
+                int edge=EffectMath.ring(x,z,r);
+                if(edge<0) continue;
+                int hash=Math.floorMod(x*37+z*13+w.born,11);
+                if(edge==2 && (r<5 || hash>1)) continue;
+                if(w.wake && !EffectMath.wake(x,z,r,forwardX,forwardZ)) continue;
+                int color=edge==0?(hash<4?0xffffff:0xbcfaff):edge==1?0x399bd9:0x9feafa;
+                double opacity=alpha*(edge==0?.93:edge==1?.53:.75);
+                double px=(cx+x)*.125, pz=(cz+z)*.125;
+                if(!overWater(new Vec3d(px+.0625,w.center.y,pz+.0625))) continue;
+                vertex(new Vec3d(px,w.center.y,pz),color,opacity);
+                vertex(new Vec3d(px+.125,w.center.y,pz),color,opacity);
+                vertex(new Vec3d(px+.125,w.center.y,pz+.125),color,opacity);
+                vertex(new Vec3d(px,w.center.y,pz+.125),color,opacity);
             }
         }
         boolean overWater(Vec3d v) {

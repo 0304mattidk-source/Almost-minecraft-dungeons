@@ -63,13 +63,26 @@ abstract class ActionMixin {
             // Wind up, cut across the body, then settle into the walking pose.
             float strength=amd$ease(swing/.24f)*amd$ease((1-swing)/.36f);
             float cut=amd$ease((swing-.24f)/.38f);
-            float sweep=1-2*cut;
-            hand.pitch += (-2.23f+.95f*cut+model.head.pitch*.28f-hand.pitch)*strength;
-            hand.yaw = -side*1.35f*sweep*strength;
-            hand.roll = side*(.42f+.66f*cut)*strength;
-            model.body.yaw = -side*.74f*sweep*strength;
-            other.pitch += (.46f-.94f*cut)*strength;
-            other.roll -= side*.46f*strength;
+            int variant=Combos.variant(p);
+            boolean overhead=variant>=2;
+            float sweep=(1-2*cut)*(variant==1?-1:1);
+            // Diagonal forehand, rising backhand, then an overhead finisher.
+            float lift=switch(variant) {
+                case 1 -> -1.12f-1.22f*cut;
+                case 2 -> -3.08f+2.35f*cut;
+                case 3 -> -3.28f+2.68f*cut;
+                default -> -2.35f+1.24f*cut;
+            };
+            hand.pitch+=(lift+model.head.pitch*.28f-hand.pitch)*strength;
+            hand.yaw=-side*(overhead?.38f:1.28f)*sweep*strength;
+            hand.roll=side*(overhead?.16f:.42f+.56f*cut)*strength*(variant==1?-1:1);
+            model.body.yaw=-side*(overhead?.42f:.74f)*sweep*strength;
+            other.pitch+=(overhead?-1.35f+cut:.46f-.94f*cut)*strength;
+            other.roll-=side*(overhead?.72f:.46f)*strength;
+            if(variant==3) {
+                model.leftLeg.pitch-=.72f*strength;
+                model.rightLeg.pitch+=.46f*strength;
+            }
             model.rightArm.pivotZ = 5*(float)Math.sin(model.body.yaw);
             model.leftArm.pivotZ = -model.rightArm.pivotZ;
             model.rightArm.pivotX = -5*(float)Math.cos(model.body.yaw);

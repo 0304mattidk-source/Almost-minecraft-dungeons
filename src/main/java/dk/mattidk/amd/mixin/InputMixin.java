@@ -17,10 +17,10 @@ abstract class InputMixin extends Input {
         var player = MinecraftClient.getInstance().player;
         float f = movementForward, l = movementSideways;
         if(mode==2 && !Pointer.aiming() && (f!=0 || l!=0)) {
-            float facing=cameraYaw()-(float)Math.toDegrees(Math.atan2(l,f));
+            float facing=Motion.movementYaw()-(float)Math.toDegrees(Math.atan2(l,f));
             player.setYaw(player.getYaw()+net.minecraft.util.math.MathHelper.wrapDegrees(facing-player.getYaw()));
         }
-        double delta = Math.toRadians(player.getYaw() - cameraYaw());
+        double delta = Math.toRadians(player.getYaw() - Motion.movementYaw());
         movementForward = (float)(f * Math.cos(delta) - l * Math.sin(delta));
         movementSideways = (float)(l * Math.cos(delta) + f * Math.sin(delta));
     }

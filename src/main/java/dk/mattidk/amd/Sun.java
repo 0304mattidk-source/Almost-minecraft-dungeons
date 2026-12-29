@@ -91,7 +91,7 @@ public final class Sun {
         glUniform3f(glGetUniformLocation(id,"sunOrigin"),(float)offset.x,(float)offset.y,(float)offset.z);
         glUniform2f(glGetUniformLocation(id,"leafShift"),phaseX,phaseZ);
         glUniform4f(glGetUniformLocation(id,"sunEffects"),Options.DAPPLE.value*.01f,Options.SOFT.value*.01f,
-                Options.RAYS.value*.01f,Options.FOG.value*.01f);
+                Options.RAYS.value*.01f*Ambience.rays(),Options.FOG.value*.01f*Ambience.fog());
         glUniform1i(glGetUniformLocation(id,"sunQuality"),Options.QUALITY.value);
         if(fog) glUniformMatrix4fv(glGetUniformLocation(id,"sunInverse"),false,inverse.get(new float[16]));
     }

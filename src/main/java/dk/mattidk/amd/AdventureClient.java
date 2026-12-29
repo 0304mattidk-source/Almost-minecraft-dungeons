@@ -23,6 +23,7 @@ public class AdventureClient implements ClientModInitializer {
     public static double x, y = -42;
     public static float baseYaw, orbitPitch;
     private static boolean startFree;
+    private static int ready;
 
     public static float cameraYaw() {
         return mode==1 ? baseYaw+ROTATION.value : baseYaw;
@@ -64,8 +65,10 @@ public class AdventureClient implements ClientModInitializer {
             startFree=false;
             rolls.clear();
             Nature.clear();
+            Motion.reset();
+            Ambience.reset();
             Pointer.highlighted = null;
-            remaining = 0;
+            remaining = ready = 0;
             if (mode != 0) c.options.setPerspective(previous);
             mode = 0;
         });
@@ -77,7 +80,7 @@ public class AdventureClient implements ClientModInitializer {
             rolls.put(entity, new Animation(tick, msg.yaw()));
             if (entity == c.player) remaining = total = msg.cooldown();
         });
-        HudRenderCallback.EVENT.register((draw, counter) -> hud(draw));
+        HudRenderCallback.EVENT.register((draw, counter) -> hud(draw,counter.getTickDelta(false)));
     }
 
     private static void update(MinecraftClient c) {
@@ -89,7 +92,11 @@ public class AdventureClient implements ClientModInitializer {
         }
         tick++;
         Nature.tick(c);
-        if (remaining > 0) remaining--;
+        Motion.tick(p.getPos());
+        Ambience.tick(c);
+        for(var player:c.world.getPlayers()) Combos.track(player);
+        if (remaining > 0) ready=--remaining==0?13:0;
+        else if(ready>0) ready--;
         rolls.entrySet().removeIf(entry -> tick - entry.getValue().start() >= Dash.DURATION
             || entry.getKey().isRemoved());
         if (PARTICLES.on()) for (Entity e : rolls.keySet()) {
@@ -129,26 +136,23 @@ public class AdventureClient implements ClientModInitializer {
     }
 
 
-    private static void hud(DrawContext draw) {
+    private static void hud(DrawContext draw,float dt) {
         var c = MinecraftClient.getInstance();
         if (c.player == null || c.options.hudHidden || c.currentScreen != null) return;
         int cx = draw.getScaledWindowWidth()/2, cy = draw.getScaledWindowHeight()/2;
         if (Pointer.enabled()) {
             int u = cx + (int)x, v = cy + (int)y;
             boolean lock = Pointer.highlighted != null && HIGHLIGHT.on();
+            Feedback.prompt(draw,c,u,v);
             if (mode==1) GuiArt.art(draw,lock?"aim":"pointer",u-1,v-1,16,16);
             else {
                 draw.fill(u-2,v-2,u+3,v+3,0x99061219);
-                draw.fill(u-1,v-1,u+2,v+2,lock?0xffffaa32:0xffffffff);
+                draw.fill(u-1,v-1,u+2,v+2,lock?Feedback.accent():0xffffffff);
             }
         }
-        if (remaining<=0 || !HUD.on() || !ClientPlayNetworking.canSend(Adventure.Request.ID)) return;
-        int left = cx-39, top = cy*2 - OFFSET.value;
-        int color = 0xffffbd62;
-        draw.fill(left-2,top-2,left+80,top+6,0xdf101527);
-        draw.fill(left,top,left+(78*(total-remaining)/total),top+4,color);
-        String label = dash.getBoundKeyLocalizedText().getString() + "  " +
-            String.format(Locale.ROOT,"%.1f s", remaining / 20.0);
-        draw.drawCenteredTextWithShadow(c.textRenderer,label,cx,top-12,color);
+        if (!HUD.on() || (remaining<=0 && (!READY.on() || ready==0))
+                || !ClientPlayNetworking.canSend(Adventure.Request.ID)) return;
+        Feedback.meter(draw,cx,cy*2-OFFSET.value,Math.max(0,remaining-dt),total,ready,
+                dash.getBoundKeyLocalizedText().getString());
     }
 }

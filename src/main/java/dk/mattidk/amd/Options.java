@@ -6,6 +6,7 @@ import java.io.IOException;
 import net.fabricmc.loader.api.FabricLoader;
 
 public enum Options {
+    SMOOTH(40,0,100,5), FOV(5,0,12,1), PROFILES(85,0,100,5), TINT(0,0,5,1), PROMPT(1), COMBO(1), READY(1),
     SHADERS(1), SUN(85,0,100,5), RAYS(85,0,100,5), DAPPLE(95,0,100,5), FOG(55,0,100,5),
     SOFT(65,0,100,5), QUALITY(2,1,3,1),
     LAMPS(90,0,100,5), SHADOW(85,0,100,5), DUSK(80,0,100,5), HERO(85,0,100,5),

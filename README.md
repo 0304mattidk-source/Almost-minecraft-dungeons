@@ -33,11 +33,11 @@ Tryk **V** for at åbne den skrå visning. Markøren følger musen i hele spilvi
 
 ## Interface
 
-Minecraft tegner selv hotbar, liv, rustning, sult og XP. Dashmåleren vises kun under nedkøling. Justér dens placering under **Visning**.
+Minecraft tegner selv hotbar, liv, rustning, sult og XP. Dashmåleren viser nedkøling og markerer kort, når dash igen er klar. Den følger serverens ventetid. Justér dens placering under **Visning**.
 
-Åbn **O** og vælg en fane med musen eller Tab. Træk i skyderne eller brug piletasterne. R nulstiller den aktive fane. Esc lukker menuen.
+Åbn **O** og vælg en fane med musen eller Tab. Træk i skyderne, brug piletasterne eller klik på minus og plus for at ændre ét trin ad gangen. R nulstiller den aktive fane. Esc lukker menuen.
 
-Du kan ændre tasterne i Minecrafts tastaturindstillinger. Lokale valg gemmes i `config/amd-client.properties`. Zoom og vinkler kan justeres, mens du spiller. Rulningen er synlig i tredjeperson og for andre spillere med moddet. Et dash giver ingen usårlighed.
+Under **O → Taster** kan du vælge en handling og trykke på en tast eller museknap. Esc afbryder tildelingen. En konflikt giver en advarsel og bevarer den gamle tast. Taster gemmes også i Minecrafts tastaturindstillinger. Lokale valg gemmes i `config/amd-client.properties`. Zoom og vinkler kan justeres, mens du spiller. Rulningen er synlig i tredjeperson og for andre spillere med moddet. Et dash giver ingen usårlighed.
 
 ## Regler for verdenen
 
@@ -54,11 +54,16 @@ Serveren kontrollerer ventetiden og spillerens tilstand. Dash er blokeret under 
 
 ## Byg med Gradle Wrapper
 
-Brug JDK 21. Kør `./gradlew clean build` på Linux/macOS eller `gradlew.bat clean build` på Windows. Opgaven `checkDash` afprøver retninger og diagonal hastighed. `checkFade` tester synlighedsgrænser og overgangen fra centrum til kant. `checkSun` tester skyggeretning, åbninger og adskillelsen af blade og massive blokke. Den færdige JAR ligger i `build/libs/`.
+Brug JDK 21. Kør `./gradlew clean build` på Linux/macOS eller `gradlew.bat clean build` på Windows. Opgaven `checkDash` afprøver retninger og diagonal hastighed. `checkFade` tester synlighedsgrænser og overgangen fra centrum til kant. `checkSun` tester skyggeretning, åbninger og adskillelsen af blade og massive blokke. Opgaven `checkEffects` tester kamerabevægelse, slagserier, ringe og kølvand. Den færdige JAR ligger i `build/libs/`.
 
 MIT-licens. Projektet er uafhængigt af Mojang og Microsoft.
 
-## Kamera og grafik i 0.9
+## Kamera og grafik i 0.10
+
+- **O → Effekt** styrer udjævning af kameravinkler og zoom, ekstra synsfelt ved fart, signalfarve, dashsignal og brugstips. Sæt udjævning og ekstra synsfelt til 0 for direkte kamerastyring uden moddens ekstra zoom ved fart. Minecrafts egen indstilling for synsfelteffekter skalerer også ændringen.
+- **O → Kamp → Slagserie** viser et skråt hug, et baghåndsslag og et lodret hug. Næste slag skal startes inden for 22 spilticks. I luften vises et særskilt hug. Dette er visuelle variationer på spillermodellen og kræver **Kampbevægelser**. Serverens kampregler er uændrede.
+- **O → Sol → Områdelys** tilpasser farver, dis og solstråler. Profilerne følger biom, himmellys og løv over spilleren. Overgange foregår løbende i begge modkameraer og i normal visning. Vælg 0 for at beholde grundlyset uden profiler.
+- Vandringe og kølvand har et gitter på 8 × 8 pixels pr. blok. Farve og synlighed ændrer sig, mens bølgen breder sig.
 
 Under **O → Visning** styrer **Faldende blade** og **Vandringe og kølvand** to separate effekter. De virker også med **Alle shaders** slået fra. Skygger findes nu under **O → Lys**.
 

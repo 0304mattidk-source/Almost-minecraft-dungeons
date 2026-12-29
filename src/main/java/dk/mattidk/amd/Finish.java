@@ -39,6 +39,7 @@ public final class Finish {
         }
         """;
     private static final String RESOLVE = HEADER+Cave.GLSL+"""
+        uniform vec3 areaTint;
         uniform vec4 sunEffects;
         uniform vec4 sunDir;
         uniform vec3 sunOrigin;
@@ -93,6 +94,7 @@ public final class Finish {
             vec2 q=uv*2.0-1.0;
             float corners=smoothstep(.32,1.85,dot(q,q));
             c*=1.0-settings.z*corners*vec3(.64,.53,.34);
+            c*=mix(areaTint,vec3(1),smoothstep(.72,1.0,max(c.r,max(c.g,c.b))));
             vec3 film=c*c*(3.0-2.0*c);
             c=mix(c,film,.29)+vec3(.009,.014,.028)*(1.0-c);
             result=vec4(mix(src,c,settings.w)*caveVisibility(path),1);
@@ -191,6 +193,7 @@ public final class Finish {
             Sun.bind(resolve,true);
             LocalLight.bindCave(resolve);
             Cave.bind(resolve);
+            Ambience.bind(resolve);
             glUniform4f(glGetUniformLocation(resolve,"settings"),Options.BLOOM.value*.01f,
                 Options.CONTACT.value*.01f,Options.VIGNETTE.value*.01f,Options.LIGHT.value*.01f);
             glDrawArrays(GL_TRIANGLES,0,3);

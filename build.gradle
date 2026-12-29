@@ -2,7 +2,7 @@ plugins {
     id 'fabric-loom' version '1.10.5'
 }
 
-version = '0.9.0+1.21.1'
+version = '0.10.0+1.21.1'
 group = 'dk.mattidk'
 
 dependencies {
@@ -39,3 +39,10 @@ tasks.register('checkSun', JavaExec) {
     mainClass = 'dk.mattidk.amd.SunTest'
 }
 check.dependsOn checkSun
+
+tasks.register('checkEffects', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.output + sourceSets.main.output
+    mainClass = 'dk.mattidk.amd.EffectTest'
+}
+check.dependsOn checkEffects

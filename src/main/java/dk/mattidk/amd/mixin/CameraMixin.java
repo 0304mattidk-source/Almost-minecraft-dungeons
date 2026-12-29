@@ -14,16 +14,17 @@ abstract class CameraMixin {
     @ModifyArgs(method="update", at=@At(value="INVOKE",
         target="Lnet/minecraft/client/render/Camera;setRotation(FF)V", ordinal=0))
     private void amd$angle(Args args) {
+        Motion.update();
         if (Pointer.canControl()) {
-            args.set(0, cameraYaw());
-            args.set(1, mode==1 ? (float)Options.ANGLE.value : orbitPitch);
+            args.set(0, Motion.yaw);
+            args.set(1, Motion.pitch);
         }
     }
 
     @ModifyArg(method="update", at=@At(value="INVOKE",
         target="Lnet/minecraft/client/render/Camera;clipToSpace(F)F"), index=0)
     private float amd$zoom(float distance) {
-        return active() ? distance * Options.ZOOM.value / 4f : distance;
+        return active() ? distance * Motion.zoom / 4f : distance;
     }
 
     @Inject(method="clipToSpace", at=@At("HEAD"), cancellable=true)
