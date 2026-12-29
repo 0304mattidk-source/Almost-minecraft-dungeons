@@ -30,6 +30,8 @@ final class WeatherLight {
     }
 
     static final String VERTEX="""
+        uniform sampler3D amdSolids;
+        uniform vec4 amdVolume;
         uniform vec4 stillUV, flowUV, waterStyle, season;
         uniform vec2 anchor;
         uniform float waterRange;
@@ -40,9 +42,20 @@ final class WeatherLight {
         """;
     static final String WAVES="""
         if(lake>.5 && waterStyle.y>0.0){
+            // A corner belongs to four columns. Pin it if even one is dry,
+            // covered by a plant or outside the local volume.
+            vec3 corner=pos+amdVolume.xyz;
+            ivec3 cell=ivec3(floor(corner+vec3(.01,-.12,.01)));
+            bool openWater=amdVolume.w>=0.0 && all(greaterThan(cell,ivec3(0))) && all(lessThan(cell,ivec3(23)));
+            for(int i=0;i<4 && openWater;i++){
+                ivec3 p=cell-ivec3(i&1,0,i>>1);
+                openWater=texelFetch(amdSolids,p,0).g>.95;
+            }
+            float border=max(abs(corner.x-12.0),abs(corner.z-12.0));
+            float freeWave=openWater?1.0-smoothstep(8.0,11.0,border):0.0;
             vec2 q=(anchor+pos.xz)*.006135923;
             float wave=sin(q.x*173.0+q.y*115.0+season.x*1.65)+sin(q.y*318.0-q.x*86.0-season.x*2.35);
-            pos.y+=(wave-2.0)*.021*waterStyle.y*(1.0-smoothstep(waterRange*.48,waterRange,length(pos)));
+            pos.y+=freeWave*(wave-2.0)*.018*waterStyle.y*(1.0-smoothstep(waterRange*.48,waterRange,length(pos)));
         }
         """;
     static final String FRAGMENT="""
@@ -66,19 +79,10 @@ final class WeatherLight {
             vec2 px=floor((anchor+amdPosition.xz)*8.0)*.0007669904;
             if(lake>.5){
                 fragColor.a*=1.0-waterStyle.x;
-                if(lod>0.0){
+                if(lod>0.0 && n.y>.65 && nearGrid>0.0){
+                    float openWater=smoothstep(.87,.99,textureLod(amdSolids,(cell-vec3(0,.39,0))/24.0,0.0).g);
                     float ripple=sin(px.x*415.0+px.y*584.0+t*1.74)+sin(px.y*1064.0-t*2.25+sin(px.x*756.0));
-                    color+=vec3(.18,.37,.45)*waterStyle.y*lod*smoothstep(1.79,2.0,ripple)*(.25+.75*day);
-                    if(waterStyle.w>0.0 && nearGrid>0.0 && n.y>.65){
-                        vec3 p=cell-vec3(0,.12,0);
-                        vec2 dir=sign(fract(p.xz)-.5);
-                        float reach=.22+.055*ripple;
-                        float wall=max(textureLod(amdSolids,(p+vec3(dir.x*reach,0,0))/24.0,0.0).r,
-                                       textureLod(amdSolids,(p+vec3(0,0,dir.y*reach))/24.0,0.0).r);
-                        float foam=nearGrid*lod*smoothstep(.48,.68,wall)*smoothstep(-1.35,.2,ripple);
-                        color=mix(color,vec3(.77,.96,1.0),foam);
-                        fragColor.a=mix(fragColor.a,.85,foam);
-                    }
+                    color+=vec3(.18,.37,.45)*waterStyle.y*lod*nearGrid*openWater*smoothstep(1.79,2.0,ripple)*(.25+.75*day);
                 }
             }else if(nearGrid>0.0 && day>.02 && waterStyle.z>0.0){
                 float wet=textureLod(amdSolids,(cell+n*.49)/24.0,0.0).g;

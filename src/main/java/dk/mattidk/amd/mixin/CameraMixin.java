@@ -29,7 +29,7 @@ abstract class CameraMixin {
 
     @Inject(method="clipToSpace", at=@At("HEAD"), cancellable=true)
     private void amd$clip(float distance, CallbackInfoReturnable<Float> ci) {
-        if (Veil.enabled()) ci.setReturnValue(distance);
+        if (Veil.enabled()) ci.setReturnValue(CameraSpace.clip((Camera)(Object)this,distance));
     }
 
     @Inject(method="update", at=@At("TAIL"))

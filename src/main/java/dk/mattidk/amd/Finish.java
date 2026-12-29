@@ -25,6 +25,20 @@ public final class Finish {
         uniform vec4 settings;
         """;
     private static final String GLOW = HEADER+Sun.AIR+"""
+        uniform vec4 glowSources[6];
+        // Bright skin, armour and the sky are not light sources.
+        float sourceMask(float z){
+            if(z>=.99999)return 0.0;
+            vec4 endpoint=sunInverse*vec4(uv*2.0-1.0,z*2.0-1.0,1.0);
+            vec3 p=endpoint.xyz/max(.00001,endpoint.w);
+            float mask=0.0;
+            for(int i=0;i<6;i++){
+                if(glowSources[i].w==0.0)break;
+                vec3 ray=p-glowSources[i].xyz;
+                mask=max(mask,1.0-smoothstep(.22,1.1,dot(ray,ray)));
+            }
+            return mask;
+        }
         void main(){
             vec3 c=vec3(0);
             vec2 pixel=1.0/vec2(textureSize(scene,0));
@@ -35,10 +49,10 @@ public final class Finish {
                 float amount=smoothstep(.55,1.0,peak);
                 c+=rgb*rgb*amount;
             }
-            result=vec4(c*.25,shafts(uv,texture(depth,uv).r));
+            result=vec4(c*.25*sourceMask(texture(depth,uv).r),shafts(uv,texture(depth,uv).r));
         }
         """;
-    private static final String RESOLVE = HEADER+Cave.GLSL+"""
+    private static final String RESOLVE = HEADER+"""
         uniform vec3 areaTint;
         uniform vec4 sunEffects;
         uniform vec4 sunDir;
@@ -77,8 +91,8 @@ public final class Finish {
             float z=distanceAt(uv);
             vec3 c=src*(1.0-contact(z,pixel)*settings.y*.85);
             vec3 bloom=halo(1.5)*.44+halo(3.0)*.64+halo(4.5)*.87;
-            c+=settings.x*sqrt(max(vec3(0),bloom))*(1.0-c)*vec3(.69,.55,.44);
-            float beam=mix(textureLod(highlights,uv,0.0).a,textureLod(highlights,uv,1.5).a,.52);
+            c+=settings.x*max(vec3(0),bloom)*1.25*(1.0-c)*vec3(.69,.55,.44);
+            float beam=texelFetch(highlights,clamp(ivec2(uv*vec2(textureSize(highlights,0))),ivec2(0),textureSize(highlights,0)-1),0).a;
             // Integrate exponential height fog between camera and visible surface.
             vec4 endpoint=sunInverse*vec4(uv*2.0-1.0,texture(depth,uv).r*2.0-1.0,1.0);
             vec3 path=endpoint.xyz/max(.00001,endpoint.w);
@@ -97,7 +111,7 @@ public final class Finish {
             c*=mix(areaTint,vec3(1),smoothstep(.72,1.0,max(c.r,max(c.g,c.b))));
             vec3 film=c*c*(3.0-2.0*c);
             c=mix(c,film,.29)+vec3(.009,.014,.028)*(1.0-c);
-            result=vec4(mix(src,c,settings.w)*caveVisibility(path),1);
+            result=vec4(mix(src,c,settings.w),1);
         }
         """;
 
@@ -137,7 +151,7 @@ public final class Finish {
     }
 
     public static void draw() {
-        if(failed || (!Veil.lighting() && !Cave.active)) return;
+        if(failed || !Veil.lighting()) return;
         var target=MinecraftClient.getInstance().getFramebuffer();
         int w=target.textureWidth,h=target.textureHeight;
         if(w<4 || h<4 || !target.useDepthAttachment) return;
@@ -185,14 +199,14 @@ public final class Finish {
             glViewport(0,0,w/2,h/2);
             glUseProgram(glow);
             Sun.bind(glow,true);
+            LocalLight.bindBloom(glow);
             glDrawArrays(GL_TRIANGLES,0,3);
             glBindFramebuffer(GL_DRAW_FRAMEBUFFER,target.fbo);
             glGenerateMipmap(GL_TEXTURE_2D);
             glViewport(0,0,w,h);
             glUseProgram(resolve);
             Sun.bind(resolve,true);
-            LocalLight.bindCave(resolve);
-            Cave.bind(resolve);
+
             Ambience.bind(resolve);
             glUniform4f(glGetUniformLocation(resolve,"settings"),Options.BLOOM.value*.01f,
                 Options.CONTACT.value*.01f,Options.VIGNETTE.value*.01f,Options.LIGHT.value*.01f);

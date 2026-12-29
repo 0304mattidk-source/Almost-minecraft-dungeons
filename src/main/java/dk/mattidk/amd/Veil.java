@@ -39,7 +39,6 @@ public final class Veil {
     }
 
     public static void update(Camera camera) {
-        Cave.update(camera);
         Sun.update(camera);
         LocalLight.update(camera);
         long now=System.nanoTime();
@@ -66,7 +65,7 @@ public final class Veil {
         for(var cursor:BlockPos.iterate(BlockPos.ofFloored(origin).add(-pad,-pad,-pad),
                 BlockPos.ofFloored(eye).add(pad,pad,pad))) {
             // A path or slab can put the feet inside the ground block.
-            if (axis.y<=0 && cursor.getY()+.5<=c.player.getY()+.001) continue;
+            if (cursor.getY()+.5<=c.player.getY()+.001) continue;
             var relative=cursor.toCenterPos().subtract(origin);
             double z=relative.dotProduct(axis);
             if(z<-.8 || z>distance-.05) continue;
@@ -74,7 +73,7 @@ public final class Veil {
             double lateral=Math.sqrt(Math.max(0,relative.lengthSquared()-z*z));
             if(lateral>=radius) continue;
             var state=c.world.getBlockState(cursor);
-            if(state.isAir() || state.isOf(net.minecraft.block.Blocks.WATER)) continue;
+            if(!CameraSpace.soft(c.world,cursor,state))continue;
             float target=FadeMath.position(lateral,radius);
             if(target>0) fades.computeIfAbsent(cursor.toImmutable(),key->new FadeMath.Transition()).target=target;
         }
@@ -85,6 +84,7 @@ public final class Veil {
         if(fades.isEmpty()) return;
         org.lwjgl.system.MemoryUtil.memSet(grid,0);
         for(var entry:fades.entrySet()) {
+            if(!CameraSpace.soft(c.world,entry.getKey(),c.world.getBlockState(entry.getKey())))continue;
             var p=entry.getKey().subtract(base);
             int x=p.getX(), y=p.getY(), z=p.getZ();
             if((x|y|z)<0 || (x|y|z)>=SIZE) continue;
@@ -178,7 +178,7 @@ public final class Veil {
                 grade += vec3(0.45,0.17,0.028)*pow(amdTorch,5.0)*(lum+.18);
                 float rangeToHero = distance(amdPosition,amdFocus);
                 float outdoor=smoothstep(.42,.97,amdSky)*sunDir.z;
-                float pool=amdMood.y*(1.0-.96*outdoor)/(1.0+.18*rangeToHero*rangeToHero);
+                float pool=smoothstep(.88,1.0,normal.y)*amdMood.y*(1.0-.96*outdoor)/(1.0+.18*rangeToHero*rangeToHero);
                 float dusk=amdMood.x*(1.0-.90*outdoor)*(1.0-pool)*(1.0-.76*amdTorch);
                 grade=mix(grade,grade*vec3(.52,.75,1.14)+vec3(.009,.021,.065),dusk);
                 grade *= mix(vec3(0.78,0.84,0.99),vec3(1.30,1.19,1.04),pool);

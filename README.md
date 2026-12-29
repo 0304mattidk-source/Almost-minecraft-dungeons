@@ -35,7 +35,7 @@ Tryk **V** for at åbne den skrå visning. Markøren følger musen i hele spilvi
 
 Minecraft tegner selv hotbar, liv, rustning, sult og XP. Dashmåleren viser nedkøling og markerer kort, når dash igen er klar. Den følger serverens ventetid. Justér dens placering under **Visning**.
 
-Åbn **O** og vælg en fane med musen eller Tab. Træk i skyderne, brug piletasterne eller klik på minus og plus for at ændre ét trin ad gangen. R nulstiller den aktive fane. Esc lukker menuen.
+Åbn **O** og vælg en kategori til venstre med musen eller Tab. Klik i søgefeltet eller brug Ctrl+F. Skriv f.eks. “vand” og vælg resultatet med musen eller piletasterne og Enter. Esc rydder søgningen. Træk i skyderne eller brug piletasterne. R nulstiller den aktive kategori, når søgefeltet ikke har fokus.
 
 Under **O → Taster** kan du vælge en handling og trykke på en tast eller museknap. Esc afbryder tildelingen. En konflikt giver en advarsel og bevarer den gamle tast. Taster gemmes også i Minecrafts tastaturindstillinger. Lokale valg gemmes i `config/amd-client.properties`. Zoom og vinkler kan justeres, mens du spiller. Rulningen er synlig i tredjeperson og for andre spillere med moddet. Et dash giver ingen usårlighed.
 
@@ -61,7 +61,7 @@ MIT-licens. Projektet er uafhængigt af Mojang og Microsoft.
 ## Nye effekter i 0.11
 
 - **O → Miljø** indeholder grafikprofilerne Performance, Balanced, High og Cinematic. Venstreklik går frem, højreklik går tilbage. Profilen ændrer solkvalitet, stråler, skygger, glød, skyer, jordtåge, støv, gløder, stænk, skum, bundlys og vandafstand. Derefter kan hver indstilling finjusteres. Navnet viser den sidst valgte profil. Performance slår de dyreste ekstraeffekter fra. Hovedkontakten for shaders findes stadig under Grafik.
-- **O → Vand** justerer klarhed og bevægelse i normalt Minecraft-vand. Lysmønstre på bunden og skum langs bredden bruger en lokal blokmåling og toner ud med afstanden. Højere vandafstand bevarer overfladedetaljer længere. Vandoverfladens bevægelse er visuel. Vandringene følger den oprindelige vandhøjde, så de kan svæve lidt ved kraftig bølgegang. Stænk ved vandfald opspores stikprøvevis i nærheden af spilleren. Slå Vandringe og kølvand til under Visning for stænk ved nedslag og vandfald.
+- **O → Vand** justerer klarhed og bevægelse i normalt Minecraft-vand. Lysmønstre på bunden og bølgebevægelser bruger en lokal blokmåling og toner ud med afstanden. Skum vises kun ved vandfald. Bølger dæmpes ved bredden og omkring åkander. Højere vandafstand bevarer overfladedetaljer længere. Vandoverfladens bevægelse er visuel. Vandringene følger den oprindelige vandhøjde, så de kan svæve lidt ved kraftig bølgegang. Stænk ved vandfald opspores stikprøvevis i nærheden af spilleren. Slå Vandringe og kølvand til under Visning for stænk ved nedslag og vandfald.
 - **O → Figur → Ledanimation** bøjer arme og ben på spillermodellen og tilpasser håndens greb. Animationerne supplerer Minecrafts grundbevægelser ved gang, sprint, hop, landing, spisning, våbenskift, skud og rul. Slå dem fra ved konflikter med andre spillermodeller. Kræver Kampbevægelser under Kamp.
 - **O → Figur** styrer også kameraafstand ved høj fart og om natten. Rystelser ved hårde landinger og eksplosioner aftager med tiden og undertrykkes under sigte. Indstil Rystelser til 0 for at slå dem fra.
 - **O → HUD** kan vise små livsbjælker over fjendtlige mobs i nærheden med fri sigtelinje fra spilleren. De er slået fra som standard. Bossbjælker har markeringer ved hvert kvart liv.
@@ -79,15 +79,15 @@ Blade daler fra undersiden af løvblokke og hvirvler med vinden. Et spring i van
 
 **O → Grafik → Alle shaders** styrer alle moddens shader-effekter. Slå kontakten fra for at bruge Minecrafts normale rendering og kamerakollision. Kameraet kan stadig drejes frit, og dine skyderværdier bevares.
 
-I mørke huler med loft bruger modkameraerne et sort område omkring det synlige rum. Moddet følger synslinjen fra spillerens øjne til den tegnede overflade. Massive blokke afskærmer andre rum. Beregningen er lokal i et felt på 24 × 24 × 24 blokke. Områder ved kanten bliver gradvist sorte, og detaljer som trapper, glas og hegn behandles ikke som massive vægge.
+Kameraet måler afstanden fra spilleren til terrænet langs ni linjer. Det rykker ind foran gulve, vægge og lofter, også i dagslys og ved lave vinkler. Der er ingen sort hulemaske. I snævre passager kan kameraet komme meget tæt på spilleren.
 
-**O → Kamera → Udton blokke** er slået til som standard. Hver blok mellem kameraet og spilleren får sin egen grad af gennemsigtighed. Under **O → Kamera → Udtoning (ms)** vælger du varigheden for en fuld overgang fra 100 til 1500 ms. Standard er 500 ms i hver retning. Hvis kameraet skifter retning undervejs, fortsætter blokken fra sin nuværende synlighed. De mest gennemsigtige blokke kan passeres af musemarkøren, men Minecraft kontrollerer stadig rækkevidde og fri sigtelinje fra spilleren.
+**O → Kamera → Udton blokke** lader løv og fritstående træstammer med løv ovenover tone ud hver for sig. Under **O → Kamera → Udtoning (ms)** vælger du varigheden for en fuld overgang fra 100 til 1500 ms. Standard er 500 ms i hver retning. Hvis kameraet skifter retning undervejs, fortsætter blokken fra sin nuværende synlighed. De mest gennemsigtige blokke kan passeres af musemarkøren, men Minecraft kontrollerer stadig rækkevidde og fri sigtelinje fra spilleren.
 
 Under **O → Sol**, **O → Grafik**, **O → Lys** og **O → Visning** kan du ændre effekterne lokalt. Shaderen behandler verdenen før Minecraft tegner brugerfladen.
 
 | Indstilling | Standard | Virkning |
 | --- | --- | --- |
-| Lysstyrke | 80 % | Blander Minecrafts normale terrænfarver med varme højlys, blålige skygger og blødt lys ved spilleren. Vælg 0 for at slå farveeffekten fra. |
+| Lysstyrke | 80 % | Blander Minecrafts normale terrænfarver med varme højlys, blålige skygger og lokalt lys. Vælg 0 for at slå farveeffekten fra. |
 | Sollys | 85 % | Direkte lys på terrænet følger Minecrafts sol |
 | Solstråler | 85 % | Stråler gennem huller og trækroner |
 | Bladlys | 95 % | Uregelmæssige lyspletter under blade. Vælg 0 for ensartet løvskygge |
@@ -98,7 +98,7 @@ Under **O → Sol**, **O → Grafik**, **O → Lys** og **O → Visning** kan du
 | Lyskilder | 90 % | Varmt lys fra bl.a. fakler og lanterner, koldt lys fra sjælelys og havlanterner |
 | Slagskygger | 85 % | Lad massive blokke dæmpe lyset lokalt |
 | Blå toner | 80 % | Køligere farver væk fra spilleren |
-| Spillerlys | 85 % | Varmt lysfelt ved spillerens fødder |
+| Lys ved fødder | 0 % | Valgfri varme på jorden ved fødderne |
 | Glød | 65 % | Spreder lys fra f.eks. lanterner over omgivelserne |
 | Kontaktskygge | 70 % | Bruger billedets dybde til at fremhæve hjørner og samlinger |
 | Vignet | 45 % | Toner kanterne af billedet mørkere |
@@ -110,6 +110,6 @@ De ekstra lyskilder ændrer kun det gengivne terræn. De ændrer hverken spillet
 
 Solens vinkel følger tiden i verdenen. Regn dæmper solen, og solstrålerne slukker om natten. Moddet beregner lokale skygger fra blade og massive blokke i et felt på 32 × 25 × 32 blokke omkring spilleren. To lag bladformede skygger følger træernes placering og solens retning. Bladspidserne kan rage ud i lysåbningerne. Former og placering er simuleret og følger ikke teksturpakken. Blokke uden for feltet, figurer og detaljer som hegn kaster ikke præcise solskygger. Strålerne beregnes i halv opløsning ved at følge synslinjen gennem sollys og skygge. Direkte sollys fortsætter uden for feltet, mens lokale skygger toner ud. Solstrålerne bliver synlige tæt ved forhindringer og dæmpes under åben himmel.
 
-Lyset virker i alle kameravisninger, også i første person. Blokudtoning og huleafgrænsning gælder kun for de to modkameraer. Effekterne bruger Minecrafts standardrendering og er slået fra med Sodium eller Iris. Ressourcepakker med egne terrænshadere kan give konflikter. Kister og andre separat tegnede objekter kan stadig dække figuren. Ved mange lag kan gennemsigtigheden lægge sig oven i hinanden. Udtoning og efterbehandling kan påvirke billedhastigheden. Ved lav FPS kan du sænke solkvaliteten eller slå Alle shaders fra.
+Lyset virker i alle kameravisninger, også i første person. Blokudtoning gælder kun for de to modkameraer. Effekterne bruger Minecrafts standardrendering og er slået fra med Sodium eller Iris. Ressourcepakker med egne terrænshadere kan give konflikter. Kister og andre separat tegnede objekter kan stadig dække figuren. Ved mange lag kan gennemsigtigheden lægge sig oven i hinanden. Udtoning og efterbehandling kan påvirke billedhastigheden. Ved lav FPS kan du sænke solkvaliteten eller slå Alle shaders fra.
 
 Grafikken er tegnet til moddet med udgangspunkt i brugerens skærmbilleder. Se også [den officielle præsentation](https://www.minecraft.net/en-us/about-dungeons-ii) og [opdelingen af UI-lag i Default-Dungeons](https://github.com/Faithful-Pack/Default-Dungeons/tree/dungeons-latest/Content/UI/Materials/HotBar). Ingen filer fra Default-Dungeons følger med. Kør eventuelt `node design/paint.mjs` med Inkscape og DejaVu Sans installeret for at genskabe PNG-filerne. Skriften Liberation Sans Bold følger med under SIL Open Font License i `assets/almost_minecraft_dungeons/font/license.txt`.

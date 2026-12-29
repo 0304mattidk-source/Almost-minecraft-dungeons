@@ -24,7 +24,7 @@ public final class LocalLight {
 
     public static void update(Camera camera) {
         ready=false;
-        if(!Cave.active && !Veil.lighting()) {
+        if(!Veil.lighting()) {
             base=null;
             return;
         }
@@ -61,7 +61,9 @@ public final class LocalLight {
             pos.set(base.getX()+x,base.getY()+y,base.getZ()+z);
             var state=world.getBlockState(pos);
             solids.put((byte)(state.isOpaqueFullCube(world,pos)?255:0));
-            solids.put((byte)(state.getFluidState().isIn(net.minecraft.registry.tag.FluidTags.WATER)?255:0));
+            boolean water=state.isOf(Blocks.WATER);
+            boolean open=water&&state.getFluidState().isStill()&&world.isAir(pos.up());
+            solids.put((byte)(open?255:water?160:0));
             int brightness=state.getLuminance();
             if(brightness<9 || (state.isOf(Blocks.LAVA) && ((pos.getX()+pos.getZ())&3)!=0)) continue;
             double distance=pos.getSquaredDistance(center);
@@ -97,10 +99,8 @@ public final class LocalLight {
         glActiveTexture(unit);
     }
 
-    public static void bindCave(int program) {
-        glUniform1i(glGetUniformLocation(program,"caveGrid"),6);
-        glUniform4f(glGetUniformLocation(program,"caveCamera"),(float)offset.x,(float)offset.y,(float)offset.z,
-            ready && Cave.active ? 1f:0f);
+    static void bindBloom(int program) {
+        glUniform4fv(glGetUniformLocation(program,"glowSources[0]"),data);
     }
 
     public static void bind(int volume,int grid,int lights,int mood) {
@@ -108,7 +108,7 @@ public final class LocalLight {
         glUniform4f(volume,(float)offset.x,(float)offset.y,(float)offset.z,
             ready?Options.SHADOW.value*.01f:-1f);
         glUniform4fv(lights,data);
-        glUniform2f(mood,Options.DUSK.value*.01f,Options.HERO.value*.01f);
+        glUniform2f(mood,Options.DUSK.value*.01f,Options.FOOT.value*.01f);
     }
 
     public static final String GLSL="""

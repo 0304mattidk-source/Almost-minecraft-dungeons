@@ -1,6 +1,9 @@
 package dk.mattidk.amd;
 
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.widget.TextFieldWidget;
+import java.util.ArrayList;
+import java.util.Locale;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -14,7 +17,7 @@ final class OptionsScreen extends Screen {
         {ZOOM, ANGLE, ROTATION, SENSITIVITY, FADE, FADE_MS},
         {HIGHLIGHT, ACTIONS, COMBO, ROLL, PARTICLES, DENSITY},
         {HUD, OFFSET, WIDTH, OPACITY, LEAVES, WATER}, {SHADERS, LIGHT, BLOOM, CONTACT, VIGNETTE, HAZE},
-        {LAMPS, SHADOW, DUSK, HERO, QUALITY, SHADE},
+        {LAMPS, SHADOW, DUSK, FOOT, QUALITY, SHADE},
         {SUN, RAYS, DAPPLE, FOG, SOFT, PROFILES},
         {SMOOTH, FOV, TINT, READY, PROMPT}, {PRESET,CLOUDS,WIND,FLICKER,GROUND,DUST},
         {CLEAR,FLOW,CAUSTICS,FOAM,SPLASH,DETAIL}, {JOINTS,IDLE,SHAKE,PULL,NIGHT,EMBERS}, {ENEMIES,BOSS}, {}
@@ -33,11 +36,45 @@ final class OptionsScreen extends Screen {
     private int count(){return keysPage()?keys.length:PAGES[tab].length;}
     private int left(){return Math.max(6,(width-590)/2);}
     private int span(){return width-left()*2;}
-    private int split(){return left()+span()*66/100;}
-    private int step(){return Math.min(34,(height-78)/6);}
-    private int top(){return height/2-3*step();}
-    private int end(){return split()-14;}
-    private int start(){return end()-Math.min(158,(end()-left())/2+12);}
+    private int nav(){return Math.min(115,span()/4);}
+    private int content(){return left()+nav()+9;}
+    private int navStep(){return Math.min(23,(height-60)/PAGES.length);}
+    private int base(){return (height-navStep()*PAGES.length)/2;}
+    private int step(){return Math.min(34,(navStep()*PAGES.length-44)/6);}
+    private int top(){return base()+2;}
+    private int end(){return left()+span()-6;}
+    private int start(){return end()-Math.min(190,(end()-content())/2+12);}
+    private TextFieldWidget search;
+    private record Match(int page,int index,Text name){}
+    private final ArrayList<Match> matches=new ArrayList<>();
+    private int first,selected;
+    private boolean filtering(){return !search.getText().isBlank();}
+    private void find(String query){
+        matches.clear();
+        selected=first=0;
+        String q=query.strip().toLowerCase(Locale.ROOT);
+        if(q.isEmpty())return;
+        for(int i=0;i<PAGES.length;i++){
+            boolean key=i==PAGES.length-1;
+            for(int j=0;j<(key?keys.length:PAGES[i].length);j++){
+                var title=key?Text.translatable(keys[j].getTranslationKey()):label(PAGES[i][j].name());
+                String words=title.getString()+" "+label("tab"+i).getString()+" "+
+                    (key?keys[j].getBoundKeyLocalizedText().getString():PAGES[i][j].name());
+                if(words.toLowerCase(Locale.ROOT).contains(q)) matches.add(new Match(i,j,title));
+            }
+        }
+        if(matches.isEmpty()&&q.length()>=2)for(int i=0;i<PAGES.length-1;i++)for(int j=0;j<PAGES[i].length;j++){
+            var o=PAGES[i][j];
+            if(label(o.name()+".help").getString().toLowerCase(Locale.ROOT).contains(q))
+                matches.add(new Match(i,j,label(o.name())));
+        }
+    }
+    private void openResult(int index){
+        if(index<0||index>=matches.size())return;
+        var match=matches.get(index);
+        select(match.page);
+        row=match.index;
+    }
     private int track(){return start()+21;}
     private int stop(){return end()-57;}
     private Options current(){return PAGES[tab][row];}
@@ -45,9 +82,18 @@ final class OptionsScreen extends Screen {
     private Text title(int i){return keysPage()?Text.translatable(keys[i].getTranslationKey()):label(PAGES[tab][i].name());}
     private float fraction(Options o){return (float)(o.value-o.min)/(o.max-o.min);}
     @Override protected void init(){
+        String old=search==null?"":search.getText();
+        search=new TextFieldWidget(textRenderer,content()+22,base()-20,end()-content()-41,14,label("search"));
+        search.setDrawsBackground(false);
+        search.setMaxLength(48);
+        search.setPlaceholder(label("search"));
+        search.setChangedListener(this::find);
+        search.setText(old);
+        addSelectableChild(search);
         for(var o:values()) positions[o.ordinal()]=fraction(o);
     }
     private void select(int page){
+        search.setText("");setFocused(null);
         tab=Math.floorMod(page,PAGES.length);
         row=0;
         warning=null;
@@ -109,6 +155,17 @@ final class OptionsScreen extends Screen {
         }
         dragging=false;
         warning=null;
+        if(key==GLFW_KEY_F&&hasControlDown()){setFocused(search);return true;}
+        if(search.isFocused()||filtering()){
+            if(key==GLFW_KEY_ESCAPE){select(tab);return true;}
+            if(key==GLFW_KEY_ENTER||key==GLFW_KEY_KP_ENTER){openResult(selected);return true;}
+            if((key==GLFW_KEY_DOWN||key==GLFW_KEY_UP)&&!matches.isEmpty()){
+                selected=Math.floorMod(selected+(key==GLFW_KEY_DOWN?1:-1),matches.size());
+                first=Math.clamp(first,Math.max(0,selected-5),selected);
+                return true;
+            }
+            if(key!=GLFW_KEY_TAB)return search.keyPressed(key,scan,mods);
+        }
         switch(key){
             case GLFW_KEY_TAB -> select(tab+(hasShiftDown()?-1:1));
             case GLFW_KEY_DOWN -> row=(row+1)%count();
@@ -118,6 +175,12 @@ final class OptionsScreen extends Screen {
             case GLFW_KEY_R -> reset();
             default -> {return super.keyPressed(key,scan,mods);}
         }
+        return true;
+    }
+    @Override public boolean mouseScrolled(double x,double y,double dx,double dy){
+        if(!filtering())return false;
+        first=Math.clamp(first-(int)Math.signum(dy),0,Math.max(0,matches.size()-6));
+        selected=first;
         return true;
     }
     @Override public boolean mouseDragged(double x,double y,int button,double dx,double dy){
@@ -134,11 +197,24 @@ final class OptionsScreen extends Screen {
         int right=left()+span();
         dragging=false;
         warning=null;
-        if(y<30 && x>=left() && x<right)select((int)((x-left())*PAGES.length/span()));
-        else if(y>=height-26){
-            if(x>=left() && x<left()+82)close();
-            else if(x>right-116 && x<=right)reset();
-        }else if(x>=left() && x<split()-6 && y>=top() && y<top()+count()*step()){
+        if(y>=base()-26&&y<base()-5&&x>=content()&&x<right){
+            setFocused(search);
+            if(x>end()-13||button==1)search.setText("");
+            else search.mouseClicked(x,y,button);
+            return true;
+        }
+        setFocused(null);
+        int bottom=base()+navStep()*PAGES.length;
+        if(x>=left()&&x<left()+nav()&&y>=base()&&y<bottom)
+            select((int)((y-base())/navStep()));
+        else if(y>=bottom+4 && y<bottom+26){
+            if(x>=left()&&x<left()+73)close();
+            else if(filtering())select(tab);
+            else if(x>right-116&&x<=right)reset();
+        }else if(filtering()){
+            if(x>=content()&&x<right&&y>=top()&&y<top()+step()*6)
+                openResult(first+(int)((y-top())/step()));
+        }else if(x>=content()&&x<right&&y>=top()&&y<top()+count()*step()){
             row=(int)((y-top())/step());
             if(!keysPage()&&current()==PRESET) change(button==1?-1:1);
             else if(keysPage()||current().max==1||button==1)change(button==1?-1:1);
@@ -224,26 +300,44 @@ final class OptionsScreen extends Screen {
         long now=System.nanoTime();
         float gain=(float)-Math.expm1(-(now-clock)*1.9e-8);
         clock=now;
+        int l=left(),right=l+span(),h=step(),y0=base(),bottom=y0+navStep()*PAGES.length;
+        int x=content(),w=right-x;
         GuiArt.art(g,"sky",0,0,width,height);
-        int l=left(),right=l+span(),h=step(),base=top();
-        g.fill(0,0,width,31,0xc4040913);
+        g.fill(0,0,width,height,0xab07121c);
+        fit(g,label("settings"),l+4,y0-16,nav()-7,WHITE,false);
+        g.fill(x,y0-26,right,y0-6,0xff14293a);
+        g.fill(x,y0-7,right,y0-6,search.isFocused()?GOLD:0xff537082);
+        g.drawBorder(x+7,y0-21,7,7,0xffa6c8cf);
+        for(int i=0;i<4;i++)g.fill(x+13+i,y0-15+i,x+15+i,y0-14+i,0xffa6c8cf);
+        search.render(g,mx,my,delta);
+        if(filtering())fit(g,Text.literal("×"),end()-10,y0-16,10,WHITE,true);
+        g.fill(l,y0,l+nav(),bottom,0xd90b1926);
         for(int i=0;i<PAGES.length;i++){
-            int a=l+span()*i/PAGES.length,b=l+span()*(i+1)/PAGES.length;
-            button(g,a+1,4,b-a-2,23,label("tab"+i),mx>=a&&mx<b&&my<29,tab==i);
+            int y=y0+i*navStep();
+            boolean hot=mx>=l&&mx<l+nav()&&my>=y&&my<y+navStep();
+            boolean active=!filtering()&&i==tab;
+            if(active||hot)g.fill(l,y,l+nav(),y+navStep(),active?0xff293c49:0xff192e40);
+            if(active)g.fill(l,y,l+3,y+navStep(),GOLD);
+            fit(g,label("tab"+i),l+9,y+navStep()/2,nav()-13,active?GOLD:hot?WHITE:0xffadbfcb,false);
         }
-        panel(g,l-3,base-4,split()-l,6*h+6,0xff081524,0xff3e576d,0xff040a10,true);
-        for(int i=0;i<count();i++){
-            int y=base+h*i,cy=y+h/2-1;
-            boolean hot=mx>=l&&mx<split()-6&&my>=y&&my<y+h,sel=row==i;
+        g.fill(x,y0,right,bottom,0xd5102231);
+        int size=filtering()?Math.min(6,matches.size()-first):count();
+        for(int i=0;i<size;i++){
+            int y=top()+h*i,cy=y+h/2;
+            boolean hot=mx>=x&&mx<right&&my>=y&&my<y+h,sel=filtering()?selected==first+i:row==i;
             hover[i]+=((hot||sel?1:0)-hover[i])*gain;
-            int shift=Math.round(3*hover[i]);
-            panel(g,l+shift,y,split()-l-6-shift,h-2,sel?0xff4b3329:hot?0xff35516a:0xff1a3043,
-                sel?0xfffca344:0xff486477,sel?0xff973f19:0xff0d1d2b,false);
-            if(sel)g.drawBorder(l+shift,y,split()-l-6-shift,h-2,GOLD);
-            if(shift>0)g.fill(l,y+2,l+shift,y+h-4,sel?GOLD:0xff64e6d1);
+            if(sel||hot)g.fill(x,y,right,y+h,sel?0xff263c49:0xff1a3245);
+            if(sel)g.fill(x,y+3,x+2,y+h-3,GOLD);
+            int tx=x+6+Math.round(2*hover[i]);
+            if(filtering()){
+                var result=matches.get(first+i);
+                fit(g,result.name,tx,cy,w-92,WHITE,false);
+                fit(g,label("tab"+result.page),right-79,cy,75,0xff74cabc,true);
+                continue;
+            }
             var o=keysPage()?null:PAGES[tab][i];
             int limit=keysPage()?end()-85:o.max==1?end()-76:start();
-            fit(g,title(i),l+7+shift,cy,limit-l-12-shift,sel?0xffffdfac:WHITE,false);
+            fit(g,title(i),tx,cy,limit-tx-3,sel?WHITE:0xffccdde6,false);
             if(keysPage()){
                 button(g,end()-83,cy-9,83,19,listening&&sel?Text.literal("..."):keys[i].getBoundKeyLocalizedText(),hot,listening&&sel);
             }else{
@@ -255,29 +349,26 @@ final class OptionsScreen extends Screen {
                 else slider(g,o,cy,mx,hot,sel);
             }
         }
-        int x=split()+3,w=right-x;
-        panel(g,x,base-4,w,6*h+6,0xff0b1b2c,0xff536f81,0xff040a10,true);
-        panel(g,x+5,base+2,w-10,23,0xff142b3e,0xff334d61,0xff06101b,true);
-        fit(g,title(row),x+8,base+13,w-16,GOLD,true);
-        Text help=warning!=null?warning:keysPage()?label(listening?"listen":"rebind"):label(current().name()+".help");
-        g.drawTextWrapped(textRenderer,help,x+9,base+32,w-18,warning==null?0xffc9deea:0xffff9981);
-        int foot=base+6*h-17;
-        if(!keysPage()&&(current()==TINT||current()==READY||current()==HUD||current()==OFFSET)) {
-            String key=AdventureClient.dash.getBoundKeyLocalizedText().getString();
-            float scale=Math.min(1f,(w-8f)/Math.max(102,textRenderer.getWidth(key)+textRenderer.getWidth("2.0 s")+36));
-            var matrices=g.getMatrices();
-            matrices.push();
-            matrices.translate(x+w/2,foot,0);
-            matrices.scale(scale,scale,1);
-            Feedback.meter(g,0,0,40-(clock/50000000%40),40,0,key);
-            matrices.pop();
+        int foot=bottom-39;
+        g.fill(x+6,foot,right-6,foot+1,0xff344a59);
+        if(filtering()){
+            if(matches.isEmpty())fit(g,label("empty"),x+8,top()+16,w-16,WHITE,false);
+            else fit(g,Text.literal((first+1)+"–"+(first+size)+" / "+matches.size()),x+9,foot+18,w-16,WHITE,false);
+        }else{
+            Text help=warning!=null?warning:keysPage()?label(listening?"listen":"rebind"):label(current().name()+".help");
+            boolean preview=!keysPage()&&(current()==TINT||current()==READY||current()==HUD||current()==OFFSET);
+            int helpWidth=w-16;
+            if(preview&&w>312){
+                String key=AdventureClient.dash.getBoundKeyLocalizedText().getString();
+                int mw=Math.max(102,textRenderer.getWidth(key)+textRenderer.getWidth("2.0 s")+36);
+                if(w-mw>205){
+                    helpWidth-=mw+9;
+                    Feedback.meter(g,right-8-mw/2,foot+24,40-(clock/50000000%40),40,0,key);
+                }
+            }
+            g.drawTextWrapped(textRenderer,help,x+8,foot+7,helpWidth,warning==null?0xffabc3d2:0xffff9981);
         }
-        else for(int i=0;i<PAGES.length;i++){
-            int dx=x+w/2-35+i*6;
-            g.fill(dx,foot,dx+5,foot+5,i==tab?GOLD:0xff41617a);
-        }
-        g.fill(0,height-27,width,height,0xa0030810);
-        button(g,l,height-24,82,21,label("back"),mx>=l&&mx<l+82&&my>height-26,false);
-        button(g,right-116,height-24,116,21,label("reset"),mx>right-116&&mx<right&&my>height-26,false);
+        button(g,l,bottom+5,73,20,label("back"),mx>=l&&mx<l+73&&my>=bottom+5,false);
+        button(g,right-116,bottom+5,116,20,label(filtering()?"clear":"reset"),mx>right-116&&mx<right&&my>=bottom+5,false);
     }
 }

@@ -19,13 +19,13 @@ public final class Sun {
 
     public static void view(Matrix4f view,Matrix4f projection) {
         if(Options.ENEMIES.on()) Feedback.screen.set(projection).mul(view);
-        if(lit || Cave.active) inverse.set(projection).mul(view).invert();
+        if(Veil.lighting()) inverse.set(projection).mul(view).invert();
     }
 
     public static void update(Camera camera) {
         var c=MinecraftClient.getInstance();
         lit=false;
-        if(!Veil.lighting() || Cave.active
+        if(!Veil.lighting()
                 || !c.world.getDimension().hasSkyLight() || c.world.getDimension().hasCeiling()) {
             base=null;
             return;
