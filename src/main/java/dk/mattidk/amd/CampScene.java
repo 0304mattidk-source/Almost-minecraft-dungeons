@@ -326,9 +326,18 @@ final class CampScene {
             box(FIRE_X-.09f+j*.39f,.21f,FIRE_Z-.55f,.18f,.18f,1.10f,0xff371711);
         }
         fire();
-        for(int i=0;i<16;i++){
-            float f=(t*.51f+i*.273f)%1;
-            box(FIRE_X+(float)sin(i+f*5)*f*.48f,.65f+f*1.42f,FIRE_Z+(float)cos(i)*.27f,.045f,.06f,.045f,f>.7?0xffde5211:0xffffc43b);
+        // Snap each ember to the flame grid, using the same ten-frame clock.
+        int tick=(int)(t*10);
+        float pixel=.067f;
+        for(int i=0;i<11;i++){
+            int age=(tick+i*7)%19;
+            int column=round((float)sin(i*4.3+age*.26)*(3+age*.36f));
+            float u=(column-.5f)*pixel;
+            float x=FIRE_X+u*.858f,z=FIRE_Z+u*.514f,y=.28f+(8+age)*pixel;
+            int color=age<6?0xffffef89:age<12?0xffffb126:age<16?0xffff6d13:0xffc64513;
+            float dx=.858f*pixel,dz=.514f*pixel;
+            v(x,y,z,color);v(x+dx,y,z+dz,color);
+            v(x+dx,y+pixel,z+dz,color);v(x,y+pixel,z,color);
         }
     }
     private static void bend(net.minecraft.client.model.ModelPart part,float a){

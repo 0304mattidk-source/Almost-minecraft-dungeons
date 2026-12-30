@@ -59,7 +59,7 @@ public final class CampLoading {
     }
 
     public static void draw(Screen screen,DrawContext g){
-        if(!active)return;
+        if(!active || !Options.LOADING.on())return;
         if(screen instanceof CampScreen || screen instanceof TitleScreen || screen instanceof DisconnectedScreen){
             finish();
             return;

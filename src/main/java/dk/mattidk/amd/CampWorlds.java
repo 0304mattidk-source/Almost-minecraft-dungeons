@@ -29,10 +29,11 @@ final class CampWorlds extends Screen {
     }
 
     @Override protected void init(){
-        left=Math.max(16,width/24);
+        left=CampScreen.left(width);
         pane=Math.min(235,width*38/100);
-        slots=Math.max(1,(height-102)/30);
-        top=(height-30*slots-52)/2;
+        int bottom=CampScreen.menuTop(width,height)+CampScreen.spacing(width,height);
+        slots=Math.max(1,(bottom-32)/30);
+        top=bottom-30*slots;
         if(pending==null && status==null && worlds.isEmpty()){
             var storage=client.getLevelStorage();
             try { pending=storage.loadSummaries(storage.getLevelList()); }
@@ -60,7 +61,8 @@ final class CampWorlds extends Screen {
     private void start(){
         String id=choice.getName();
         choice=null;
-        CampLoading.begin(artwork.join());
+        if(Options.LOADING.on())CampLoading.begin(artwork.join());
+        else CampLoading.finish();
         artwork=null;
         client.createIntegratedServerLoader().start(id,()->client.setScreen(camp));
     }
@@ -69,7 +71,7 @@ final class CampWorlds extends Screen {
         if(choice!=null)return;
         choice=level;
         String previous=CampLoading.previous;
-        artwork=CompletableFuture.supplyAsync(()->LoadingArt.choose(CampLoading.FOLDER,previous),Util.getIoWorkerExecutor())
+        artwork=!Options.LOADING.on()?CompletableFuture.completedFuture(null):CompletableFuture.supplyAsync(()->LoadingArt.choose(CampLoading.FOLDER,previous),Util.getIoWorkerExecutor())
             .exceptionally(error->new LoadingArt("valley",null));
         if(!Options.COUNTDOWN.on()){deadline=0;rebuild();return;}
         deadline=Util.getMeasuringTimeMs()+5000;
@@ -79,6 +81,10 @@ final class CampWorlds extends Screen {
     private void action(int x,int y,int w,int h,Text name,String info,Runnable press,boolean enabled){
         var b=new ButtonWidget(x,y,w,h,name,b0->press.run(),s->s.get()){
             @Override protected void renderWidget(DrawContext g,int mx,int my,float dt){
+                if(!Options.BUTTONS.on()){
+                    super.renderWidget(g,mx,my,dt);
+                    return;
+                }
                 boolean hot=active&&isSelected();
                 if(hot){
                     g.fill(x-4,y,x+w,y+h-1,0x684d321f);
@@ -90,6 +96,8 @@ final class CampWorlds extends Screen {
                 if(info!=null)g.drawTextWithShadow(textRenderer,textRenderer.trimToWidth(info,w-4),x+1,y+16,0xffacb9ce);
             }
         };
+        if(info!=null && !Options.BUTTONS.on())
+            b.setTooltip(net.minecraft.client.gui.tooltip.Tooltip.of(Text.literal(info)));
         b.active=enabled;
         addDrawableChild(b);
     }
@@ -100,7 +108,7 @@ final class CampWorlds extends Screen {
             action(left,height-40,pane,20,Text.translatable("amd.camp.cancel"),null,this::close,true);
             return;
         }
-        int base=top+slots*30;
+
         for(int i=first;i<Math.min(worlds.size(),first+slots);i++){
             var level=worlds.get(i);
             String details=level.getDetails().getString();
@@ -111,20 +119,18 @@ final class CampWorlds extends Screen {
             action(left+pane-44,top-21,18,18,Text.literal("▲"),null,()->scroll(-slots),first>0);
             action(left+pane-21,top-21,18,18,Text.literal("▼"),null,()->scroll(slots),first+slots<worlds.size());
         }
-        action(left,base+3,pane,17,Text.translatable("amd.camp.new"),null,()->CreateWorldScreen.create(client,camp),true);
-        action(left,base+20,pane,17,Text.translatable("amd.camp.manage"),null,()->client.setScreen(new SelectWorldScreen(camp)),true);
-        action(left,base+37,pane,17,Text.translatable("amd.camp.back"),null,this::close,true);
-        action(width-91,height-46,84,17,Text.translatable("amd.camp.art"),null,()->{
-            CampLoading.ensureFolder();
-            Util.getOperatingSystem().open(CampLoading.FOLDER);
-        },true);
-        action(width-91,height-28,84,17,timer(),null,()->{
-            Options.COUNTDOWN.adjust(Options.COUNTDOWN.on()?-1:1);
-            rebuild();
-        },true);
+        footer(1,"new",()->CreateWorldScreen.create(client,camp));
+        footer(2,"manage",()->client.setScreen(new SelectWorldScreen(camp)));
+        footer(3,"back",this::close);
     }
-    private Text timer(){
-        return Text.translatable("amd.camp.timer").append("  ").append(Text.translatable(Options.COUNTDOWN.on()?"options.on":"options.off"));
+    private void footer(int index,String key,Runnable press){
+        Text label=Text.translatable("amd.camp."+key).formatted(Formatting.BOLD);
+        if(Options.BUTTONS.on()){
+            addDrawableChild(CampScreen.menuButton(textRenderer,width,height,4,index,label,b->press.run()));
+        }else{
+            int row=CampScreen.spacing(width,height);
+            action(left,CampScreen.menuTop(width,height)+index*row,pane,row,label,null,press,true);
+        }
     }
     private void scroll(int by){
         first=Math.clamp(first+by,0,Math.max(0,worlds.size()-slots));
@@ -141,8 +147,10 @@ final class CampWorlds extends Screen {
         int edge=left+pane+12;
         for(int x=0;x<edge;x+=2)g.fill(x,0,x+2,height,((int)(220*(1-Math.pow((double)x/edge,4)))<<24)|0x050b1a);
         int y=choice==null?top-20:height-78;
-        g.fill(left-9,y,left-8,CampScreen.railEnd(width,height),0x99828c9a);
-        CampScreen.diamond(g,left-9,CampScreen.railEnd(width,height),2,0xffbd945a);
+        if(Options.BUTTONS.on()){
+            g.fill(left-10,y,left-9,CampScreen.railEnd(width,height),0x997e828e);
+            CampScreen.diamond(g,left-10,CampScreen.railEnd(width,height),2,0xffbd945a);
+        }
         if(choice==null){
             g.drawTextWithShadow(textRenderer,title.copy().formatted(Formatting.BOLD),left,y,0xffffc55b);
             if(status!=null||pending!=null)g.drawTextWithShadow(textRenderer,status==null?Text.literal("..."):Text.translatable(status),left,top+6,0xffeee6da);

@@ -1,6 +1,8 @@
 package dk.mattidk.amd.mixin;
 
 import dk.mattidk.amd.CampScreen;
+import dk.mattidk.amd.Options;
+import net.minecraft.client.gui.widget.PressableTextWidget;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
@@ -21,6 +23,8 @@ abstract class TitleCampMixin extends Screen {
     @Inject(method="init",at=@At("TAIL"))
     private void amd$menu(CallbackInfo ci){
         if(client.isDemo())return;
+        for(var child:children())if(child instanceof PressableTextWidget footer)footer.visible=false;
+        if(!Options.BUTTONS.on())return;
         var keys=java.util.List.of("menu.singleplayer","menu.multiplayer","menu.online","menu.options","menu.quit");
         var buttons=children().stream().filter(ButtonWidget.class::isInstance).map(ButtonWidget.class::cast).toList();
         var ordered=new java.util.ArrayList<ButtonWidget>();
@@ -31,10 +35,10 @@ abstract class TitleCampMixin extends Screen {
         }
         int iconX=width-53;
         for(var button:buttons)if(button instanceof TextIconButtonWidget){
-            button.setPosition(iconX,height-38);
+            button.setPosition(iconX,height-28);
             iconX+=23;
         }
-        addDrawable((g,mx,my,delta)->CampScreen.rail(g,width,height,ordered.size()));
+        addDrawable((g,mx,my,delta)->CampScreen.rail(g,width,height));
         for(int i=0;i<ordered.size();i++){
             var original=ordered.get(i);
             var label=Text.literal(original.getMessage().getString().replace("...","").replace("…","")
@@ -45,6 +49,12 @@ abstract class TitleCampMixin extends Screen {
             remove(original);
             addDrawableChild(button);
         }
+    }
+
+    @ModifyArg(method="render",at=@At(value="INVOKE",
+        target="Lnet/minecraft/client/gui/DrawContext;drawTextWithShadow(Lnet/minecraft/client/font/TextRenderer;Ljava/lang/String;III)I"),index=1)
+    private String amd$version(String version){
+        return client.isDemo() ? version : "";
     }
 
     // Change only the vanilla Singleplayer callback, never quick play or world reloads.

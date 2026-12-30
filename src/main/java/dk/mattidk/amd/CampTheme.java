@@ -6,6 +6,7 @@ import net.minecraft.util.Identifier;
 /** Draw in GUI units, retaining the original widget hit boxes, icons and text. */
 public final class CampTheme {
     public static boolean skin(DrawContext g,Identifier id,int x,int y,int w,int h){
+        if(!Options.BUTTONS.on())return false;
         String path=id.getPath();
         if(!id.getNamespace().equals("minecraft") || !path.startsWith("widget/"))return false;
         boolean hot=path.endsWith("_highlighted");

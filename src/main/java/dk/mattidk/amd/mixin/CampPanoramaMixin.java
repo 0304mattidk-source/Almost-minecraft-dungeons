@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class CampPanoramaMixin {
     @Inject(method="render",at=@At("HEAD"),cancellable=true)
     private void amd$landscape(DrawContext g,int width,int height,float alpha,float delta,CallbackInfo ci){
+        if(!dk.mattidk.amd.Options.CAMP.on())return;
         CampScreen.panorama(g,width,height);
         ci.cancel();
     }

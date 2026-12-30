@@ -55,7 +55,7 @@ public final class SettingsIndex {
         }
         for(var key:game.allKeys)if(key.getTranslationKey().startsWith("key.amd.")){
             Text name=Text.translatable(key.getTranslationKey());
-            add(name,Text.translatable("amd.tab12").getString()+" "+key.getBoundKeyLocalizedText().getString(),
+            add(name,Text.translatable("amd.tab"+Options.Page.KEYS.ordinal()).getString()+" "+key.getBoundKeyLocalizedText().getString(),
                 ()->ButtonWidget.builder(name.copy().append("…"),b->{
                     var page=new OptionsScreen(parent,null);
                     client.setScreen(page);

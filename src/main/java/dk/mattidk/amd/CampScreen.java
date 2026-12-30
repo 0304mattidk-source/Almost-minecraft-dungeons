@@ -14,27 +14,33 @@ public final class CampScreen extends Screen {
     private static final long dawn = Util.getMeasuringTimeMs();
 
     public static void panorama(DrawContext g,int width,int height){
-        drawCamp(g,width,height,-1);
+        long now=Util.getMeasuringTimeMs();
+        if(arrival<0 && (entered || Options.EARLY_SKIN.on()))arrival=now;
+        drawCamp(g,width,height,arrival<0?-1:(now-arrival)*.001f);
     }
     private static void drawCamp(DrawContext g,int width,int height,float actorTime){
         scene.render(g,width,height,(Util.getMeasuringTimeMs()-dawn)*.001f,actorTime);
         g.fillGradient(0,height/2,width,height,0x0002020e,0x65040512);
     }
     static int railEnd(int width,int height){
-        return height-Math.max(16,Math.min(height/15,width/23))+4;
+        return height-5;
     }
-    private final long arrival = Util.getMeasuringTimeMs();
+    private static long arrival=-1;
+    private static boolean entered;
+    static int left(int width){return Math.max(18,width/20);}
+    static int menuTop(int width,int height){return height-5*spacing(width,height)-4;}
     public static int spacing(int width,int height){return Math.max(16,Math.min(height/15,width/23));}
-    public static void rail(DrawContext g,int width,int height,int count){
-        int x=Math.max(18,width/20)-10,row=spacing(width,height);
+    public static void rail(DrawContext g,int width,int height){
+        int x=left(width)-10,row=spacing(width,height);
         int end=railEnd(width,height);
-        g.fill(x,height-(count+1)*row-row/3,x+1,end,0x997e828e);
+        g.fill(x,menuTop(width,height)-row/3,x+1,end,0x997e828e);
         diamond(g,x,end,2,0xffbd945a);
     }
 
     public CampScreen(Screen parent) {
         super(Text.translatable("amd.camp.title"));
         this.parent=parent;
+        entered=true;
     }
 
     @Override protected void init(){
@@ -45,11 +51,15 @@ public final class CampScreen extends Screen {
     }
     private void option(int i,String key,ButtonWidget.PressAction action){
         Text label=Text.translatable("amd.camp."+key).formatted(Formatting.BOLD);
+        if(!Options.BUTTONS.on()){
+            addDrawableChild(ButtonWidget.builder(label,action).dimensions(width/2-100,height/2-48+i*24,200,20).build());
+            return;
+        }
         addDrawableChild(menuButton(textRenderer,width,height,4,i,label,action));
     }
     public static ButtonWidget menuButton(net.minecraft.client.font.TextRenderer textRenderer,int w,int h,
                                           int count,int i,Text label,ButtonWidget.PressAction action){
-        int row=spacing(w,h),x=Math.max(18,w/20),y=h-(count+1)*row;
+        int row=spacing(w,h),x=left(w),y=menuTop(w,h);
         int top=y+i*row+(i==0?-row/4:0);
         return new ButtonWidget(x-5,top,count==4?w/4:w/3,row,label,action,supplier->supplier.get()){
             @Override protected void renderWidget(DrawContext g,int mx,int my,float delta){
@@ -84,11 +94,11 @@ public final class CampScreen extends Screen {
         menu(g,mx,my,delta);
     }
     void backdrop(DrawContext g){
-        float seconds=(Util.getMeasuringTimeMs()-arrival)*.001f;
-        drawCamp(g,width,height,seconds);
+        if(Options.CAMP.on())panorama(g,width,height);
+        else renderPanoramaBackground(g,0);
     }
     private void menu(DrawContext g,int mx,int my,float delta){
-        rail(g,width,height,4);
+        if(Options.BUTTONS.on())rail(g,width,height);
         String name=client.getSession().getUsername();
         int w=textRenderer.getWidth(name);
         int badge=width-w-26;

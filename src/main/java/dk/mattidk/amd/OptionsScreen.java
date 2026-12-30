@@ -116,6 +116,11 @@ public final class OptionsScreen extends Screen {
     private void change(int d){
         if(keysPage()){ listening=true; warning=null; return; }
         var o=current();
+        if(o==ART_FOLDER){
+            CampLoading.ensureFolder();
+            net.minecraft.util.Util.getOperatingSystem().open(CampLoading.FOLDER);
+            return;
+        }
         if(o==PRESET) Options.profile(Math.floorMod(o.value+d,4));
         else if(o==TINT) {o.value=Math.floorMod(o.value+d,Feedback.palette.length);Options.save();}
         else o.adjust(o.max==1?(o.on()?-1:1):d);
@@ -259,7 +264,8 @@ public final class OptionsScreen extends Screen {
         m.pop();
     }
     private void button(DrawContext g,int x,int y,int w,int h,Text txt,boolean hot,boolean down){
-        CampTheme.face(g,x,y,w,h,hot,down,false);
+        if(BUTTONS.on())CampTheme.face(g,x,y,w,h,hot,down,false);
+        else g.drawGuiTexture(net.minecraft.util.Identifier.ofVanilla(hot?"widget/button_highlighted":"widget/button"),x,y,w,h);
         fit(g,txt,x+3,y+h/2+(down?1:0),w-6,down?0xffffedbb:WHITE,true);
     }
     private void slider(DrawContext g,Options o,int cy,int mx,boolean hot,boolean sel){
@@ -308,7 +314,7 @@ public final class OptionsScreen extends Screen {
         clock=now;
         int l=left(),right=l+span(),h=step(),y0=base(),bottom=y0+navStep()*PAGES.length;
         int x=content(),w=right-x;
-        if(client.world==null)CampScreen.panorama(g,width,height);
+        if(client.world==null)renderPanoramaBackground(g,delta);
         else GuiArt.art(g,"sky",0,0,width,height);
         g.fill(0,0,width,height,0xab07121c);
         fit(g,label("settings"),l+4,y0-16,nav()-7,WHITE,false);
@@ -350,7 +356,8 @@ public final class OptionsScreen extends Screen {
             }else{
                 int k=o.ordinal();
                 positions[k]+=(fraction(o)-positions[k])*(sel&&dragging?1:gain);
-                if(o==PRESET)button(g,start(),cy-9,end()-start(),19,label("preset"+o.value),hot,sel);
+                if(o==ART_FOLDER)button(g,end()-72,cy-9,72,18,label("openFolder"),hot,sel);
+                else if(o==PRESET)button(g,start(),cy-9,end()-start(),19,label("preset"+o.value),hot,sel);
                 else if(o.max==1)toggle(g,o,cy);
                 else if(o==TINT)swatches(g,cy);
                 else slider(g,o,cy,mx,hot,sel);

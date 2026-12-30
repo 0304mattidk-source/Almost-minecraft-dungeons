@@ -12,6 +12,8 @@ Et uofficielt Fabric-mod til **Minecraft Java 1.21.1** med egne bevægelses- og 
 
 Lejren erstatter Minecrafts panorama på titelskærmen og i bl.a. Indstillinger, Multiplayer og Ny verden. Hovedmenuen og Singleplayer har samme tekstknapper til venstre. Sprog og tilgængelighed findes nederst til højre på startskærmen. Tryk **Singleplayer** i hovedmenuen for at starte figurens entré. Dit skin følger stien rundt om bålet til træstammen og sætter sig ved bålet. Du kan klikke med det samme eller bruge Tab og Enter.
 
+Under **Indstillinger → Lejr og effekter → Menu** kan du vælge knapper, lejrbålsbaggrund og indlæsningsskærme hver for sig. **Skin ved opstart** starter figurens entré på titelskærmen. Som standard kommer figuren først ind ved Singleplayer. Derefter bliver den i lejren, også når du går tilbage. Med Minecrafts panorama vises ingen figur.
+
 | Valg | Funktion |
 | --- | --- |
 | Spil | Vis gemte verdener oven på lejren |
@@ -19,7 +21,7 @@ Lejren erstatter Minecrafts panorama på titelskærmen og i bl.a. Indstillinger,
 | Indstillinger | Åbn Minecrafts almindelige indstillinger |
 | Tilbage eller Esc | Vend tilbage til hovedmenuen |
 
-Vælg en verden under **Spil**. Brug musehjulet eller pilene ved lange lister. Under nedtællingen kan du trykke **Annuller** eller **Esc**. Slå ventetiden fra med **5 sek.** i listen eller **O → Effekt → Nedtælling i lejren**. **Administrer** åbner Minecrafts almindelige verdensliste til bl.a. sikkerhedskopiering. Minecrafts egne advarsler vises stadig før indlæsning.
+Vælg en verden under **Spil**. Brug musehjulet eller pilene ved lange lister. Under nedtællingen kan du trykke **Annuller** eller **Esc**. Slå ventetiden fra under **O → Menu → Nedtælling i lejren**. **Administrer** åbner Minecrafts almindelige verdensliste til bl.a. sikkerhedskopiering. Minecrafts egne advarsler vises stadig før indlæsning.
 
 ### Søg i indstillinger
 
@@ -29,7 +31,7 @@ Vælg en verden under **Spil**. Brug musehjulet eller pilene ved lange lister. U
 
 ### Dine egne indlæsningsbilleder
 
-Klik på **Singleplayer → Spil → Baggrunde**. Læg dine PNG- eller JPEG-billeder direkte i den mappe, der åbnes. Den ligger i spilprofilens `almost-minecraft-dungeons/backgrounds/`. Vælg derefter en verden i lejren. Du behøver ikke genstarte spillet.
+Klik på **Indstillinger → Lejr og effekter → Menu → Baggrunde til indlæsning → Åbn mappe**. Læg dine PNG- eller JPEG-billeder direkte i den mappe, der åbnes. Den ligger i spilprofilens `almost-minecraft-dungeons/backgrounds/`. Vælg derefter en verden i lejren. Du behøver ikke genstarte spillet.
 
 - Vælg helst et vandret motiv i 16:9. Billedet fylder skærmen og beskæres fra midten efter behov.
 - Brug højst 4096 pixels på hver led, 10 millioner pixels i alt og 32 MiB pr. billede.
