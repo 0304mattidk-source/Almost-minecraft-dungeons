@@ -174,5 +174,14 @@
   "amd.camp.play": "SPIL",
   "amd.camp.new": "NY VERDEN",
   "amd.camp.options": "INDSTILLINGER",
-  "amd.camp.back": "TILBAGE"
+  "amd.camp.back": "TILBAGE",
+  "amd.COUNTDOWN": "Nedtælling i lejren",
+  "amd.COUNTDOWN.help": "Vent fem sekunder før en verden åbnes. Tryk Esc for at afbryde.",
+  "amd.camp.worlds": "VERDENER",
+  "amd.camp.manage": "ADMINISTRER",
+  "amd.camp.wait": "ÅBNER OM %s",
+  "amd.camp.cancel": "ANNULLER",
+  "amd.camp.empty": "Ingen gemte verdener",
+  "amd.camp.error": "Kunne ikke læse verdener",
+  "amd.camp.timer": "5 SEK."
 }

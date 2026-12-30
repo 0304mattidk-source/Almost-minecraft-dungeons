@@ -14,10 +14,12 @@ Tryk **Singleplayer** i hovedmenuen. Dit skin følger stien rundt om bålet til 
 
 | Valg | Funktion |
 | --- | --- |
-| Spil | Åbn listen over verdener |
+| Spil | Vis gemte verdener oven på lejren |
 | Ny verden | Gå til Minecrafts skærm for en ny verden |
 | Indstillinger | Åbn Minecrafts almindelige indstillinger |
 | Tilbage eller Esc | Vend tilbage til hovedmenuen |
+
+Vælg en verden under **Spil**. Brug musehjulet eller pilene ved lange lister. Under nedtællingen kan du trykke **Annuller** eller **Esc**. Slå ventetiden fra med **5 sek.** i listen eller **O → Effekt → Nedtælling i lejren**. **Administrer** åbner Minecrafts almindelige verdensliste til bl.a. sikkerhedskopiering. Minecrafts egne advarsler vises stadig før indlæsning.
 
 Moddets egne indstillinger er stadig på **O** inde i en verden. Lejren findes kun i menuen. Den ændrer ingen blokke i dine verdener.
 

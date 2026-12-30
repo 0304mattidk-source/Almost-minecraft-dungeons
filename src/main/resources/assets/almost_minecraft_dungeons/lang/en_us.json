@@ -174,5 +174,14 @@
   "amd.camp.play": "PLAY",
   "amd.camp.new": "NEW WORLD",
   "amd.camp.options": "OPTIONS",
-  "amd.camp.back": "BACK"
+  "amd.camp.back": "BACK",
+  "amd.COUNTDOWN": "Camp countdown",
+  "amd.COUNTDOWN.help": "Wait five seconds before opening a world. Press Esc to cancel.",
+  "amd.camp.worlds": "WORLDS",
+  "amd.camp.manage": "MANAGE",
+  "amd.camp.wait": "STARTING IN %s",
+  "amd.camp.cancel": "CANCEL",
+  "amd.camp.empty": "No saved worlds",
+  "amd.camp.error": "Could not read saves",
+  "amd.camp.timer": "5 SEC."
 }

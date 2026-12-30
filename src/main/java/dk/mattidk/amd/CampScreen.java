@@ -3,7 +3,6 @@ package dk.mattidk.amd;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
-import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
@@ -24,7 +23,7 @@ public final class CampScreen extends Screen {
         row=Math.max(16,Math.min(height/15,width/23));
         x=Math.max(18,width/20);
         y=height-5*row;
-        option(0,"play",b->client.setScreen(new SelectWorldScreen(this)));
+        option(0,"play",b->client.setScreen(new CampWorlds(this)));
         option(1,"new",b->CreateWorldScreen.create(client,this));
         option(2,"options",b->client.setScreen(new net.minecraft.client.gui.screen.option.OptionsScreen(this,client.options)));
         option(3,"back",b->close());
@@ -52,7 +51,7 @@ public final class CampScreen extends Screen {
             }
         });
     }
-    private static void diamond(DrawContext g,int x,int y,int r,int color){
+    static void diamond(DrawContext g,int x,int y,int r,int color){
         for(int i=-r;i<=r;i++){
             int h=r-Math.abs(i);
             g.fill(x-h,y+i,x+h+1,y+i+1,color);
@@ -61,9 +60,15 @@ public final class CampScreen extends Screen {
     @Override public void close(){ client.setScreen(parent); }
     @Override public void renderBackground(DrawContext g,int mx,int my,float delta){}
     @Override public void render(DrawContext g,int mx,int my,float delta){
+        backdrop(g);
+        menu(g,mx,my,delta);
+    }
+    void backdrop(DrawContext g){
         float seconds=(Util.getMeasuringTimeMs()-arrival)*.001f;
         scene.render(g,width,height,seconds);
-        g.fillGradient(0,height/2,width,height,0x0002020e,0x88040512);
+        g.fillGradient(0,height/2,width,height,0x0002020e,0x65040512);
+    }
+    private void menu(DrawContext g,int mx,int my,float delta){
         int rail=x-10;
         g.fill(rail,y-row/3,rail+1,y+4*row+4,0x997e828e);
         diamond(g,rail,y+4*row+4,2,0xffbd945a);

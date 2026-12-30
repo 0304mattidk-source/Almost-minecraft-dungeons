@@ -1,9 +1,11 @@
-**Almost Minecraft Dungeons 0.15.0-alpha · Lejrpladsen**
+**Almost Minecraft Dungeons 0.16.0-alpha · Fra lejren til din verden**
 
-Tryk **Singleplayer** for at besøge den opdaterede lejr. Terrænet følger nu et udsnit på 22 × 22 felter med en slidt sti, græstrin, en bænk af fire halve blokke og et firkantet bål. Dit skin følger stien rundt om bålet, vender sig og sætter sig. Du kan vælge en knap med det samme.
+Vælg **Singleplayer → Spil** for at se dine verdener ved bålet. Når du vælger en verden, har du fem sekunder til at afbryde med **Annuller** eller **Esc**. Knappen **5 sek.** i listen og **O → Effekt → Nedtælling i lejren** ændrer samme indstilling.
 
-**Spil**, **Ny verden**, **Indstillinger** og **Tilbage** virker som før. Ingen blokke i dine verdener ændres.
+Indlæsningen har et nyt skovmotiv, en lys ramme og en hvid gåanimation. Minecrafts egne advarsler og valg om sikkerhedskopiering vises stadig. Brug **Administrer** for den almindelige verdensliste.
 
-Udskift den gamle JAR i profilens `mods`-mappe. Kræver Minecraft Java 1.21.1, Java 21, Fabric Loader 0.16.14+ og Fabric API 0.116.1+ til 1.21.1. Lejren kræver ingen ekstra filer.
+Lejren har fået pixeltegnede flammer og årringe, køligere månelys og varmere ildlys. Egeblade og blomster følger din ressourcepakke. Landsbyerne i baggrunden står nu på terrasser.
+
+Erstat den gamle JAR i profilens `mods`-mappe. Kræver Minecraft Java 1.21.1, Java 21, Fabric Loader 0.16.14+ og Fabric API 0.116.1+ til 1.21.1.
 
 [Installation og styring](https://github.com/0304mattidk-source/Almost-minecraft-dungeons#readme)

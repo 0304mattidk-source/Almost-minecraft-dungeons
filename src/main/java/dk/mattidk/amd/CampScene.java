@@ -37,7 +37,7 @@ final class CampScene {
         float width=w*450f/h;
         begin(new Matrix4f().scale(h/450f,h/450f,1));
         v(0,0,0,0xff060823);v(width,0,0,0xff080b2a);
-        v(width,208,0,0xff425eb7);v(0,208,0,0xff425eb7);
+        v(width,208,0,0xff354bb0);v(0,208,0,0xff354bb0);
         rect(0,208,width,242,0xff203870);
         for(int i=0;i<330;i++){
             int x=rng.nextInt((int)width),y=rng.nextInt(143);
@@ -47,7 +47,7 @@ final class CampScene {
         float moon=width*.776f;
         for(int i=30;i>0;i--){
             float r=13+i*2;
-            rect(moon-r,68-r,r*2,r*2,0x054e94ff);
+            rect(moon-r,68-r,r*2,r*2,0x074e94ff);
         }
         rect(moon-13,55,26,26,0xffdef2ff);
         rect(moon-11,59,7,5,0xffb3d3f0);
@@ -59,7 +59,7 @@ final class CampScene {
         }
         // Three ridgelines descending into a lake.
         for(int j=0;j<3;j++){
-            int c=new int[]{0xff233572,0xff17275b,0xff101c42}[j];
+            int c=new int[]{0xff243584,0xff122061,0xff101c42}[j];
             for(int x=0;x<width;x+=4){
                 float k=x/width;
                 int y=(int)(126+19*j+14*sin(x*.023+j*5)+6*sin(x*.061+j)-abs(k-.5)*95+rng.nextInt(6));
@@ -69,7 +69,7 @@ final class CampScene {
         }
         for(int i=0;i<27;i++){
             int y=196+i*4;
-            rect(0,y,width,4,0xff284885-i*0x010103);
+            rect(0,y,width,4,0xff263e86-i*0x010103);
         }
         for(int i=0;i<450;i++){
             int z=rng.nextInt(115);
@@ -77,17 +77,29 @@ final class CampScene {
             rect(x+(float)sin(t+i)*2,197+z,2+rng.nextInt(23),1,
                     abs(x-moon)<36?0x777ebaff:0x443d63ac);
         }
+        // A shared contour anchors foundations, roofs and reflected lights.
         for(int i=0;i<2;i++){
-            float center=width*(.32f+i*.24f);
+            int center=(int)(width*(.32f+i*.24f));
+            int water=202+i*5;
             for(int j=-12;j<=12;j++){
-                float edge=156+abs(j)*2;
-                rect(center+j*5,edge,5,198-edge,0xff111d43);
+                int edge=terrace(j,i);
+                int x=center+j*5;
+                rect(x,edge,5,water-edge,0xff101b3c);
+                rect(x,edge,5,3,0xff213054);
+                rect(x,water-2,5,2,0xff142449);
+                if(abs(j)>=8 && j%2==0)fir(x,edge+2,4+i,0xff101934);
             }
-        }
-        for(int i=0;i<33;i++){
-            int x=(int)(width*(.32+(i%2)*.24+(rng.nextFloat()-.5)*.11)), y=157+rng.nextInt(24);
-            rect(x,y,10,9,0xff262042);rect(x-2,y-2,14,3,0xff10122b);
-            rect(x+2,y+2,2,2,0xffffbd53);rect(x-2,y-2,10,10,0x24ff791b);
+            for(int j=-7;j<=7;j+=2){
+                int x=center+j*5,base=terrace(j,i),high=6+Math.floorMod(j*5+i,7);
+                int y=base-high;
+                rect(x,y,9,max(base,terrace(j+1,i))-y+3,0xff301e32);
+                rect(x-1,y-2,11,3,0xff100f29);
+                rect(x+1,y-4,7,2,0xff17132f);
+                rect(x+2,y+2,2,2,0xffffbd53);
+                rect(x+5,y+2,2,2,0xffde6528);
+                for(int r=2;r<10;r+=2)rect(x+4-r/2,y+3-r/2,r,r,0x24ff7519);
+                for(int k=0;k<4;k++)rect(x+2+(float)sin(k*4+t),water+k*3,4,1,0x42ff9b40);
+            }
         }
         for(int i=0;i<150;i++){
             float x=rng.nextFloat()*width;
@@ -104,6 +116,9 @@ final class CampScene {
         }
         end();
     }
+    private static int terrace(int j,int island){
+        return 164+island*5+abs(j)/3*7;
+    }
     private void fir(float x,float y,int size,int c){
         rect(x-1,y-size*3,3,size*3+4,c);
         for(int k=0;k<6;k++){
@@ -112,14 +127,14 @@ final class CampScene {
         }
     }
     private static int tint(int c,float light,float heat){
-        int r=min(255,(int)((c>>16&255)*(light*.65f+heat*1.52f)+heat*38));
+        int r=min(255,(int)((c>>16&255)*(light*.55f+heat*1.66f)+heat*38));
         int g=min(255,(int)((c>>8&255)*(light*.79f+heat*.85f)+heat*13));
-        int b=min(255,(int)((c&255)*(light*1.36f+heat*.28f)+light*9));
+        int b=min(255,(int)((c&255)*(light*1.54f+heat*.28f)+light*12));
         return 0xff000000|r<<16|g<<8|b;
     }
     private float warmth(float x,float y,float z){
         float dx=x-FIRE_X,dz=z-FIRE_Z;
-        return flame*max(0,1.37f/(1+.142f*(dx*dx+dz*dz+y*y))-.073f);
+        return flame*max(0,1.52f/(1+.166f*(dx*dx+dz*dz+y*y))-.073f);
     }
     private void box(float x,float y,float z,float w,float h,float d,int rgb){
         float glow=warmth(x+w*.5f,y+h,z+d*.5f);
@@ -151,70 +166,114 @@ final class CampScene {
                     : (rng.nextBoolean()?0x608546:0x528246);
                 top(a,y,b,color);top(a+s,y,b,color);top(a+s,y,b+s,color);top(a,y,b+s,color);
             }
-            if(tile=='G' && rng.nextInt(7)==0)grass(x+.42f,y,z+.48f);
         }
-        grass(4.45f,0,-6.8f);grass(1.5f,0,-6.8f);
-        bush(1.2f,.5f,3,1.3f);bush(-1.8f,0,-9,1.1f);
-        bush(4.7f,0,5.5f,1.4f);bush(1.7f,0,5,1.7f);
-        bush(-5.5f,1,-9.6f,1.4f);bush(-7,0,-7,1.3f);
-        for(int j=0;j<6;j++)flower(-.65f+j*.32f,0,.4f+rng.nextFloat());
-        flower(5.55f,0,-7.2f);flower(5.8f,0,-7.45f);
     }
     private void top(float x,float y,float z,int color){
         float light=warmth(x,y,z);
         float sky=.26f+.17f*max(0,1-abs(x-3)*.10f);
         v(x,y,z,tint(color,sky,light));
     }
-    private void grass(float x,float y,float z){
-        for(int j=0;j<8;j++){
-            float a=x-.25f+rng.nextFloat()*.5f,b=z+rng.nextFloat()*.28f;
-            box(a,y,b,.056f,.13f+rng.nextFloat()*.22f,.055f,0x78a43d);
-        }
+    // Sample the active resource pack, including transparent pixels between leaves.
+    private void texture(String name){
+        RenderSystem.setShaderTexture(0,net.minecraft.util.Identifier.ofVanilla("textures/block/"+name+".png"));
+        buf=Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS,VertexFormats.POSITION_TEXTURE_COLOR);
+    }
+    private void flushPlants(){
+        RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
+        BufferRenderer.drawWithGlobalProgram(buf.end());
+    }
+    private void plane(float x,float y,float z,float dx,float dz,float h,int c){
+        buf.vertex(matrix,x,y,z).texture(0,1).color(c);
+        buf.vertex(matrix,x+dx,y,z+dz).texture(1,1).color(c);
+        buf.vertex(matrix,x+dx,y+h,z+dz).texture(1,0).color(c);
+        buf.vertex(matrix,x,y+h,z).texture(0,0).color(c);
     }
     private void bush(float x,float y,float z,float r){
-        for(int i=0;i<22;i++){
-            float dx=rng.nextFloat()-.5f,dz=rng.nextFloat()-.5f;
-            float h=r*(.48f+randomHeight(dx,dz))*.82f;
-            float a=x+dx*r-.25f,b=z+dz*r-.25f;
-            box(a,y-.5f,b,.55f,h+.5f,.55f,0x325736);
-            for(int j=0;j<12;j++){
-                float ly=y+h*(.12f+.8f*rng.nextFloat());
-                box(a-.062f,ly,b+rng.nextFloat()*.49f,.13f,.15f,.14f,0x446636);
-                box(a+rng.nextFloat()*.49f,ly,b+.5f,.14f,.13f,.12f,0x385937);
+        for(int i=-1;i<=1;i++){
+            float a=x+i*r*.6f,b=z+.26f*i*r;
+            float size=r*(i==0?1:.76f);
+            for(int j=0;j<5;j++){
+                float angle=j*1.25f+.31f*i;
+                float dx=size*(float)cos(angle),dz=size*(float)sin(angle);
+                float bottom=y-.21f+j*.059f;
+                plane(a-dx*.5f,bottom,b-dz*.5f,dx,dz,size,j%2==0?0xff355641:0xff243d3c);
             }
-            for(int j=0;j<7;j++)
-                box(a+rng.nextFloat()*.49f,y+h,b+rng.nextFloat()*.49f,.11f,.07f,.13f,0x467c40);
+            for(int j=0;j<12;j++){
+                float angle=j*.524f;
+                float dx=size*(float)cos(angle),dz=size*(float)sin(angle);
+                float wind=.04f*(float)sin(t*1.2f+j+x);
+                plane(a+dx*.42f+wind,y+size*(.14f+.16f*(j%3)),b+dz*.42f,-dz*.42f,dx*.42f,
+                    size*.49f,j%3==2?0xff668451:0xff436344);
+            }
         }
     }
-    private float randomHeight(float x,float z){
-        return max(.06f,.64f-x*x-z*z+rng.nextFloat()*.21f);
+    private void plants(){
+        texture("oak_leaves");
+        bush(1.2f,.5f,3,1.3f);bush(-1.8f,0,-9,1.1f);
+        bush(4.7f,0,5.5f,1.4f);bush(1.7f,0,5,1.7f);
+        bush(-5.5f,1,-9.6f,1.4f);bush(-7,0,-7,1.3f);
+        flushPlants();
+        texture("cornflower");
+        flower(-.65f,0,.8f,.75f);flower(-.24f,0,1.2f,.6f);
+        flower(5.55f,0,-7.2f,.72f);flower(5.98f,0,-7.45f,.85f);
+        flushPlants();
+        texture("azure_bluet");
+        flower(.19f,0,1,.68f);flower(-1.12f,0,.49f,.65f);
+        flower(5.77f,0,-7.12f,.58f);
+        flushPlants();
     }
-    private void flower(float x,float y,float z){
-        box(x,y,z,.04f,.32f,.04f,0x54943f);
-        box(x-.09f,y+.3f,z-.09f,.21f,.07f,.21f,0xaa86fc);
-        box(x-.04f,y+.37f,z-.04f,.11f,.05f,.11f,0xffd686);
+    private void flower(float x,float y,float z,float s){
+        plane(x-s/2,y,z,s,0,s,0xffddbfea);
+        plane(x,y,z-s/2,0,s,s,0xffad98ca);
+    }
+    private void log(){
+        // All three faces share the same 1/16-block grid, without an applied end cap.
+        for(int i=0;i<64;i++){
+            float x=1+i/16f;
+            for(int j=0;j<16;j++){
+                int c=(j*31+i/7)%5==0?0x865030:j%3==0?0x56352a:0x70412a;
+                float z=-8+j/16f;
+                int a=tint(c,.6f,warmth(x,.5f,z));
+                v(x,.5f,z,a);v(x+.0625f,.5f,z,a);v(x+.0625f,.5f,z+.0625f,a);v(x,.5f,z+.0625f,a);
+                if(j>=8)continue;
+                float y=j/16f;
+                a=tint(c,.34f,warmth(x,y,-7)*.8f);
+                v(x,y,-7,a);v(x+.0625f,y,-7,a);v(x+.0625f,y+.0625f,-7,a);v(x,y+.0625f,-7,a);
+            }
+        }
+        for(int i=0;i<16;i++)for(int j=0;j<8;j++){
+            float y=j/16f,z=-8+i/16f;
+            int edge=min(min(i,15-i),min(j,7-j));
+            int ring=(int)hypot((i-7.5)*.51,j-3.5);
+            int c=edge==0?0x583028:ring%2==0?0xc5854a:0x976135;
+            int a=tint(c,.48f,warmth(1,y,z)*.74f);
+            v(1,y,z,a);v(1,y,z+.0625f,a);v(1,y+.0625f,z+.0625f,a);v(1,y+.0625f,z,a);
+        }
+    }
+    private void fire(){
+        // Frame-stepped tongues with nested white, yellow and orange bands.
+        int frame=(int)(t*10)%24;
+        float pixel=.067f;
+        for(int i=-6;i<=6;i++){
+            int h=(int)(12-abs(i)*1.5+2*sin(i*1.7+frame*PI/3)+2*cos(i*.8-frame*PI/4));
+            for(int j=0;j<h;j++){
+                int edge=min(h-j,7-abs(i));
+                int c=edge<=1?0xffff6914:edge<=3?0xffffac16:j>4?0xffffe34b:0xffffffe4;
+                float u=pixel*(i-.5f+round(j*.14*sin(frame*PI/4+j*.21)));
+                float x=FIRE_X+u*.858f,z=FIRE_Z+u*.514f,y=.28f+j*pixel;
+                v(x,y,z,c);v(x+.858f*pixel,y,z+.514f*pixel,c);
+                v(x+.858f*pixel,y+pixel,z+.514f*pixel,c);v(x,y+pixel,z,c);
+            }
+        }
     }
     private void camp(){
-        box(1,0,-8,4,.5f,1,0x6b4631);
-        for(int j=0;j<4;j++){
-            float r=.245f-.06f*j;
-            box(.99f-.006f*j,.25f-r,SEAT_Z-r,.016f,2*r,2*r,j%2==0?0xb27644:0x744f32);
-        }
-        for(int j=0;j<42;j++)box(1+rng.nextFloat()*3.66f,.02f+rng.nextFloat()*.42f,-7,.32f,.048f,.012f,0x634436);
-        for(int j=0;j<8;j++)box(1,.50f,-8+j*.125f,4,.008f,.125f,j%2==0?0x744f32:0x6b4631);
+        log();
         box(FIRE_X-.62f,.008f,FIRE_Z-.62f,1.24f,.025f,1.24f,0xff190f16);
         for(int j=-1;j<=1;j+=2){
             box(FIRE_X-.55f,.03f,FIRE_Z-.09f+j*.39f,1.10f,.19f,.18f,0xff26131a);
             box(FIRE_X-.09f+j*.39f,.21f,FIRE_Z-.55f,.18f,.18f,1.10f,0xff371711);
         }
-        for(int j=0;j<36;j++){
-            float f=(t*(1+rng.nextFloat())+j*.314f)%1;
-            float r=(1-f)*.26f+.04f;
-            float dx=(rng.nextFloat()-.5f)*r*1.6f;
-            float dz=(rng.nextFloat()-.5f)*r*1.6f;
-            box(FIRE_X+dx-r*.5f+.09f*(float)sin(t*5+f*3),.25f+f*.79f,FIRE_Z+dz-r*.5f,r,.19f,r,
-                f>.82f?0xffff7915:f>.54f?0xffffc533:0xffffffe3);
-        }
+        fire();
         for(int i=0;i<16;i++){
             float f=(t*.51f+i*.273f)%1;
             box(FIRE_X+(float)sin(i+f*5)*f*.48f,.65f+f*1.42f,FIRE_Z+(float)cos(i)*.27f,.045f,.06f,.045f,f>.7?0xffde5211:0xffffc43b);
@@ -303,6 +362,7 @@ final class CampScene {
             ground();
             camp();
             end();
+            plants();
             player(g,world);
             // A soft halo around the fire in screen space, behind the labels.
             var fire=world.transformPosition(FIRE_X,.65f,FIRE_Z,new org.joml.Vector3f());

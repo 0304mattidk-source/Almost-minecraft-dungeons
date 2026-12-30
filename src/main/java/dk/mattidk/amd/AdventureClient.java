@@ -59,6 +59,10 @@ public class AdventureClient implements ClientModInitializer {
 
     public void onInitializeClient() {
         Options.load();
+        ClientTickEvents.END_CLIENT_TICK.register(c->{
+            if(c.currentScreen instanceof CampWorlds list)list.checkDeparture();
+            if(c.currentScreen==null && c.world!=null)CampLoading.active=false;
+        });
         Nature.install();
         dash = bind("dash", GLFW.GLFW_KEY_R);
         camera = bind("camera", GLFW.GLFW_KEY_V);
