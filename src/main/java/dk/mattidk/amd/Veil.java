@@ -91,18 +91,18 @@ public final class Veil {
             if((x|y|z)<0 || (x|y|z)>=SIZE) continue;
             grid.put(x+SIZE*(y+SIZE*z),(byte)Math.round(entry.getValue().value*255));
         }
-        int unit=glGetInteger(GL_ACTIVE_TEXTURE);
-        glActiveTexture(GL_TEXTURE7);
-        if(texture==0) {
-            texture=glGenTextures();
+        try (var upload=new PixelUpload()) {
+            glActiveTexture(GL_TEXTURE7);
+            if(texture==0) {
+                texture=glGenTextures();
+                glBindTexture(GL_TEXTURE_3D,texture);
+                glTexParameteri(GL_TEXTURE_3D,GL_TEXTURE_MIN_FILTER,GL_NEAREST);
+                glTexParameteri(GL_TEXTURE_3D,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
+                glTexImage3D(GL_TEXTURE_3D,0,GL_R8,SIZE,SIZE,SIZE,0,GL_RED,GL_UNSIGNED_BYTE,0L);
+            }
             glBindTexture(GL_TEXTURE_3D,texture);
-            glTexParameteri(GL_TEXTURE_3D,GL_TEXTURE_MIN_FILTER,GL_NEAREST);
-            glTexParameteri(GL_TEXTURE_3D,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
-            glTexImage3D(GL_TEXTURE_3D,0,GL_R8,SIZE,SIZE,SIZE,0,GL_RED,GL_UNSIGNED_BYTE,0L);
+            glTexSubImage3D(GL_TEXTURE_3D,0,0,0,0,SIZE,SIZE,SIZE,GL_RED,GL_UNSIGNED_BYTE,grid);
         }
-        glBindTexture(GL_TEXTURE_3D,texture);
-        glTexSubImage3D(GL_TEXTURE_3D,0,0,0,0,SIZE,SIZE,SIZE,GL_RED,GL_UNSIGNED_BYTE,grid);
-        glActiveTexture(unit);
         visible=true;
     }
 

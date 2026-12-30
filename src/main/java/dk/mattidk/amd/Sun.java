@@ -57,29 +57,29 @@ public final class Sun {
                 boolean leaves=state.isIn(BlockTags.LEAVES);
                 if(leaves || state.isOpaqueFullCube(c.world,pos)) map.caster(x,y,z,leaves);
             }
-            int unit=glGetInteger(GL_ACTIVE_TEXTURE);
-            glActiveTexture(GL_TEXTURE4);
-            if(canopy==0) {
-                canopy=glGenTextures();
+            try (var upload=new PixelUpload()) {
+                glActiveTexture(GL_TEXTURE4);
+                if(canopy==0) {
+                    canopy=glGenTextures();
+                    glBindTexture(GL_TEXTURE_2D_ARRAY,canopy);
+                    glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MIN_FILTER,GL_NEAREST);
+                    glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
+                    var tile=org.lwjgl.BufferUtils.createByteBuffer(Canopy.SIZE*Canopy.SIZE*4);
+                    tile.put(Canopy.make()).flip();
+                    upload.canopy(tile);
+                }
                 glBindTexture(GL_TEXTURE_2D_ARRAY,canopy);
-                glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MIN_FILTER,GL_NEAREST);
-                glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
-                var tile=org.lwjgl.BufferUtils.createByteBuffer(Canopy.SIZE*Canopy.SIZE*4);
-                tile.put(Canopy.make()).flip();
-                glTexImage3D(GL_TEXTURE_2D_ARRAY,0,GL_RGBA8,Canopy.SIZE,Canopy.SIZE,1,0,GL_RGBA,GL_UNSIGNED_BYTE,tile);
-            }
-            glBindTexture(GL_TEXTURE_2D_ARRAY,canopy);
-            glActiveTexture(GL_TEXTURE5);
-            if(texture==0) {
-                texture=glGenTextures();
+                glActiveTexture(GL_TEXTURE5);
+                if(texture==0) {
+                    texture=glGenTextures();
+                    glBindTexture(GL_TEXTURE_2D_ARRAY,texture);
+                    glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MIN_FILTER,GL_NEAREST);
+                    glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
+                    glTexImage3D(GL_TEXTURE_2D_ARRAY,0,GL_RG32F,SunMap.WIDTH,32,1,0,GL_RG,GL_FLOAT,0L);
+                }
                 glBindTexture(GL_TEXTURE_2D_ARRAY,texture);
-                glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MIN_FILTER,GL_NEAREST);
-                glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
-                glTexImage3D(GL_TEXTURE_2D_ARRAY,0,GL_RG32F,SunMap.WIDTH,32,1,0,GL_RG,GL_FLOAT,0L);
+                glTexSubImage3D(GL_TEXTURE_2D_ARRAY,0,0,0,0,SunMap.WIDTH,32,1,GL_RG,GL_FLOAT,map.depths);
             }
-            glBindTexture(GL_TEXTURE_2D_ARRAY,texture);
-            glTexSubImage3D(GL_TEXTURE_2D_ARRAY,0,0,0,0,SunMap.WIDTH,32,1,GL_RG,GL_FLOAT,map.depths);
-            glActiveTexture(unit);
         }
         offset=camera.getPos().subtract(Vec3d.of(base));
         lit=true;

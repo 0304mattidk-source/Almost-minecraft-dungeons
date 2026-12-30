@@ -2,7 +2,7 @@ plugins {
     id 'fabric-loom' version '1.10.5'
 }
 
-version = '0.13.0+1.21.1'
+version = '0.13.1+1.21.1'
 group = 'dk.mattidk'
 
 dependencies {
@@ -47,3 +47,10 @@ tasks.register('checkEffects', JavaExec) {
 }
 check.dependsOn checkEffects
 loom { accessWidenerPath = file('src/main/resources/amd.accesswidener') }
+
+// Requires a graphics context, so this is separate from headless check.
+tasks.register('checkPixelUpload', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dk.mattidk.amd.PixelUploadTest'
+}

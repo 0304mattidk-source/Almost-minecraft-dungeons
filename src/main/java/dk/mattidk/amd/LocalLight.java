@@ -85,18 +85,18 @@ public final class LocalLight {
             power[slot]=brightness*(cold?-.075f:.067f);
         }
         solids.flip();
-        int unit=glGetInteger(GL_ACTIVE_TEXTURE);
-        glActiveTexture(GL_TEXTURE6);
-        if(texture==0) {
-            texture=glGenTextures();
+        try (var upload=new PixelUpload()) {
+            glActiveTexture(GL_TEXTURE6);
+            if(texture==0) {
+                texture=glGenTextures();
+                glBindTexture(GL_TEXTURE_3D,texture);
+                glTexParameteri(GL_TEXTURE_3D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);
+                glTexParameteri(GL_TEXTURE_3D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
+                glTexImage3D(GL_TEXTURE_3D,0,GL_RG8,SIZE,SIZE,SIZE,0,GL_RG,GL_UNSIGNED_BYTE,0L);
+            }
             glBindTexture(GL_TEXTURE_3D,texture);
-            glTexParameteri(GL_TEXTURE_3D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);
-            glTexParameteri(GL_TEXTURE_3D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
-            glTexImage3D(GL_TEXTURE_3D,0,GL_RG8,SIZE,SIZE,SIZE,0,GL_RG,GL_UNSIGNED_BYTE,0L);
+            glTexSubImage3D(GL_TEXTURE_3D,0,0,0,0,SIZE,SIZE,SIZE,GL_RG,GL_UNSIGNED_BYTE,solids);
         }
-        glBindTexture(GL_TEXTURE_3D,texture);
-        glTexSubImage3D(GL_TEXTURE_3D,0,0,0,0,SIZE,SIZE,SIZE,GL_RG,GL_UNSIGNED_BYTE,solids);
-        glActiveTexture(unit);
     }
 
     static void bindBloom(int program) {

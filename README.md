@@ -121,3 +121,7 @@ Solens vinkel følger tiden i verdenen. Regn dæmper solen, og solstrålerne slu
 Lyset virker i alle kameravisninger, også i første person. Blokudtoning gælder kun for de to modkameraer. Effekterne bruger Minecrafts standardrendering og er slået fra med Sodium eller Iris. Ressourcepakker med egne terrænshadere kan give konflikter. Kister og andre separat tegnede objekter kan stadig dække figuren. Ved mange lag kan gennemsigtigheden lægge sig oven i hinanden. Udtoning og efterbehandling kan påvirke billedhastigheden. Ved lav FPS kan du sænke solkvaliteten eller slå Alle shaders fra.
 
 Grafikken er tegnet til moddet med udgangspunkt i brugerens skærmbilleder. Se også [den officielle præsentation](https://www.minecraft.net/en-us/about-dungeons-ii) og [opdelingen af UI-lag i Default-Dungeons](https://github.com/Faithful-Pack/Default-Dungeons/tree/dungeons-latest/Content/UI/Materials/HotBar). Ingen filer fra Default-Dungeons følger med. Kør eventuelt `node design/paint.mjs` med Inkscape og DejaVu Sans installeret for at genskabe PNG-filerne. Skriften Liberation Sans Bold følger med under SIL Open Font License i `assets/almost_minecraft_dungeons/font/license.txt`.
+
+### Test af teksturoverførsel
+
+Kør `./gradlew checkPixelUpload` med adgang til en skærm eller Xvfb. Testen indstiller en afvigende rækkeafstand og startposition i OpenGL, overfører løvskyggerne og sammenligner hele teksturen med originalen. Den kontrollerer også gendannelse af OpenGL-tilstanden med og uden en tilknyttet pixelbuffer.

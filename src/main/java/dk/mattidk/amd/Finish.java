@@ -191,9 +191,11 @@ public final class Finish {
                 glDeleteTextures(scene);
                 glDeleteTextures(depth);
                 glDeleteTextures(highlights);
-                scene=texture(w,h,false,false);
-                depth=texture(w,h,true,false);
-                highlights=texture(w/2,h/2,false,true);
+                try (var upload=new PixelUpload()) {
+                    scene=texture(w,h,false,false);
+                    depth=texture(w,h,true,false);
+                    highlights=texture(w/2,h/2,false,true);
+                }
                 width=w;
                 height=h;
             }
