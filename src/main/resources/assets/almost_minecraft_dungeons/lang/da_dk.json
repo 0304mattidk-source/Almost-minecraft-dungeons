@@ -169,5 +169,10 @@
   "amd.SPHERE": "Spillerzone",
   "amd.SPHERE.help": "Udvid udtoningen tæt på spilleren efter kameraets afstand.",
   "amd.DECOR": "Dekorationer",
-  "amd.DECOR.help": "Lad kæder og lanterner tone ud ligesom løv."
+  "amd.DECOR.help": "Lad kæder og lanterner tone ud ligesom løv.",
+  "amd.camp.title": "LEJR",
+  "amd.camp.play": "SPIL",
+  "amd.camp.new": "NY VERDEN",
+  "amd.camp.options": "INDSTILLINGER",
+  "amd.camp.back": "TILBAGE"
 }

@@ -1,0 +1,79 @@
+package dk.mattidk.amd;
+
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.world.CreateWorldScreen;
+import net.minecraft.client.gui.screen.world.SelectWorldScreen;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.text.Text;
+import net.minecraft.util.Util;
+import net.minecraft.util.Formatting;
+
+public final class CampScreen extends Screen {
+    private final Screen parent;
+    private final CampScene scene = new CampScene();
+    private final long arrival = Util.getMeasuringTimeMs();
+    private int row,x,y;
+
+    public CampScreen(Screen parent) {
+        super(Text.translatable("amd.camp.title"));
+        this.parent=parent;
+    }
+
+    @Override protected void init(){
+        row=Math.max(16,Math.min(height/15,width/23));
+        x=Math.max(18,width/20);
+        y=height-5*row;
+        option(0,"play",b->client.setScreen(new SelectWorldScreen(this)));
+        option(1,"new",b->CreateWorldScreen.create(client,this));
+        option(2,"options",b->client.setScreen(new net.minecraft.client.gui.screen.option.OptionsScreen(this,client.options)));
+        option(3,"back",b->close());
+    }
+    private void option(int i,String key,ButtonWidget.PressAction action){
+        Text label=Text.translatable("amd.camp."+key).formatted(Formatting.BOLD);
+        int top=y+i*row+(i==0?-row/4:0);
+        addDrawableChild(new ButtonWidget(x-5,top,width/4,row,label,action,supplier->supplier.get()){
+            @Override protected void renderWidget(DrawContext g,int mx,int my,float delta){
+                boolean hot=isSelected();
+                float size=Math.min((float)(width-10)/textRenderer.getWidth(label),row*(i==0?.096f:.066f));
+                int cy=getY()+row/2;
+                int left=getX()+5;
+                if(hot) {
+                    for(int j=0;j<width;j+=2)g.fill(getX()+j,getY(),getX()+j+2,getY()+row-1,
+                        ((width-j)*100/width<<24)|0x77431b);
+                    diamond(g,left-10,cy,3,0xffffbf49);
+                }
+                var m=g.getMatrices();
+                m.push();
+                m.translate(left+(hot?2:0),cy-size*4,0);
+                m.scale(size,size,1);
+                g.drawTextWithShadow(textRenderer,label,0,0,hot?0xffffca65:i==0?0xfffff2da:0xffd5dbe7);
+                m.pop();
+            }
+        });
+    }
+    private static void diamond(DrawContext g,int x,int y,int r,int color){
+        for(int i=-r;i<=r;i++){
+            int h=r-Math.abs(i);
+            g.fill(x-h,y+i,x+h+1,y+i+1,color);
+        }
+    }
+    @Override public void close(){ client.setScreen(parent); }
+    @Override public void renderBackground(DrawContext g,int mx,int my,float delta){}
+    @Override public void render(DrawContext g,int mx,int my,float delta){
+        float seconds=(Util.getMeasuringTimeMs()-arrival)*.001f;
+        scene.render(g,width,height,seconds);
+        g.fillGradient(0,height/2,width,height,0x0002020e,0x88040512);
+        int rail=x-10;
+        g.fill(rail,y-row/3,rail+1,y+4*row+4,0x997e828e);
+        diamond(g,rail,y+4*row+4,2,0xffbd945a);
+        String name=client.getSession().getUsername();
+        int w=textRenderer.getWidth(name);
+        int badge=width-w-26;
+        g.fill(badge-6,9,width-10,27,0xc0080e24);
+        g.fill(badge-6,26,width-10,27,0xff997039);
+        diamond(g,badge+1,17,3,0xffffc452);
+        g.drawTextWithShadow(textRenderer,name,badge+9,14,0xfffceccc);
+        super.render(g,mx,my,delta);
+    }
+}

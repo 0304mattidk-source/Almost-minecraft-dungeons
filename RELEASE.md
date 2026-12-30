@@ -1,9 +1,14 @@
-**Almost Minecraft Dungeons 0.13.1-alpha** til Fabric 1.21.1
+**Almost Minecraft Dungeons 0.14.0-alpha · Lejren**
 
-Denne version retter en mulig læsning uden for teksturdata ved åbning af en verden. Fejlen blev rapporteret i AMD's OpenGL-driver under indlæsning af løvskygger. Moddet sætter nu selv rækkeafstand, startposition og bufferbinding under overførslen og gendanner de tidligere værdier bagefter. Løvskygger og de øvrige funktioner fra 0.13.0 er bevaret.
+Tryk på **Singleplayer**. Dit skin går hen til træstammen, drejer sig og sætter sig ved bålet. Du kan vælge med det samme.
 
-Luk Minecraft, fjern den tidligere Almost Minecraft Dungeons-JAR fra profilens `mods`-mappe og læg den nye JAR i stedet. Du kan beholde verden og indstillinger. Rettelsen er på klientsiden.
+- **Spil** åbner dine eksisterende verdener i Minecrafts verdensliste.
+- **Ny verden** åbner Minecrafts skærm til oprettelse af en verden.
+- **Indstillinger** åbner Minecrafts almindelige indstillinger.
+- **Tilbage** eller Esc fører til hovedmenuen.
 
-Hvis spillet stadig lukker, kan du sætte `SHADERS=0` i profilens `config/amd-client.properties` før næste start for at springe moddets skyggeteksturer over. Gem den nye crashlog til fejlsøgning.
+Lejren bruger dit aktive skin eller Minecrafts standardskin, mens det indlæses. Lejren og animationen er lavet til moddet. Der kræves ingen spilfiler fra Dungeons II.
+
+Udskift den gamle JAR i profilens `mods`-mappe. Kræver Minecraft Java 1.21.1, Java 21, Fabric Loader 0.16.14+ og Fabric API 0.116.1+ til 1.21.1. Menuen er en klientfunktion.
 
 [Installation og styring](https://github.com/0304mattidk-source/Almost-minecraft-dungeons#readme)

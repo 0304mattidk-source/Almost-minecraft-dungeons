@@ -8,6 +8,19 @@ Et uofficielt Fabric-mod til **Minecraft Java 1.21.1** med egne bevægelses- og 
 2. Hent JAR-filen fra [Releases](https://github.com/0304mattidk-source/Almost-minecraft-dungeons/releases) og læg den sammen med Fabric API i mappen `mods`.
 3. I multiplayer installeres begge mods også på Fabric-serveren. Genstart spillet og serveren.
 
+## Lejren
+
+Tryk **Singleplayer** i hovedmenuen. Dit skin går hen til træstammen og sætter sig ved bålet. Du kan klikke med det samme eller bruge Tab og Enter.
+
+| Valg | Funktion |
+| --- | --- |
+| Spil | Åbn listen over verdener |
+| Ny verden | Gå til Minecrafts skærm for en ny verden |
+| Indstillinger | Åbn Minecrafts almindelige indstillinger |
+| Tilbage eller Esc | Vend tilbage til hovedmenuen |
+
+Moddets egne indstillinger er stadig på **O** inde i en verden. Lejren findes kun i menuen. Den ændrer ingen blokke i dine verdener.
+
 ## Frit tredjepersonskamera
 
 Du starter i fri tredjeperson, når du går ind i en verden. Drej musen for at se dig omkring uden at dreje en stillestående figur. Figuren vender i den retning, du går. Den lille prik over figuren viser, hvor du sigter, når du angriber, placerer blokke eller bruger et våben.

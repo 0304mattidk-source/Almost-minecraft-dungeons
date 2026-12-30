@@ -169,5 +169,10 @@
   "amd.SPHERE": "Player zone",
   "amd.SPHERE.help": "Widen the fade near the player according to camera distance.",
   "amd.DECOR": "Decorations",
-  "amd.DECOR.help": "Fade chains and lanterns like foliage."
+  "amd.DECOR.help": "Fade chains and lanterns like foliage.",
+  "amd.camp.title": "CAMP",
+  "amd.camp.play": "PLAY",
+  "amd.camp.new": "NEW WORLD",
+  "amd.camp.options": "OPTIONS",
+  "amd.camp.back": "BACK"
 }
