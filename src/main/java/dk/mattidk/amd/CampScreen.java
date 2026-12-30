@@ -24,7 +24,13 @@ public final class CampScreen extends Screen {
         return height-Math.max(16,Math.min(height/15,width/23))+4;
     }
     private final long arrival = Util.getMeasuringTimeMs();
-    private int row,x,y;
+    public static int spacing(int width,int height){return Math.max(16,Math.min(height/15,width/23));}
+    public static void rail(DrawContext g,int width,int height,int count){
+        int x=Math.max(18,width/20)-10,row=spacing(width,height);
+        int end=railEnd(width,height);
+        g.fill(x,height-(count+1)*row-row/3,x+1,end,0x997e828e);
+        diamond(g,x,end,2,0xffbd945a);
+    }
 
     public CampScreen(Screen parent) {
         super(Text.translatable("amd.camp.title"));
@@ -32,9 +38,6 @@ public final class CampScreen extends Screen {
     }
 
     @Override protected void init(){
-        row=Math.max(16,Math.min(height/15,width/23));
-        x=Math.max(18,width/20);
-        y=height-5*row;
         option(0,"play",b->client.setScreen(new CampWorlds(this)));
         option(1,"new",b->CreateWorldScreen.create(client,this));
         option(2,"options",b->client.setScreen(new net.minecraft.client.gui.screen.option.OptionsScreen(this,client.options)));
@@ -42,10 +45,15 @@ public final class CampScreen extends Screen {
     }
     private void option(int i,String key,ButtonWidget.PressAction action){
         Text label=Text.translatable("amd.camp."+key).formatted(Formatting.BOLD);
+        addDrawableChild(menuButton(textRenderer,width,height,4,i,label,action));
+    }
+    public static ButtonWidget menuButton(net.minecraft.client.font.TextRenderer textRenderer,int w,int h,
+                                          int count,int i,Text label,ButtonWidget.PressAction action){
+        int row=spacing(w,h),x=Math.max(18,w/20),y=h-(count+1)*row;
         int top=y+i*row+(i==0?-row/4:0);
-        addDrawableChild(new ButtonWidget(x-5,top,width/4,row,label,action,supplier->supplier.get()){
+        return new ButtonWidget(x-5,top,count==4?w/4:w/3,row,label,action,supplier->supplier.get()){
             @Override protected void renderWidget(DrawContext g,int mx,int my,float delta){
-                boolean hot=isSelected();
+                boolean hot=active && isSelected();
                 float size=Math.min((float)(width-10)/textRenderer.getWidth(label),row*(i==0?.096f:.066f));
                 int cy=getY()+row/2;
                 int left=getX()+5;
@@ -58,10 +66,10 @@ public final class CampScreen extends Screen {
                 m.push();
                 m.translate(left+(hot?2:0),cy-size*4,0);
                 m.scale(size,size,1);
-                g.drawTextWithShadow(textRenderer,label,0,0,hot?0xffffca65:i==0?0xfffff2da:0xffd5dbe7);
+                g.drawTextWithShadow(textRenderer,label,0,0,!active?0xff848896:hot?0xffffca65:i==0?0xfffff2da:0xffd5dbe7);
                 m.pop();
             }
-        });
+        };
     }
     static void diamond(DrawContext g,int x,int y,int r,int color){
         for(int i=-r;i<=r;i++){
@@ -80,9 +88,7 @@ public final class CampScreen extends Screen {
         drawCamp(g,width,height,seconds);
     }
     private void menu(DrawContext g,int mx,int my,float delta){
-        int rail=x-10;
-        g.fill(rail,y-row/3,rail+1,railEnd(width,height),0x997e828e);
-        diamond(g,rail,railEnd(width,height),2,0xffbd945a);
+        rail(g,width,height,4);
         String name=client.getSession().getUsername();
         int w=textRenderer.getWidth(name);
         int badge=width-w-26;
