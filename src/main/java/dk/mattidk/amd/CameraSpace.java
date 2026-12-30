@@ -17,6 +17,8 @@ import net.minecraft.world.RaycastContext;
 public final class CameraSpace {
     public static boolean soft(BlockView world, BlockPos pos, BlockState block) {
         if(block.isIn(BlockTags.LEAVES))return true;
+        if(Options.DECOR.on() && (block.getBlock() instanceof net.minecraft.block.LanternBlock
+                || block.isOf(net.minecraft.block.Blocks.CHAIN)))return true;
         if(!block.isIn(BlockTags.LOGS))return false;
         for(var dir:Direction.Type.HORIZONTAL){
             var adjacent=pos.offset(dir);

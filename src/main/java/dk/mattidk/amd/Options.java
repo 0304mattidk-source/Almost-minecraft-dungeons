@@ -6,6 +6,7 @@ import java.io.IOException;
 import net.fabricmc.loader.api.FabricLoader;
 
 public enum Options {
+    CYCLE(75,0,100,5), PATCHES(40,0,100,5), DEPTH(65,0,100,5), REFLECT(55,0,100,5), SPHERE(1), DECOR(1),
     ENEMIES(0), BOSS(1), PRESET(1,0,3,1), CLOUDS(65,0,100,5), WIND(65,0,100,5), FLICKER(65,0,100,5), GROUND(45,0,100,5), DUST(1),
     CLEAR(45,0,85,5), FLOW(60,0,100,5), CAUSTICS(75,0,100,5), FOAM(1), SPLASH(1), DETAIL(2,1,4,1),
     JOINTS(1), IDLE(65,0,100,5), SHAKE(35,0,100,5), PULL(55,0,100,5), NIGHT(1), EMBERS(1),
@@ -56,6 +57,7 @@ public enum Options {
         SHADOW.value=new int[]{0,85,95,100}[level];
         BLOOM.value=new int[]{0,65,75,90}[level];
         CAUSTICS.value=new int[]{0,75,90,100}[level];
+        PATCHES.value=new int[]{0,40,55,70}[level];
         GROUND.value=new int[]{0,45,55,65}[level];
         CLOUDS.value=new int[]{0,65,75,85}[level];
         FOAM.value=DUST.value=EMBERS.value=SPLASH.value=level==0?0:1;

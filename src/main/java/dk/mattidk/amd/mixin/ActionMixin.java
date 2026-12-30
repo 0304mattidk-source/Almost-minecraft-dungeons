@@ -36,7 +36,7 @@ abstract class ActionMixin {
         float swing = model.handSwingProgress;
         var roll=AdventureClient.rolls.get(p);
         if (roll!=null && Options.ROLL.on()) {
-            float t=(AdventureClient.tick-roll.start()+age-p.age)/Dash.DURATION;
+            float t=roll.progress(age-p.age);
             float tuck=amd$ease(t*4)*amd$ease((1-t)*4);
             model.head.pitch += (.92f-model.head.pitch)*tuck;
             model.hat.copyTransform(model.head);

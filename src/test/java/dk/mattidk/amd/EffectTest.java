@@ -5,6 +5,32 @@ public class EffectTest {
         if(!ok) throw new AssertionError(name);
     }
     public static void main(String[] args) {
+        var anim=new Locomotion();
+        for(int i=0;i<54;i++)anim.update(false,true,0,0,false,false,false);
+        check(anim.phase==Locomotion.Phase.LOOK,"idle variation");
+        anim.update(false,true,0,0,true,true,false);
+        check(anim.phase==Locomotion.Phase.MOVE && anim.run(0)==0,"run transition");
+        for(int i=0;i<4;i++)anim.update(false,true,0,0,true,true,false);
+        check(anim.run(0)==1,"run blended after 200ms");
+        anim.update(true,false,.42f,0,true,true,false);
+        check(anim.phase==Locomotion.Phase.TAKEOFF,"takeoff");
+        anim.update(true,false,-.2f,.7f,false,false,false);
+        check(anim.phase==Locomotion.Phase.FALL,"descending");
+        anim.update(false,true,0,0,false,false,false);
+        check(anim.phase==Locomotion.Phase.LAND && anim.landing(1)>.5,"short landing");
+        anim.update(true,false,-1,4,false,false,false);
+        anim.update(false,true,0,0,false,false,false);
+        check(anim.phase==Locomotion.Phase.HEAVY,"large drop");
+        for(int i=0;i<15;i++)anim.update(false,true,0,0,false,false,false);
+        check(anim.phase==Locomotion.Phase.IDLE && anim.landing(0)==0,"recovery");
+        check(FadeMath.sphere(.1,-1,8,3)==0 && FadeMath.sphere(.1,1,8,3)==1,"front hemisphere");
+        check(FadeMath.sphere(3.2,1.5,6,3)>FadeMath.position(3.2,3.35),"player zone widens default corridor");
+        check(FadeMath.sphere(0,3,10,3)>FadeMath.sphere(0,3,2,3),"zoom");
+        for(int shift:new int[]{0,8,16})for(boolean sky:new boolean[]{true,false})
+            for(int i=0;i<24000;i++){
+                float value=Daylight.channel(i,sky,shift);
+                check(value>=0&&value<=1&&Math.abs(value-Daylight.channel(i-1,sky,shift))<.001,"continuous palette");
+            }
         check(EffectMath.shock(4,0)==1&&EffectMath.shock(4,18)==0&&EffectMath.shock(8,50)==0,"impact range");
         check(EffectMath.shock(4,9)==.25f&&EffectMath.shock(0,0)==0,"impact fade");
         for(int i=-170;i<=170;i++){

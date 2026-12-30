@@ -61,7 +61,7 @@ public final class Veil {
         base=BlockPos.ofFloored(origin.lerp(eye,.5)).add(-16,-16,-16);
         // Keep individual fade history in world coordinates when the camera moves.
 
-        int pad=Options.WIDTH.value+1;
+        int pad=Options.WIDTH.value+(Options.SPHERE.on()?2:1);
         for(var cursor:BlockPos.iterate(BlockPos.ofFloored(origin).add(-pad,-pad,-pad),
                 BlockPos.ofFloored(eye).add(pad,pad,pad))) {
             // A path or slab can put the feet inside the ground block.
@@ -71,11 +71,12 @@ public final class Veil {
             if(z<-.8 || z>distance-.05) continue;
             double radius=1.1+Options.WIDTH.value*z/Math.max(1,distance);
             double lateral=Math.sqrt(Math.max(0,relative.lengthSquared()-z*z));
-            if(lateral>=radius) continue;
+            float target=FadeMath.position(lateral,radius);
+            if(Options.SPHERE.on())target=Math.max(target,FadeMath.sphere(lateral,distance-z,distance,Options.WIDTH.value));
+            if(target<=0)continue;
             var state=c.world.getBlockState(cursor);
             if(!CameraSpace.soft(c.world,cursor,state))continue;
-            float target=FadeMath.position(lateral,radius);
-            if(target>0) fades.computeIfAbsent(cursor.toImmutable(),key->new FadeMath.Transition()).target=target;
+            fades.computeIfAbsent(cursor.toImmutable(),key->new FadeMath.Transition()).target=target;
         }
         fades.values().removeIf(fade->{
             fade.advance(seconds,Options.FADE_MS.value,Options.OPACITY.value);

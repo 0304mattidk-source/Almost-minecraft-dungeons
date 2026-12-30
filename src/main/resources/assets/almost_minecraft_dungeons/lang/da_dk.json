@@ -146,7 +146,7 @@
   "amd.NIGHT.help": "Ryk kameraet lidt tættere på om natten.",
   "amd.EMBERS": "Gløder",
   "amd.EMBERS.help": "Vis gløder over fakler, bål og lava.",
-  "amd.tab11": "TASTER",
+  "amd.tab11": "SCENE",
   "amd.ENEMIES": "Fjenders liv",
   "amd.BOSS": "Bossbjælker",
   "amd.ENEMIES.help": "Vis liv over synlige fjender i nærheden.",
@@ -156,5 +156,18 @@
   "amd.empty": "Ingen resultater",
   "amd.clear": "Ryd søgning",
   "amd.FOOT": "Lys ved fødder %",
-  "amd.FOOT.help": "Valgfrit varmt lys på jorden ved fødderne. Nul slår det fra."
+  "amd.FOOT.help": "Valgfrit varmt lys på jorden ved fødderne. Nul slår det fra.",
+  "amd.tab12": "TASTER",
+  "amd.CYCLE": "Døgnfarver %",
+  "amd.CYCLE.help": "Bland farverne fra solopgang, dag, solnedgang og nat.",
+  "amd.PATCHES": "Tågebanker %",
+  "amd.PATCHES.help": "Styr lokale tågebanker ved jorden.",
+  "amd.DEPTH": "Vandfarve %",
+  "amd.DEPTH.help": "Farv vand efter dybden. Deep Dark har sin egen farve.",
+  "amd.REFLECT": "Himmelglans %",
+  "amd.REFLECT.help": "Giv vandoverfladen en glans ved lave synsvinkler.",
+  "amd.SPHERE": "Spillerzone",
+  "amd.SPHERE.help": "Udvid udtoningen tæt på spilleren efter kameraets afstand.",
+  "amd.DECOR": "Dekorationer",
+  "amd.DECOR.help": "Lad kæder og lanterner tone ud ligesom løv."
 }

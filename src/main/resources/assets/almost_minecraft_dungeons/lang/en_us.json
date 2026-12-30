@@ -146,7 +146,7 @@
   "amd.NIGHT.help": "Move slightly closer at night.",
   "amd.EMBERS": "Embers",
   "amd.EMBERS.help": "Show sparks above torches, fires and lava.",
-  "amd.tab11": "KEYS",
+  "amd.tab11": "SCENE",
   "amd.ENEMIES": "Enemy health",
   "amd.BOSS": "Boss bars",
   "amd.ENEMIES.help": "Show health above nearby visible enemies.",
@@ -156,5 +156,18 @@
   "amd.empty": "No matches",
   "amd.clear": "Clear search",
   "amd.FOOT": "Footlight %",
-  "amd.FOOT.help": "Optional warm light on the ground at your feet. Zero disables it."
+  "amd.FOOT.help": "Optional warm light on the ground at your feet. Zero disables it.",
+  "amd.tab12": "KEYS",
+  "amd.CYCLE": "Day colours %",
+  "amd.CYCLE.help": "Blend dawn, noon, dusk and night colours.",
+  "amd.PATCHES": "Fog banks %",
+  "amd.PATCHES.help": "Adjust drifting patches of mist close to the ground.",
+  "amd.DEPTH": "Water tint %",
+  "amd.DEPTH.help": "Colour water by depth with a separate Deep Dark palette.",
+  "amd.REFLECT": "Sky sheen %",
+  "amd.REFLECT.help": "Tint water with sky colours at grazing angles.",
+  "amd.SPHERE": "Player zone",
+  "amd.SPHERE.help": "Widen the fade near the player according to camera distance.",
+  "amd.DECOR": "Decorations",
+  "amd.DECOR.help": "Fade chains and lanterns like foliage."
 }

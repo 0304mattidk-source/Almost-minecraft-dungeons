@@ -18,7 +18,7 @@ abstract class RollMixin {
                           float bodyYaw, float delta, float scale, CallbackInfo ci) {
         var roll = rolls.get(p);
         if (roll == null || !Options.ROLL.on() || !p.isAlive()) return;
-        float t = Math.clamp((tick - roll.start() + delta)/Dash.DURATION, 0f, 1f);
+        float t = roll.progress(delta);
         float tuck = (float)Math.sin(t * Math.PI);
         float turn = bodyYaw - roll.yaw();
         matrices.translate(0, .9f + .11f*tuck - .13f*tuck*tuck, 0);

@@ -17,7 +17,13 @@ import org.lwjgl.glfw.GLFW;
 import static dk.mattidk.amd.Options.*;
 
 public class AdventureClient implements ClientModInitializer {
-    public record Animation(int start, float yaw) {}
+    public record Animation(int start, float yaw, boolean backward) {
+        public float progress(float delta) {
+            // The visual clip can finish independently of server movement and cooldown.
+            float duration=backward?.533f/1.25f:.5f;
+            return Math.clamp((tick-start+delta)*.05f/duration,0f,1f);
+        }
+    }
     public static final Map<Entity, Animation> rolls = new WeakHashMap<>();
     public static int tick, remaining, total, mode;
     public static double x, y = -42;
@@ -77,7 +83,8 @@ public class AdventureClient implements ClientModInitializer {
             if (c.world == null) return;
             Entity entity = c.world.getEntityById(msg.entity());
             if (entity == null) return;
-            rolls.put(entity, new Animation(tick, msg.yaw()));
+            rolls.put(entity, new Animation(tick, msg.yaw(),
+                Math.cos(Math.toRadians(msg.yaw()-entity.getBodyYaw()))<-.7071));
             if (entity == c.player) remaining = total = msg.cooldown();
         });
         HudRenderCallback.EVENT.register((draw, counter) -> hud(draw,counter.getTickDelta(false)));
@@ -97,7 +104,7 @@ public class AdventureClient implements ClientModInitializer {
         for(var player:c.world.getPlayers()) { Combos.track(player); Pose.tick(player); }
         if (remaining > 0) ready=--remaining==0?13:0;
         else if(ready>0) ready--;
-        rolls.entrySet().removeIf(entry -> tick - entry.getValue().start() >= Dash.DURATION
+        rolls.entrySet().removeIf(entry -> entry.getValue().progress(0)>=1
             || entry.getKey().isRemoved());
         if (PARTICLES.on()) for (Entity e : rolls.keySet()) {
             for (int i = 0; i < DENSITY.value; i++)

@@ -16,6 +16,12 @@ public final class FadeMath {
         }
     }
 
+    static float sphere(double lateral,double ahead,double zoom,int width){
+        if(ahead<0 || ahead>zoom)return 0;
+        double radius=width+Math.min(1.9,.25+zoom*.20);
+        return position(Math.hypot(lateral,ahead),radius);
+    }
+
     static float position(double lateral,double radius) {
         return (float)Math.clamp((radius-lateral)/(radius*.38),0,1);
     }

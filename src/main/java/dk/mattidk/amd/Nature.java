@@ -71,6 +71,9 @@ final class Nature {
                 if(!p.hasVehicle() && !p.isSpectator() && p.squaredDistanceTo(client.player)<1024) track(p);
             for(var boat:world.getEntitiesByClass(BoatEntity.class,client.player.getBoundingBox().expand(32),b->true))
                 track(boat);
+            for(var animal:world.getEntitiesByClass(net.minecraft.entity.passive.AnimalEntity.class,
+                    client.player.getBoundingBox().expand(16),a->a.isTouchingWater()&&!a.hasVehicle()))
+                track(animal);
             tracks.values().removeIf(t->t.last!=clock);
         } else {
             waves.clear();
@@ -156,7 +159,7 @@ final class Nature {
                 waves.add(new Wave(center,clock+5,28,0,size*.76,false));
                 emitted=clock;
             } else if(speed>.032 && speed<1.6 && clock-emitted>=(boat?2:4)
-                    && (boat || entity instanceof PlayerEntity player && player.isSwimming())) {
+                    && (boat || entity instanceof net.minecraft.entity.passive.AnimalEntity || entity instanceof PlayerEntity player && player.isSwimming())) {
                 double angle=Math.atan2(-delta.z,-delta.x);
                 var stern=center.add(delta.x/speed*(boat?-.54:-.35),0,delta.z/speed*(boat?-.54:-.35));
                 waves.add(new Wave(stern,clock,boat?32:22,angle,(boat?1.1:.7)+speed*1.9,true));
@@ -225,14 +228,17 @@ final class Nature {
             int r=(int)Math.round(8*(.12+w.scale*t*(1.55-.55*t)));
             int cx=(int)Math.floor(8*w.center.x), cz=(int)Math.floor(8*w.center.z);
             double forwardX=Math.cos(w.heading), forwardZ=Math.sin(w.heading);
-            double alpha=Math.ceil(6*(1-t))/6.0;
+            boolean foam=w.life==18&&!w.wake;
+            int frame=(int)(t*10.8)%8;
+            double alpha=foam?Math.sin(t*Math.PI):Math.ceil(6*(1-t))/6.0;
             for(int z=-r;z<=r;z++) for(int x=-r;x<=r;x++) {
                 int edge=EffectMath.ring(x,z,r);
                 if(edge<0) continue;
                 int hash=Math.floorMod(x*37+z*13+w.born,11);
+                if(foam && Math.floorMod(hash+frame,8)<2)continue;
                 if(edge==2 && (r<5 || hash>1)) continue;
                 if(w.wake && !EffectMath.wake(x,z,r,forwardX,forwardZ)) continue;
-                int color=edge==0?(hash<4?0xffffff:0xbcfaff):edge==1?0x399bd9:0x9feafa;
+                int color=foam?0xe5faff:edge==0?(hash<4?0xffffff:0xbcfaff):edge==1?0x399bd9:0x9feafa;
                 double opacity=alpha*(edge==0?.93:edge==1?.53:.75);
                 double px=(cx+x)*.125, pz=(cz+z)*.125;
                 if(!overWater(new Vec3d(px+.0625,w.center.y,pz+.0625))) continue;

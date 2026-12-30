@@ -102,7 +102,7 @@ public final class Sun {
         uniform sampler2DArray sunDepth, twigs;
         uniform vec2 leafShift;
         uniform vec4 season;
-        uniform vec4 sunDir;
+        uniform vec4 sunDir,sunTint;
         uniform vec3 sunOrigin;
         uniform vec4 sunEffects;
         uniform int sunQuality;
@@ -164,6 +164,7 @@ public final class Sun {
             float face=max(0.0,dot(n.xy,sunDir.xy));
             vec3 cold=rgb*vec3(.48,.62,.81)+vec3(.013,.026,.057);
             vec3 gold=mix(vec3(1.0,.53,.20),vec3(1.0,.91,.65),sunDir.y);
+            gold=mix(gold,sunTint.rgb,sunTint.w*.72);
             vec3 bright=rgb+gold*(rgb+.10)*(.24*face+.025);
             return mix(rgb,mix(cold,bright,light),weight*(1.0-.65*torch));
         }
@@ -203,7 +204,10 @@ public final class Sun {
                     float a=6.2831853*fract(float(i)*.618034+jitter);
                     vec2 tap=vec2(cos(a),sin(a))*(1.1+1.6*fract(float(i)*.417));
                     float shelter=max(cover(st,d,p.y),max(cover(st+tap,d,p.y),cover(st-tap,d,p.y)));
-                    sum+=gain*density*visible*visible*shelter;
+                    // Broad ribbons follow the sun projection and only form near gaps.
+                    float ribbon=sin(st.x*1.6+sin(st.y*1.2+season.x*.17));
+                    float pulse=.91+.09*sin(season.x*1.65+st.y*2.1);
+                    sum+=gain*density*visible*visible*shelter*pulse*(.72+.52*smoothstep(-.5,.9,ribbon));
                 }
             }
             float phase=.75+.65*max(dot(dir.xy,sunDir.xy),0.0);

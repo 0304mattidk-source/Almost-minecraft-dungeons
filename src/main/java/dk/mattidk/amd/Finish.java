@@ -54,6 +54,9 @@ public final class Finish {
         """;
     private static final String RESOLVE = HEADER+"""
         uniform vec3 areaTint;
+        uniform vec4 sunTint,season;
+        uniform vec2 anchor;
+        uniform float patches,eyeHeight;
         uniform vec4 sunEffects;
         uniform vec4 sunDir;
         uniform vec3 sunOrigin;
@@ -103,8 +106,22 @@ public final class Finish {
             float fog=1.0-exp(-reach*density*.0065*sunEffects.w*sunDir.z);
             vec3 haze=mix(vec3(.29,.41,.62),vec3(.62,.72,.83),sunDir.y*.65);
             c=mix(c,haze,fog);
+            // Integrate moving banks along a short ray clipped to the first surface.
+            if(patches>0.0 && reach>3.0){
+                float bank=0.0;
+                vec3 dir=path/max(.001,length(path));
+                float span=min(22.,reach);
+                for(int i=0;i<5;i++){
+                    float d=span*(float(i)+.5)*.2;
+                    vec2 q=(anchor+dir.xz*d)*.006135923;
+                    float h=dir.y*d+eyeHeight;
+                    float field=sin(q.x*114.+season.x*.10)+sin(q.y*88.-season.x*.16);
+                    bank+=smoothstep(.72,1.95,field)*exp(-.48*abs(h-.6))*smoothstep(2.,6.,d);
+                }
+                c=mix(c,haze,clamp(bank*span*.0035*patches,0.,.16));
+            }
             vec3 sunlight=mix(vec3(1,.59,.22),vec3(1,.93,.72),sunDir.y);
-            c+=sunlight*beam*(.43+.4*sunEffects.w)*(1.0-c);
+            c+=mix(sunlight,sunTint.rgb,sunTint.w*.65)*beam*(.43+.4*sunEffects.w)*(1.0-c);
             vec2 q=uv*2.0-1.0;
             float corners=smoothstep(.32,1.85,dot(q,q));
             c*=1.0-settings.z*corners*vec3(.64,.53,.34);

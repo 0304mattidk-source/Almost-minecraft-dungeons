@@ -39,6 +39,14 @@ Minecraft tegner selv hotbar, liv, rustning, sult og XP. Dashmåleren viser nedk
 
 Under **O → Taster** kan du vælge en handling og trykke på en tast eller museknap. Esc afbryder tildelingen. En konflikt giver en advarsel og bevarer den gamle tast. Taster gemmes også i Minecrafts tastaturindstillinger. Lokale valg gemmes i `config/amd-client.properties`. Zoom og vinkler kan justeres, mens du spiller. Rulningen er synlig i tredjeperson og for andre spillere med moddet. Et dash giver ingen usårlighed.
 
+## Scene og bevægelse i 0.13
+
+Under **O → Scene** ændrer du seks lokale valg. Døgnfarver følger Minecrafts solopgang, middag, solnedgang og midnat. Tågebanker bevæger sig tæt ved spillerens højde og stopper ved synlige overflader. Vandfarve bygger på op til fem vandblokke under overfladen og skifter gradvist i Deep Dark. Himmelglans giver et farvet skær ved lave synsvinkler.
+
+**Spillerzone** udvider udtoningen i området mellem kameraet og spilleren efter zoom. **Dekorationer** lader kæder og lanterner tone ud. Begge kræver **Kamera → Udton blokke**. Jord, vægge og lofter stopper kameraet som før.
+
+Med kamp- og ledanimationer aktiveret får hver spiller sin egen bevægelsestilstand. Efter ca. 2,7 sekunders stilstand kigger figuren sig omkring. Har den et sværd, en økse eller en stridskølle, løfter den våbnet. Et registreret fald på over 2,5 blokke giver en længere landing. Det er en visuel grænse valgt til dette mod. Du kan stadig bevæge dig og angribe under landingen.
+
 ## Regler for verdenen
 
 Skriv `/amd` for at se de aktive værdier. I singleplayer kan værten ændre dem. På en dedikeret server kan OP-spillere og serverkonsollen ændre dem. Reglerne gemmes i `amd.properties` i verdensmappen.
@@ -54,7 +62,7 @@ Serveren kontrollerer ventetiden og spillerens tilstand. Dash er blokeret under 
 
 ## Byg med Gradle Wrapper
 
-Brug JDK 21. Kør `./gradlew clean build` på Linux/macOS eller `gradlew.bat clean build` på Windows. Opgaven `checkDash` afprøver retninger og diagonal hastighed. `checkFade` tester synlighedsgrænser og overgangen fra centrum til kant. `checkSun` tester skyggeretning, åbninger og adskillelsen af blade og massive blokke. Opgaven `checkEffects` tester kamerabevægelse, slagserier, ringe og kølvand. Den færdige JAR ligger i `build/libs/`.
+Brug JDK 21. Kør `./gradlew clean build` på Linux/macOS eller `gradlew.bat clean build` på Windows. Opgaven `checkDash` afprøver retninger og diagonal hastighed. `checkFade` tester synlighedsgrænser og overgangen fra centrum til kant. `checkSun` tester skyggeretning, åbninger og adskillelsen af blade og massive blokke. Opgaven `checkEffects` tester kamerabevægelse, slagserier, ringe, kølvand, bevægelsestilstande, spillerzone og døgnfarver. Den færdige JAR ligger i `build/libs/`.
 
 MIT-licens. Projektet er uafhængigt af Mojang og Microsoft.
 

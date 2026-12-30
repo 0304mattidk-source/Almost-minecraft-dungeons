@@ -24,6 +24,7 @@ enum Ambience {
     }
     private static float r=1,g=1,b=1,fog=1,shafts=1;
     private static Ambience target=NEUTRAL;
+    static float deep;
     private static boolean fresh=true;
 
     private static Ambience sample(MinecraftClient c) {
@@ -57,6 +58,7 @@ enum Ambience {
         if(!Veil.lighting()) { fresh=true; return; }
         if(fresh || AdventureClient.tick%4==0) target=sample(c);
         float a=fresh?1:.095f;
+        deep+=a*((c.world.getBiome(c.player.getBlockPos()).matchesKey(BiomeKeys.DEEP_DARK)?1:0)-deep);
         fresh=false;
         r+=a*(target.red-r);
         g+=a*(target.green-g);

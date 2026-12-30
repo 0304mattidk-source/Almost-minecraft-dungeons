@@ -43,23 +43,20 @@ public final class Pose {
     }
 
     private static class State {
-        float land,fall,draw,recoil,equip,flight,run;
+        final Locomotion motion=new Locomotion();
+        float draw,recoil,equip;
         boolean airborne,ranged,charged;
         Item item;
     }
     private static final WeakHashMap<PlayerEntity,State> states=new WeakHashMap<>();
     static void tick(PlayerEntity p){
         var st=states.computeIfAbsent(p,k->new State());
-        st.land*=.73f;st.recoil*=.69f;st.equip*=.76f;
+        st.recoil*=.69f;st.equip*=.76f;
         boolean air=!p.isOnGround()&&!p.isTouchingWater()&&!p.getAbilities().flying&&!p.isClimbing()&&!p.hasVehicle()&&!p.isFallFlying();
-        if(air)st.fall=max(st.fall,p.fallDistance);
-        else {
-            if(st.airborne&&p.isOnGround())st.land=min(1,.38f+st.fall*.13f);
-            st.fall=0;
-        }
+        st.motion.update(air,p.isOnGround(),(float)(p.getY()-p.prevY),p.fallDistance,
+                Math.hypot(p.getX()-p.prevX,p.getZ()-p.prevZ)>.01,p.isSprinting(),
+                p.handSwinging||p.isUsingItem()||p.isSneaking()||AdventureClient.rolls.containsKey(p));
         st.airborne=air;
-        st.flight+=((air?1:0)-st.flight)*.47f;
-        st.run+=((p.isSprinting()?1:0)-st.run)*.32f;
         Item item=p.getMainHandStack().getItem();
         if(st.item!=null&&item!=st.item)st.equip=1;
         st.item=item;
@@ -91,26 +88,45 @@ public final class Pose {
         var hand=right?m.rightArm:m.leftArm;
         var free=right?m.leftArm:m.rightArm;
         float stride=(float)sin(phase*.6662),speed=min(1,amount),idle=(1-speed)*Options.IDLE.value*.01f;
-        float run=.5f+.5f*st.run;
+        float dt=clamp(age-p.age,0f,1f);
+        var motion=st.motion;
+        float flight=motion.air(dt),land=motion.landing(dt);
+        float run=.5f+.5f*motion.run(dt);
+        boolean heavy=st.item instanceof AxeItem || st.item instanceof MaceItem;
+        float look=motion.look(dt)*idle;
+        float gesture=look*(float)sin(PI*min(1,motion.time(dt)/3.333f));
         float arm=.09f+speed*run*.79f,other=arm;
-        float k=.06f+.91f*speed*run,kr=k*max(0,stride)+st.land,kl=k*max(0,-stride)+st.land;
+        float k=.06f+.91f*speed*run,kr=k*max(0,stride)+land,kl=k*max(0,-stride)+land;
         var roll=AdventureClient.rolls.get(p);
         if(roll!=null&&Options.ROLL.on()){
-            float t=clamp((AdventureClient.tick-roll.start()+age-p.age)/Dash.DURATION,0f,1f);
+            float t=roll.progress(dt);
             float f=(float)sin(PI*t);
             double dir=toRadians(roll.yaw()-p.bodyYaw);
             kr=f*(1.34f+.32f*(float)sin(dir));kl=2.68f*f-kr;
             arm=f*(1.12f+.27f*(float)cos(dir));other=1.98f*f-arm;
         }else{
-            if(st.flight>.01f){
-                float lift=clamp((float)p.getVelocity().y*2,-1f,1f);
-                kr+=(.57f+.32f*lift-kr)*st.flight;kl+=(.54f-.28f*lift-kl)*st.flight;
-                m.rightLeg.pitch-=.31f*lift*st.flight;m.leftLeg.pitch+=.31f*lift*st.flight;
-                free.roll+=(right?-1:1)*(.35f-.26f*lift)*st.flight;
+            if(flight>.01f){
+                float lift=motion.phase==Locomotion.Phase.LAND || motion.phase==Locomotion.Phase.HEAVY ? -1 : motion.phase==Locomotion.Phase.FALL
+                    ? 1-2*Locomotion.ease(motion.time(dt)/.20f):1;
+                lift+=.09f*(float)sin(motion.time(dt)*2*PI/.833);
+                m.body.pitch+=flight*(heavy?.22f:.11f);
+                if(heavy)arm+=.38f*flight;
+                kr+=(.57f+.32f*lift-kr)*flight;kl+=(.54f-.28f*lift-kl)*flight;
+                m.rightLeg.pitch-=.31f*lift*flight;m.leftLeg.pitch+=.31f*lift*flight;
+                free.roll+=(right?-1:1)*(.35f-.26f*lift)*flight;
             }
+            if(!p.isSneaking())m.body.pitch+=land*(heavy?.39f:.26f);
             if(!p.isUsingItem()&&!p.handSwinging&&!st.airborne&&!p.isSneaking()){
-                m.body.pitch+=.026f*idle*(float)sin(age*.11)+.13f*speed*run;
-                m.head.yaw+=idle*.19f*(float)(pow(max(0,sin(age*.038)),4)*sin(age*.091));
+                m.body.pitch+=.026f*idle*(float)sin(age*.05*2*PI/2.667)+.13f*speed*run;
+                m.head.yaw+=gesture*.48f*(float)sin(motion.time(dt)*2.65);
+                if(st.item instanceof SwordItem || heavy){
+                    hand.pitch-=.92f*gesture;
+                    hand.yaw+=(right?.41f:-.41f)*gesture;
+                    m.head.pitch+=.26f*gesture;
+                    arm+=.56f*gesture;
+                }
+                if(heavy){arm+=.38f;hand.pitch-=.46f;hand.roll+=(right?1:-1)*.18f;}
+                if(st.item instanceof CrossbowItem)m.body.yaw+=(right?1:-1)*.18f;
                 m.hat.copyTransform(m.head);
                 if(st.item instanceof SwordItem||st.item instanceof TridentItem)arm+=.36f;
                 if(st.item instanceof BowItem)hand.roll+=(right?1:-1)*.34f;
@@ -123,6 +139,12 @@ public final class Pose {
             }else if(st.draw>.01f){
                 arm=.08f+st.draw*(st.item instanceof CrossbowItem?.68f:.33f);
                 other=.12f;
+            }
+            if(p.handSwinging&&heavy){
+                float strike=Locomotion.ease(m.handSwingProgress*4)*Locomotion.ease((1-m.handSwingProgress)*3);
+                hand.pitch-=strike*(1.9f-2.1f*Locomotion.ease((m.handSwingProgress-.25f)*2.5f));
+                free.roll+=(right?-.55f:.55f)*strike;
+                m.body.pitch+=.26f*strike;
             }
             if(p.handSwinging&&st.item instanceof SwordItem)arm=.48f*(1-m.handSwingProgress);
             hand.pitch-=st.recoil*(st.item instanceof TridentItem?.9f:.35f);

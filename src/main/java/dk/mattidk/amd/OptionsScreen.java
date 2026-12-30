@@ -20,7 +20,7 @@ final class OptionsScreen extends Screen {
         {LAMPS, SHADOW, DUSK, FOOT, QUALITY, SHADE},
         {SUN, RAYS, DAPPLE, FOG, SOFT, PROFILES},
         {SMOOTH, FOV, TINT, READY, PROMPT}, {PRESET,CLOUDS,WIND,FLICKER,GROUND,DUST},
-        {CLEAR,FLOW,CAUSTICS,FOAM,SPLASH,DETAIL}, {JOINTS,IDLE,SHAKE,PULL,NIGHT,EMBERS}, {ENEMIES,BOSS}, {}
+        {CLEAR,FLOW,CAUSTICS,FOAM,SPLASH,DETAIL}, {JOINTS,IDLE,SHAKE,PULL,NIGHT,EMBERS}, {ENEMIES,BOSS}, {CYCLE,PATCHES,DEPTH,REFLECT,SPHERE,DECOR}, {}
     };
     private final KeyBinding[] keys={AdventureClient.dash,AdventureClient.camera,AdventureClient.menu,
             AdventureClient.closer,AdventureClient.farther};
