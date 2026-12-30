@@ -1,6 +1,6 @@
 # Almost Minecraft Dungeons
 
-Et uofficielt Fabric-mod til **Minecraft Java 1.21.1** med egne bevægelses- og kamerafunktioner inspireret af Minecraft Dungeons II. Moddet indeholder ingen grafik, animationer eller lydfiler fra Dungeons II.
+Et uofficielt Fabric-mod til **Minecraft Java 1.21.1** med egne bevægelses- og kamerafunktioner inspireret af Minecraft Dungeons II. Lejrens blokplaceringer er tilpasset ud fra brugerens delte lobbydata. Moddet indeholder ingen Unreal-filer, animationsklip eller lydfiler fra Dungeons II.
 
 ## Installation
 
@@ -10,7 +10,7 @@ Et uofficielt Fabric-mod til **Minecraft Java 1.21.1** med egne bevægelses- og 
 
 ## Lejren
 
-Tryk **Singleplayer** i hovedmenuen. Dit skin går hen til træstammen og sætter sig ved bålet. Du kan klikke med det samme eller bruge Tab og Enter.
+Tryk **Singleplayer** i hovedmenuen. Dit skin følger stien rundt om bålet til træstammen og sætter sig ved bålet. Du kan klikke med det samme eller bruge Tab og Enter.
 
 | Valg | Funktion |
 | --- | --- |

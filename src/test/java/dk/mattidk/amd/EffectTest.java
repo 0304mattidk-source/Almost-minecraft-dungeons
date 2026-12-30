@@ -5,6 +5,12 @@ public class EffectTest {
         if(!ok) throw new AssertionError(name);
     }
     public static void main(String[] args) {
+        for(int i=0;i<=1000;i++){
+            float x=CampLayout.entranceX(i*.001f),z=CampLayout.entranceZ(i*.001f);
+            check(CampLayout.height((int)Math.floor(x),(int)Math.floor(z))==0,"level camp path");
+            check(Math.hypot(x-CampLayout.FIRE_X,z-CampLayout.FIRE_Z)>1.25,"clear fire pit");
+        }
+        check(CampLayout.height(3,-8)==.5f && CampLayout.height(3,-4)==0,"log and clearing");
         var anim=new Locomotion();
         for(int i=0;i<54;i++)anim.update(false,true,0,0,false,false,false);
         check(anim.phase==Locomotion.Phase.LOOK,"idle variation");

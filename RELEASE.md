@@ -1,14 +1,9 @@
-**Almost Minecraft Dungeons 0.14.0-alpha · Lejren**
+**Almost Minecraft Dungeons 0.15.0-alpha · Lejrpladsen**
 
-Tryk på **Singleplayer**. Dit skin går hen til træstammen, drejer sig og sætter sig ved bålet. Du kan vælge med det samme.
+Tryk **Singleplayer** for at besøge den opdaterede lejr. Terrænet følger nu et udsnit på 22 × 22 felter med en slidt sti, græstrin, en bænk af fire halve blokke og et firkantet bål. Dit skin følger stien rundt om bålet, vender sig og sætter sig. Du kan vælge en knap med det samme.
 
-- **Spil** åbner dine eksisterende verdener i Minecrafts verdensliste.
-- **Ny verden** åbner Minecrafts skærm til oprettelse af en verden.
-- **Indstillinger** åbner Minecrafts almindelige indstillinger.
-- **Tilbage** eller Esc fører til hovedmenuen.
+**Spil**, **Ny verden**, **Indstillinger** og **Tilbage** virker som før. Ingen blokke i dine verdener ændres.
 
-Lejren bruger dit aktive skin eller Minecrafts standardskin, mens det indlæses. Lejren og animationen er lavet til moddet. Der kræves ingen spilfiler fra Dungeons II.
-
-Udskift den gamle JAR i profilens `mods`-mappe. Kræver Minecraft Java 1.21.1, Java 21, Fabric Loader 0.16.14+ og Fabric API 0.116.1+ til 1.21.1. Menuen er en klientfunktion.
+Udskift den gamle JAR i profilens `mods`-mappe. Kræver Minecraft Java 1.21.1, Java 21, Fabric Loader 0.16.14+ og Fabric API 0.116.1+ til 1.21.1. Lejren kræver ingen ekstra filer.
 
 [Installation og styring](https://github.com/0304mattidk-source/Almost-minecraft-dungeons#readme)
