@@ -89,10 +89,10 @@ final class CampScene {
                 rect(x,water-2,5,2,0xff142449);
                 if(abs(j)>=8 && j%2==0)fir(x,edge+2,4+i,0xff101934);
             }
-            for(int j=-7;j<=7;j+=2){
-                int x=center+j*5,base=terrace(j,i),high=6+Math.floorMod(j*5+i,7);
+            for(int j:i==0?new int[]{-6,-1,5}:new int[]{-4,2}){
+                int x=center+j*5,base=terrace(j,i)+7+Math.floorMod(j,3)*4,high=6+Math.floorMod(j*5+i,7);
                 int y=base-high;
-                rect(x,y,9,max(base,terrace(j+1,i))-y+3,0xff301e32);
+                rect(x,y,9,base-y,0xff301e32);
                 rect(x-1,y-2,11,3,0xff100f29);
                 rect(x+1,y-4,7,2,0xff17132f);
                 rect(x+2,y+2,2,2,0xffffbd53);
@@ -145,6 +145,13 @@ final class CampScene {
         v(x,y,Z,b);v(X,y,Z,b);v(X,Y,Z,b);v(x,Y,Z,b);
         v(x,y,z,c);v(x,y,Z,c);v(x,Y,Z,c);v(x,Y,z,c);
     }
+    // Exact endpoints shared with the horizontal faces, no recessed top or gap.
+    private void cliff(float x,float low,float high,float z,int color){
+        float light=warmth(x+.5f,high,z+.5f);
+        int a=tint(color,.39f,light*.84f),b=tint(color,.28f,light*.52f);
+        v(x,low,z+1,a);v(x+1,low,z+1,a);v(x+1,high,z+1,a);v(x,high,z+1,a);
+        v(x,low,z,b);v(x,low,z+1,b);v(x,high,z+1,b);v(x,high,z,b);
+    }
     private void ground(){
         rng.setSeed(421);
         for(int i=0;i<HEIGHT.length;i++)for(int j=0;j<HEIGHT[i].length();j++){
@@ -155,8 +162,8 @@ final class CampScene {
             boolean timber=tile=='L';
             if(timber)y=0;
             if(height(x-1,z)<y || height(x,z+1)<y){
-                box(x,y-1.42f,z,1,1.21f,1,0x795335);
-                box(x,y-.22f,z,1,.215f,1,0x53782e);
+                cliff(x,y-1.5f,y-.20f,z,0x795335);
+                cliff(x,y-.20f,y,z,0x53782e);
             }
             float dirt=switch(tile){case '1'->.20f;case '2'->.56f;case '3'->.90f;case 'D'->1;default->0;};
             int n=(dirt>0 && dirt<1)?8:4;
@@ -173,61 +180,99 @@ final class CampScene {
         float sky=.26f+.17f*max(0,1-abs(x-3)*.10f);
         v(x,y,z,tint(color,sky,light));
     }
-    // Outer leaf clusters snap to eighths of a block on the same axes as the steps.
-    private void shrub(int x,int z,int levels){
-        float base=height(x,z);
-        if(base<0)return;
-        var leaves=new Random(731L*x+2137L*z);
-        for(int layer=0;layer<levels;layer++){
-            float y=base+layer;
-            box(x+.0625f,y,z+.0625f,.875f,.90f,.875f,0x1e3926);
-            for(int i=0;i<8;i++)for(int j=0;j<8;j++){
-                float a=i*.125f,b=j*.125f;
-                int green=switch(leaves.nextInt(5)){
-                    case 0->0x344c29;
-                    case 1->0x639246;
-                    case 2->0x4d772c;
-                    default->0x3e6330;
-                };
-                float d=leaves.nextInt(5)==0?.1875f:.125f;
-                if(layer==levels-1 && leaves.nextInt(7)!=0)
-                    box(x+a,y+.875f,z+b,.125f,d,.125f,green);
-                if(leaves.nextInt(6)!=0)box(x+a,y+b,z+.875f,.125f,.125f,d,green);
-                if(leaves.nextInt(6)!=0)box(x+.125f-d,y+b,z+a,d,.125f,.125f,green);
-            }
-        }
-    }
-
+    // BP_Lobby3D PlainsBush 12–15, relative to the terrain origin. The local
+    // models have a fixed base and independent branches sharing a moving gust.
     private void plants(){
-        shrub(1,4,1);shrub(2,4,1);shrub(3,4,2);shrub(4,4,1);
-        shrub(2,5,1);shrub(3,5,1);shrub(4,5,2);shrub(5,5,2);
-        shrub(-3,-8,1);shrub(-2,-9,1);shrub(-3,-9,2);
-        flower(-1.36f,.61f,.76f,0xd59eff);
-        flower(-.94f,1.04f,1.08f,0xac8dff);
-        flower(-.48f,1.18f,.82f,0xd2c1ff);
-        flower(-.33f,.78f,.60f,0xffdca5);
+        shrub(1.2f,.5f,3,1.3f,1.18f);
+        shrub(1.7f,0,5,1.95f,1.6f);
+        shrub(4.7f,0,5.5f,1.55f,1.6f);
+        shrub(-1.8f,0,-9,1.65f,1.5f);
+        flower(-1.36f,.61f,.83f,0xb998ff);
+        flower(-.94f,1.04f,1.18f,0x9487ff);
+        flower(-.48f,1.18f,.89f,0xceadff);
+        flower(-.33f,.78f,.65f,0xffdca5);
         flower(5.89f,-7.85f,.95f,0x9b85ff);
         flower(5.56f,-7.65f,.69f,0xc0adff);
         flower(6.16f,-7.99f,.61f,0x9775de);
     }
-
-    // Stepped petals cup a raised pollen centre. Two opposing leaves climb the stem.
-    private void flower(float x,float z,float size,int color){
-        float y=height((int)floor(x),(int)floor(z));
-        float u=size/25;
-        box(x-u,y,z-u,2*u,11*u,2*u,0x56833c);
-        for(int side:new int[]{-1,1}){
-            float a=side<0?-5:0;
-            box(x+a*u,y+(3+side)*u,z-1.6f*u,5*u,u,3*u,0x538535);
-            box(x+(side<0?-7:4)*u,y+(4+side)*u,z-u,3*u,u,2*u,0x7d9d3c);
-            float offset=side<0?-6:1;
-            box(x+offset*u,y+10*u,z-2*u,5*u,2*u,4*u,color);
-            box(x-2*u,y+10*u,z+offset*u,4*u,2*u,5*u,color);
-            float rim=side<0?-7:5;
-            box(x+rim*u,y+12*u,z-1.5f*u,2*u,1.5f*u,3*u,color);
-            box(x-1.5f*u,y+12*u,z+rim*u,3*u,1.5f*u,2*u,color);
+    private void shrub(float x,float y,float z,float radius,float h){
+        var leaves=new Random((long)(z*425));
+        float gust=.049f*(float)sin(t*1.63+x-z*.5)+.019f*(float)sin(t*3.1+x);
+        // Overlapping groups follow the terrain axes. Only their tips flutter.
+        for(int i=0;i<9;i++){
+            float a=(i%3-1)*.52f,b=(i/3-1)*.52f;
+            float crown=h*(1-.49f*(a*a+b*b)-leaves.nextFloat()*.26f);
+            float cx=x+a*radius,cz=z+b*radius;
+            float r=.30f*radius;
+            box(cx-r,y-.48f,cz-r,r*2,crown+.33f,r*2,0x1b321e);
+            for(int j=0;j<52;j++){
+                float u=leaves.nextFloat()*2-1,w=leaves.nextFloat()*2-1;
+                float dx=u*r,dz=w*r;
+                float level=.96f;
+                if(j%3!=0){
+                    level=leaves.nextFloat();
+                    if(j%3==1)dx=-r;else dz=r;
+                }
+                float px=cx+dx,py=y+crown*level,pz=cz+dz;
+                float wind=(gust+.024f*(float)sin(3*t+dx*4+pz*3))*level;
+                float length=.13f+leaves.nextFloat()*.18f;
+                float angle=leaves.nextFloat()*6.283f;
+                float ax=length*(float)cos(angle),az=length*(float)sin(angle);
+                float rise=length*(leaves.nextFloat()-.55f)+wind*.48f;
+                float light=.25f+.43f*level;
+                int green=leaves.nextBoolean()?0x3c682c:0x38553b;
+                int col=tint(green,light,warmth(px,py,pz)*.55f);
+                int tip=tint(green,light*1.17f,warmth(px,py,pz)*.66f);
+                px+=wind*.48f;
+                v(px,py,pz,col);
+                v(px+ax*.62f-az*.40f,py+rise*.6f+.035f,pz+az*.62f+ax*.40f,col);
+                v(px+ax+wind,py+rise,pz+az,tip);
+                v(px+ax*.62f+az*.40f,py+rise*.6f+.035f,pz+az*.62f-ax*.40f,tip);
+            }
         }
-        box(x-1.5f*u,y+11*u,z-1.5f*u,3*u,2.5f*u,3*u,0xffd457);
+    }
+
+    // Cup-shaped flowers. Each petal is a curved strip with a rounded tip.
+    private void flower(float x,float z,float size,int color){
+        float base=height((int)floor(x),(int)floor(z));
+        float h=.49f*size;
+        float sway=.039f*(float)sin(t*1.8f+x*3+z);
+        float cx=x+sway,cy=base+h;
+        for(int i=0;i<8;i++){
+            double a=i*PI/4,b=a+PI/4;
+            int c=tint(0x74a038,.61f,warmth(x,base,z));
+            float u=.016f*(float)cos(a),w=.016f*(float)sin(a);
+            float U=.016f*(float)cos(b),W=.016f*(float)sin(b);
+            v(x+u,base,z+w,c);v(x+U,base,z+W,c);v(cx+U,cy,z+W,c);v(cx+u,cy,z+w,c);
+        }
+        for(int i=0;i<2;i++){
+            float q=i==0?1:-1,y=base+h*(.32f+i*.21f);
+            v(x,y,z,0xff344a1c);v(x+.10f*q,y+.06f,z-.07f,0xff557130);
+            v(x+.19f*q,y+.17f,z,0xff76913d);v(x+.09f*q,y+.04f,z+.07f,0xff445d2b);
+        }
+        float heat=warmth(cx,cy,z)*.45f;
+        for(int i=0;i<6;i++){
+            double a=i*PI/3+x;
+            float dx=(float)cos(a),dz=(float)sin(a);
+            for(int k=0;k<10;k++){
+                for(int corner=0;corner<4;corner++){
+                    float f=(k+(corner==1||corner==2?1:0))*.1f;
+                    float r=f*.235f*size;
+                    float side=(corner<2?1:-1)*.094f*size*(float)sqrt(max(0,1-pow(2*f-1,2)));
+                    float oz=dz*r+dx*side;
+                    float y=cy+size*(.15f*f*f-.061f*f*f*f)-oz*.36f;
+                    v(cx+dx*r-dz*side,y,z+oz,tint(color,.69f+.48f*f,heat));
+                }
+            }
+        }
+        for(int j=0;j<16;j++){
+            double a=j*PI/8,b=a+PI/8;
+            float r=.054f*size;
+            v(cx,cy+r,z,0xffffefae);
+            v(cx+r*(float)cos(a),cy,z+r*(float)sin(a),0xffd28625);
+            v(cx+r*(float)cos(b),cy,z+r*(float)sin(b),0xffffb134);
+            v(cx,cy+r,z,0xffffefae);
+        }
     }
     private void log(){
         // All three faces share the same 1/16-block grid, without an applied end cap.
@@ -244,14 +289,18 @@ final class CampScene {
                 v(x,y,-7,a);v(x+.0625f,y,-7,a);v(x+.0625f,y+.0625f,-7,a);v(x,y+.0625f,-7,a);
             }
         }
-        for(int i=0;i<16;i++)for(int j=0;j<8;j++){
-            float y=j/16f,z=-8+i/16f;
-            int edge=min(min(i,15-i),min(j,7-j));
-            int ring=(int)hypot((i-7.5)*.51,j-3.5);
-            int c=edge==0?0x583028:ring%2==0?0xc5854a:0x976135;
-            int a=tint(c,.48f,warmth(1,y,z)*.74f);
-            v(1,y,z,a);v(1,y,z+.0625f,a);v(1,y+.0625f,z+.0625f,a);v(1,y+.0625f,z,a);
-        }
+    }
+    // A full log extends from -0.5 to +0.5. Only its upper half clears the soil.
+    private void endGrain(){
+        RenderSystem.setShaderTexture(0,net.minecraft.util.Identifier.ofVanilla("textures/block/oak_log_top.png"));
+        RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
+        buf=Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS,VertexFormats.POSITION_TEXTURE_COLOR);
+        int bottom=0xff633f41,top=0xffae806a;
+        buf.vertex(matrix,1,0,-8).texture(0,.5f).color(bottom);
+        buf.vertex(matrix,1,0,-7).texture(1,.5f).color(bottom);
+        buf.vertex(matrix,1,.5f,-7).texture(1,0).color(top);
+        buf.vertex(matrix,1,.5f,-8).texture(0,0).color(top);
+        BufferRenderer.drawWithGlobalProgram(buf.end());
     }
     private void fire(){
         // Frame-stepped tongues with nested white, yellow and orange bands.
@@ -285,7 +334,7 @@ final class CampScene {
     private static void bend(net.minecraft.client.model.ModelPart part,float a){
         ((Pose.Joint)(Object)part).amd$set(a);
     }
-    private void player(DrawContext g,Matrix4f world){
+    private void player(DrawContext g,Matrix4f world,float t){
         var client=MinecraftClient.getInstance();
         SkinTextures skin=client.getSkinProvider().getSkinTextures(client.getGameProfile());
         boolean thin=skin.model()==SkinTextures.Model.SLIM;
@@ -345,7 +394,7 @@ final class CampScene {
         g.draw();
         m.pop();
     }
-    void render(DrawContext g,int w,int h,float seconds){
+    void render(DrawContext g,int w,int h,float seconds,float actorTime){
         t=seconds;
         flame=1+.043f*(float)sin(t*9)+.025f*(float)sin(t*15);
         float s=min(w/15.5f,h/8.5f);
@@ -366,7 +415,8 @@ final class CampScene {
             camp();
             plants();
             end();
-            player(g,world);
+            endGrain();
+            if(actorTime>=0)player(g,world,actorTime);
             // A soft halo around the fire in screen space, behind the labels.
             var fire=world.transformPosition(FIRE_X,.65f,FIRE_Z,new org.joml.Vector3f());
             RenderSystem.disableDepthTest();

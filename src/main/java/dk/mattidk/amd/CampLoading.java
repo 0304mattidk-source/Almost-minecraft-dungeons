@@ -58,8 +58,6 @@ public final class CampLoading {
         active=false;
     }
 
-    private static final int[] STEP={0,1,2,3,3,2,1,0,-1,-2,-3,-3,-2,-1};
-
     public static void draw(Screen screen,DrawContext g){
         if(!active)return;
         if(screen instanceof CampScreen || screen instanceof TitleScreen || screen instanceof DisconnectedScreen){
@@ -91,27 +89,39 @@ public final class CampLoading {
         m.scale(size,size,1);
         var label=Text.literal("LOADING"+".".repeat(1+(int)(time/360%3))).formatted(Formatting.BOLD);
         g.drawTextWithShadow(font,label,-font.getWidth(Text.literal("LOADING...").formatted(Formatting.BOLD))-12,-4,0xfffffbef);
-        walker(g,(int)(time/78%STEP.length));
+        walker(g,time);
         m.pop();
     }
 
-    // Pixel silhouette based on the supplied loading-screen still.
-    private static void walker(DrawContext g,int frame){
-        int step=STEP[frame],y=Math.abs(step)<2?1:0,c=0xfffffdf3;
-        g.fill(-6,y-11,4,y-4,c);
-        g.fill(-2,y-4,2,6,c);
-        g.fill(-6,y-9,-5,y-7,0xff10212a);
-        g.fill(-3,y-9,-2,y-7,0xff10212a);
-        g.fill(-5,y-7,-3,y-5,0xff10212a);
-        g.fill(-6,y-6,-5,y-4,0xff10212a);
-        g.fill(-3,y-6,-2,y-4,0xff10212a);
-        for(int side:new int[]{-1,1}){
-            for(int i=0;i<4;i++){
-                int x=side*(1+step*i/3);
-                g.fill(x-2,4+i,x+2,6+i,c);
-            }
-            int x=side*(1+step);
-            g.fill(x-3,8,x+2,step*side>0?9:10,c);
+    // Continuous gait with swinging feet and a slight tilt through the spine.
+    private static void walker(DrawContext g,long time){
+        var m=g.getMatrices();
+        double phase=(time%980)*Math.PI*2/980;
+        float swing=(float)Math.sin(phase);
+        m.push();
+        m.translate(0,.9f*Math.cos(phase*2),0);
+        m.scale(.061f,.061f,1);
+        int white=0xfffffdf3;
+        for(int side:new int[]{1,-1}){
+            m.push();
+            m.translate(side*26,94-13*side*swing,0);
+            m.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotation(-side*(.10f+.73f*swing*swing)));
+            int leg=side*swing>0?0xffd7dfdc:white;
+            g.fill(-35,-29,35,100,leg);
+            g.fill(-47,60,37,105,leg);
+            m.pop();
         }
+        m.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotation(-.12f+.042f*swing));
+        g.fill(-41,-105,41,123,white);
+        m.translate(-17,-140,0);
+        m.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotation(.055f*swing));
+        g.fill(-98,-80,98,80,white);
+        int ink=0xff0c202a;
+        g.fill(-97,-39,-79,-2,ink);
+        g.fill(-54,-39,-34,-2,ink);
+        g.fill(-79,-2,-54,44,ink);
+        g.fill(-94,20,-79,74,ink);
+        g.fill(-54,20,-39,74,ink);
+        m.pop();
     }
 }

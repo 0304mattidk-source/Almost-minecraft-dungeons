@@ -2,6 +2,6 @@
   "required": true,
   "package": "dk.mattidk.amd.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["TerrainMixin", "StageMixin", "ProgramMixin", "CameraMixin", "MouseMixin", "InputMixin", "RollMixin", "TargetMixin", "ClientMixin", "JointMixin", "GripMixin", "ImpactMixin", "BossMixin", "ActionMixin", "HudMixin", "TitleCampMixin", "LoadingMixin"],
+  "client": ["TerrainMixin", "StageMixin", "ProgramMixin", "CameraMixin", "MouseMixin", "InputMixin", "RollMixin", "TargetMixin", "ClientMixin", "JointMixin", "GripMixin", "ImpactMixin", "BossMixin", "ActionMixin", "HudMixin", "CampPanoramaMixin", "TitleCampMixin", "LoadingMixin"],
   "injectors": {"defaultRequire": 1}
 }

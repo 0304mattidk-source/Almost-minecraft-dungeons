@@ -10,7 +10,19 @@ import net.minecraft.util.Formatting;
 
 public final class CampScreen extends Screen {
     private final Screen parent;
-    private final CampScene scene = new CampScene();
+    private static final CampScene scene = new CampScene();
+    private static final long dawn = Util.getMeasuringTimeMs();
+
+    public static void panorama(DrawContext g,int width,int height){
+        drawCamp(g,width,height,-1);
+    }
+    private static void drawCamp(DrawContext g,int width,int height,float actorTime){
+        scene.render(g,width,height,(Util.getMeasuringTimeMs()-dawn)*.001f,actorTime);
+        g.fillGradient(0,height/2,width,height,0x0002020e,0x65040512);
+    }
+    static int railEnd(int width,int height){
+        return height-Math.max(16,Math.min(height/15,width/23))+4;
+    }
     private final long arrival = Util.getMeasuringTimeMs();
     private int row,x,y;
 
@@ -65,13 +77,12 @@ public final class CampScreen extends Screen {
     }
     void backdrop(DrawContext g){
         float seconds=(Util.getMeasuringTimeMs()-arrival)*.001f;
-        scene.render(g,width,height,seconds);
-        g.fillGradient(0,height/2,width,height,0x0002020e,0x65040512);
+        drawCamp(g,width,height,seconds);
     }
     private void menu(DrawContext g,int mx,int my,float delta){
         int rail=x-10;
-        g.fill(rail,y-row/3,rail+1,y+4*row+4,0x997e828e);
-        diamond(g,rail,y+4*row+4,2,0xffbd945a);
+        g.fill(rail,y-row/3,rail+1,railEnd(width,height),0x997e828e);
+        diamond(g,rail,railEnd(width,height),2,0xffbd945a);
         String name=client.getSession().getUsername();
         int w=textRenderer.getWidth(name);
         int badge=width-w-26;

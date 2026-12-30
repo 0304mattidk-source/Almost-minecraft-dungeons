@@ -141,8 +141,8 @@ final class CampWorlds extends Screen {
         int edge=left+pane+12;
         for(int x=0;x<edge;x+=2)g.fill(x,0,x+2,height,((int)(220*(1-Math.pow((double)x/edge,4)))<<24)|0x050b1a);
         int y=choice==null?top-20:height-78;
-        g.fill(left-9,y,left-8,choice==null?top+slots*30+52:height-21,0x99828c9a);
-        CampScreen.diamond(g,left-9,y,2,0xffffbd48);
+        g.fill(left-9,y,left-8,CampScreen.railEnd(width,height),0x99828c9a);
+        CampScreen.diamond(g,left-9,CampScreen.railEnd(width,height),2,0xffbd945a);
         if(choice==null){
             g.drawTextWithShadow(textRenderer,title.copy().formatted(Formatting.BOLD),left,y,0xffffc55b);
             if(status!=null||pending!=null)g.drawTextWithShadow(textRenderer,status==null?Text.literal("..."):Text.translatable(status),left,top+6,0xffeee6da);
