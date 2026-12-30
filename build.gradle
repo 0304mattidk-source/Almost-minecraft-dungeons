@@ -2,7 +2,7 @@ plugins {
     id 'fabric-loom' version '1.10.5'
 }
 
-version = '0.16.0+1.21.1'
+version = '0.17.0+1.21.1'
 group = 'dk.mattidk'
 
 dependencies {
@@ -54,3 +54,10 @@ tasks.register('checkPixelUpload', JavaExec) {
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'dk.mattidk.amd.PixelUploadTest'
 }
+
+tasks.register('checkLoadingArt', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.output + sourceSets.main.output
+    mainClass = 'dk.mattidk.amd.LoadingArtTest'
+}
+check.dependsOn checkLoadingArt

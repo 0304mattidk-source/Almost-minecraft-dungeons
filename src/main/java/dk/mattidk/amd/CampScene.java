@@ -173,58 +173,61 @@ final class CampScene {
         float sky=.26f+.17f*max(0,1-abs(x-3)*.10f);
         v(x,y,z,tint(color,sky,light));
     }
-    // Sample the active resource pack, including transparent pixels between leaves.
-    private void texture(String name){
-        RenderSystem.setShaderTexture(0,net.minecraft.util.Identifier.ofVanilla("textures/block/"+name+".png"));
-        buf=Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS,VertexFormats.POSITION_TEXTURE_COLOR);
-    }
-    private void flushPlants(){
-        RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
-        BufferRenderer.drawWithGlobalProgram(buf.end());
-    }
-    private void plane(float x,float y,float z,float dx,float dz,float h,int c){
-        buf.vertex(matrix,x,y,z).texture(0,1).color(c);
-        buf.vertex(matrix,x+dx,y,z+dz).texture(1,1).color(c);
-        buf.vertex(matrix,x+dx,y+h,z+dz).texture(1,0).color(c);
-        buf.vertex(matrix,x,y+h,z).texture(0,0).color(c);
-    }
-    private void bush(float x,float y,float z,float r){
-        for(int i=-1;i<=1;i++){
-            float a=x+i*r*.6f,b=z+.26f*i*r;
-            float size=r*(i==0?1:.76f);
-            for(int j=0;j<5;j++){
-                float angle=j*1.25f+.31f*i;
-                float dx=size*(float)cos(angle),dz=size*(float)sin(angle);
-                float bottom=y-.21f+j*.059f;
-                plane(a-dx*.5f,bottom,b-dz*.5f,dx,dz,size,j%2==0?0xff355641:0xff243d3c);
-            }
-            for(int j=0;j<12;j++){
-                float angle=j*.524f;
-                float dx=size*(float)cos(angle),dz=size*(float)sin(angle);
-                float wind=.04f*(float)sin(t*1.2f+j+x);
-                plane(a+dx*.42f+wind,y+size*(.14f+.16f*(j%3)),b+dz*.42f,-dz*.42f,dx*.42f,
-                    size*.49f,j%3==2?0xff668451:0xff436344);
+    // Outer leaf clusters snap to eighths of a block on the same axes as the steps.
+    private void shrub(int x,int z,int levels){
+        float base=height(x,z);
+        if(base<0)return;
+        var leaves=new Random(731L*x+2137L*z);
+        for(int layer=0;layer<levels;layer++){
+            float y=base+layer;
+            box(x+.0625f,y,z+.0625f,.875f,.90f,.875f,0x1e3926);
+            for(int i=0;i<8;i++)for(int j=0;j<8;j++){
+                float a=i*.125f,b=j*.125f;
+                int green=switch(leaves.nextInt(5)){
+                    case 0->0x344c29;
+                    case 1->0x639246;
+                    case 2->0x4d772c;
+                    default->0x3e6330;
+                };
+                float d=leaves.nextInt(5)==0?.1875f:.125f;
+                if(layer==levels-1 && leaves.nextInt(7)!=0)
+                    box(x+a,y+.875f,z+b,.125f,d,.125f,green);
+                if(leaves.nextInt(6)!=0)box(x+a,y+b,z+.875f,.125f,.125f,d,green);
+                if(leaves.nextInt(6)!=0)box(x+.125f-d,y+b,z+a,d,.125f,.125f,green);
             }
         }
     }
+
     private void plants(){
-        texture("oak_leaves");
-        bush(1.2f,.5f,3,1.3f);bush(-1.8f,0,-9,1.1f);
-        bush(4.7f,0,5.5f,1.4f);bush(1.7f,0,5,1.7f);
-        bush(-5.5f,1,-9.6f,1.4f);bush(-7,0,-7,1.3f);
-        flushPlants();
-        texture("cornflower");
-        flower(-.65f,0,.8f,.75f);flower(-.24f,0,1.2f,.6f);
-        flower(5.55f,0,-7.2f,.72f);flower(5.98f,0,-7.45f,.85f);
-        flushPlants();
-        texture("azure_bluet");
-        flower(.19f,0,1,.68f);flower(-1.12f,0,.49f,.65f);
-        flower(5.77f,0,-7.12f,.58f);
-        flushPlants();
+        shrub(1,4,1);shrub(2,4,1);shrub(3,4,2);shrub(4,4,1);
+        shrub(2,5,1);shrub(3,5,1);shrub(4,5,2);shrub(5,5,2);
+        shrub(-3,-8,1);shrub(-2,-9,1);shrub(-3,-9,2);
+        flower(-1.36f,.61f,.76f,0xd59eff);
+        flower(-.94f,1.04f,1.08f,0xac8dff);
+        flower(-.48f,1.18f,.82f,0xd2c1ff);
+        flower(-.33f,.78f,.60f,0xffdca5);
+        flower(5.89f,-7.85f,.95f,0x9b85ff);
+        flower(5.56f,-7.65f,.69f,0xc0adff);
+        flower(6.16f,-7.99f,.61f,0x9775de);
     }
-    private void flower(float x,float y,float z,float s){
-        plane(x-s/2,y,z,s,0,s,0xffddbfea);
-        plane(x,y,z-s/2,0,s,s,0xffad98ca);
+
+    // Stepped petals cup a raised pollen centre. Two opposing leaves climb the stem.
+    private void flower(float x,float z,float size,int color){
+        float y=height((int)floor(x),(int)floor(z));
+        float u=size/25;
+        box(x-u,y,z-u,2*u,11*u,2*u,0x56833c);
+        for(int side:new int[]{-1,1}){
+            float a=side<0?-5:0;
+            box(x+a*u,y+(3+side)*u,z-1.6f*u,5*u,u,3*u,0x538535);
+            box(x+(side<0?-7:4)*u,y+(4+side)*u,z-u,3*u,u,2*u,0x7d9d3c);
+            float offset=side<0?-6:1;
+            box(x+offset*u,y+10*u,z-2*u,5*u,2*u,4*u,color);
+            box(x-2*u,y+10*u,z+offset*u,4*u,2*u,5*u,color);
+            float rim=side<0?-7:5;
+            box(x+rim*u,y+12*u,z-1.5f*u,2*u,1.5f*u,3*u,color);
+            box(x-1.5f*u,y+12*u,z+rim*u,3*u,1.5f*u,2*u,color);
+        }
+        box(x-1.5f*u,y+11*u,z-1.5f*u,3*u,2.5f*u,3*u,0xffd457);
     }
     private void log(){
         // All three faces share the same 1/16-block grid, without an applied end cap.
@@ -361,8 +364,8 @@ final class CampScene {
             begin(world);
             ground();
             camp();
-            end();
             plants();
+            end();
             player(g,world);
             // A soft halo around the fire in screen space, behind the labels.
             var fire=world.transformPosition(FIRE_X,.65f,FIRE_Z,new org.joml.Vector3f());

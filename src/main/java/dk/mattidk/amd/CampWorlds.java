@@ -21,6 +21,7 @@ final class CampWorlds extends Screen {
     private String status;
     private LevelSummary choice;
     private long deadline;
+    private CompletableFuture<LoadingArt> artwork;
 
     CampWorlds(CampScreen camp){
         super(Text.translatable("amd.camp.worlds"));
@@ -53,19 +54,24 @@ final class CampWorlds extends Screen {
 
     // Integrated startup can pump nested ticks. Run outside Screen.tick so Fabric retains its screen.
     void checkDeparture(){
-        if(choice!=null && Util.getMeasuringTimeMs()>=deadline)start();
+        if(choice!=null && artwork.isDone() && Util.getMeasuringTimeMs()>=deadline)start();
     }
 
     private void start(){
         String id=choice.getName();
         choice=null;
-        CampLoading.active=true;
+        CampLoading.begin(artwork.join());
+        artwork=null;
         client.createIntegratedServerLoader().start(id,()->client.setScreen(camp));
     }
 
     private void select(LevelSummary level){
+        if(choice!=null)return;
         choice=level;
-        if(!Options.COUNTDOWN.on()){deadline=0;return;}
+        String previous=CampLoading.previous;
+        artwork=CompletableFuture.supplyAsync(()->LoadingArt.choose(CampLoading.FOLDER,previous),Util.getIoWorkerExecutor())
+            .exceptionally(error->new LoadingArt("valley",null));
+        if(!Options.COUNTDOWN.on()){deadline=0;rebuild();return;}
         deadline=Util.getMeasuringTimeMs()+5000;
         rebuild();
     }
@@ -108,6 +114,10 @@ final class CampWorlds extends Screen {
         action(left,base+3,pane,17,Text.translatable("amd.camp.new"),null,()->CreateWorldScreen.create(client,camp),true);
         action(left,base+20,pane,17,Text.translatable("amd.camp.manage"),null,()->client.setScreen(new SelectWorldScreen(camp)),true);
         action(left,base+37,pane,17,Text.translatable("amd.camp.back"),null,this::close,true);
+        action(width-91,height-46,84,17,Text.translatable("amd.camp.art"),null,()->{
+            CampLoading.ensureFolder();
+            Util.getOperatingSystem().open(CampLoading.FOLDER);
+        },true);
         action(width-91,height-28,84,17,timer(),null,()->{
             Options.COUNTDOWN.adjust(Options.COUNTDOWN.on()?-1:1);
             rebuild();
@@ -138,7 +148,7 @@ final class CampWorlds extends Screen {
             if(status!=null||pending!=null)g.drawTextWithShadow(textRenderer,status==null?Text.literal("..."):Text.translatable(status),left,top+6,0xffeee6da);
         }else{
             long ms=Math.max(0,deadline-Util.getMeasuringTimeMs());
-            g.drawTextWithShadow(textRenderer,Text.translatable("amd.camp.wait",(ms+999)/1000).formatted(Formatting.BOLD),left,y,0xffffc55b);
+            g.drawTextWithShadow(textRenderer,(ms==0?Text.literal("LOADING..."):Text.translatable("amd.camp.wait",(ms+999)/1000)).formatted(Formatting.BOLD),left,y,0xffffc55b);
             g.drawTextWithShadow(textRenderer,textRenderer.trimToWidth(choice.getDisplayName(),pane),left,y+14,0xffffffff);
             g.fill(left,y+29,left+(int)(pane*ms/5000),y+31,0xffffbf49);
         }

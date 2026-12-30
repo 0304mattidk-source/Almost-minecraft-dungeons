@@ -183,5 +183,6 @@
   "amd.camp.cancel": "CANCEL",
   "amd.camp.empty": "No saved worlds",
   "amd.camp.error": "Could not read saves",
+  "amd.camp.art": "BACKGROUNDS",
   "amd.camp.timer": "5 SEC."
 }

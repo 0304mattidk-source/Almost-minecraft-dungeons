@@ -1,11 +1,12 @@
-**Almost Minecraft Dungeons 0.16.0-alpha · Fra lejren til din verden**
+**Almost Minecraft Dungeons 0.17.0-alpha · Blomster og baggrunde**
 
-Vælg **Singleplayer → Spil** for at se dine verdener ved bålet. Når du vælger en verden, har du fem sekunder til at afbryde med **Annuller** eller **Esc**. Knappen **5 sek.** i listen og **O → Effekt → Nedtælling i lejren** ændrer samme indstilling.
+Lejren har fået nye 3D-blomster med kronblade i flere højder, gyldne midter og små blade på stænglerne. Buskene følger nu blokkene i terrænet og får lys fra månen og bålet.
 
-Indlæsningen har et nyt skovmotiv, en lys ramme og en hvid gåanimation. Minecrafts egne advarsler og valg om sikkerhedskopiering vises stadig. Brug **Administrer** for den almindelige verdensliste.
+Skovstien får selskab af en vinterfjord under nordlys og et klippetempel i aftensol.
 
-Lejren har fået pixeltegnede flammer og årringe, køligere månelys og varmere ildlys. Egeblade og blomster følger din ressourcepakke. Landsbyerne i baggrunden står nu på terrasser.
+**Egne billeder**
+Åbn **Singleplayer → Spil → Baggrunde**. Læg PNG- eller JPEG-billeder direkte i mappen. De får førsteprioritet fra næste verdensvalg. Fjern dem for at bruge de tre indbyggede motiver igen.
 
 Erstat den gamle JAR i profilens `mods`-mappe. Kræver Minecraft Java 1.21.1, Java 21, Fabric Loader 0.16.14+ og Fabric API 0.116.1+ til 1.21.1.
 
-[Installation og styring](https://github.com/0304mattidk-source/Almost-minecraft-dungeons#readme)
+[Installation og billedformater](https://github.com/0304mattidk-source/Almost-minecraft-dungeons#readme)

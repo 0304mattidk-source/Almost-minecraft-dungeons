@@ -23,6 +23,14 @@ Vælg en verden under **Spil**. Brug musehjulet eller pilene ved lange lister. U
 
 Moddets egne indstillinger er stadig på **O** inde i en verden. Lejren findes kun i menuen. Den ændrer ingen blokke i dine verdener.
 
+### Dine egne indlæsningsbilleder
+
+Klik på **Singleplayer → Spil → Baggrunde**. Læg dine PNG- eller JPEG-billeder direkte i den mappe, der åbnes. Den ligger i spilprofilens `almost-minecraft-dungeons/backgrounds/`. Vælg derefter en verden i lejren. Du behøver ikke genstarte spillet.
+
+- Vælg helst et vandret motiv i 16:9. Billedet fylder skærmen og beskæres fra midten efter behov.
+- Brug højst 4096 pixels på hver led, 10 millioner pixels i alt og 32 MiB pr. billede.
+- Moddet vælger blandt dine egne billeder og undgår gentagelser, når der er flere brugbare filer. Flyt dem ud af mappen for at vende tilbage til de tre indbyggede landskaber.
+
 ## Frit tredjepersonskamera
 
 Du starter i fri tredjeperson, når du går ind i en verden. Drej musen for at se dig omkring uden at dreje en stillestående figur. Figuren vender i den retning, du går. Den lille prik over figuren viser, hvor du sigter, når du angriber, placerer blokke eller bruger et våben.
