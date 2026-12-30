@@ -67,6 +67,7 @@ public final class Motion {
         float target=AdventureClient.cameraYaw();
         yaw+=MathHelper.wrapDegrees(target-yaw)*gain;
         pitch+=((AdventureClient.mode==1?Options.ANGLE.value:AdventureClient.orbitPitch)-pitch)*gain;
+        if(pitch>89.95f) pitch=90f;
     }
 
     public static float movementYaw() {

@@ -40,18 +40,22 @@ public final class Pointer {
         if (!camera.isReady()) return;
         if(mode==2) {
             x=0;
-            y=-.085*c.getWindow().getScaledHeight();
+            // Move the raised reticle onto the camera axis at the vertical limit.
+            double blend=Math.clamp((90.0-camera.getPitch())/24,0,1);
+            y=-.085*c.getWindow().getScaledHeight()*blend*blend*(3-2*blend);
         } else move(0,0);
         var p = c.player;
         var eyes = p.getEyePos();
         double k = 2 * Math.tan(Math.toRadians(fov * .5)) / c.getWindow().getScaledHeight();
         var v = new Vector3f((float)(x*k), (float)(-y*k), -1).rotate(camera.getRotation()).normalize();
-        Vec3d from = camera.getPos(), end = from.add(v.x*96, v.y*96, v.z*96);
+        boolean down=mode==2 && camera.getPitch()>=89.95f;
+        Vec3d from=down?eyes:camera.getPos();
+        Vec3d end=down?eyes.add(0,-96,0):from.add(v.x*96,v.y*96,v.z*96);
         var block = c.world.raycast(new RaycastContext(from,end,RaycastContext.ShapeType.OUTLINE,
             RaycastContext.FluidHandling.NONE,p) {
             @Override public net.minecraft.util.shape.VoxelShape getBlockShape(net.minecraft.block.BlockState state,
                     net.minecraft.world.BlockView world, BlockPos pos) {
-                return Veil.pass(pos) ? net.minecraft.util.shape.VoxelShapes.empty() : super.getBlockShape(state,world,pos);
+                return !down && Veil.pass(pos) ? net.minecraft.util.shape.VoxelShapes.empty() : super.getBlockShape(state,world,pos);
             }
         });
         var point = block.getPos();
@@ -88,7 +92,7 @@ public final class Pointer {
         if(mode==2 && !aiming() && !forcing) return;
         var d = point.subtract(eyes);
         float yaw = (float)Math.toDegrees(Math.atan2(-d.x,d.z));
-        p.setYaw(p.getYaw() + MathHelper.wrapDegrees(yaw - p.getYaw()));
+        if(d.horizontalLengthSquared()>1e-8)p.setYaw(p.getYaw() + MathHelper.wrapDegrees(yaw - p.getYaw()));
         p.setPitch((float)-Math.toDegrees(Math.atan2(d.y, d.horizontalLength())));
     }
 

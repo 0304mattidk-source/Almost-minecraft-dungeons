@@ -17,7 +17,7 @@ abstract class CameraMixin {
         Motion.update();
         if (Pointer.canControl()) {
             args.set(0, Motion.yaw);
-            args.set(1, Motion.pitch+Motion.kick);
+            args.set(1, Math.min(90f,Motion.pitch+Motion.kick));
         }
     }
 

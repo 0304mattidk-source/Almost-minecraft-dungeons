@@ -302,20 +302,55 @@ final class CampScene {
         buf.vertex(matrix,1,.5f,-8).texture(0,0).color(top);
         BufferRenderer.drawWithGlobalProgram(buf.end());
     }
-    private void fire(){
-        // Frame-stepped tongues with nested white, yellow and orange bands.
-        int frame=(int)(t*10)%24;
-        float pixel=.067f;
-        for(int i=-6;i<=6;i++){
-            int h=(int)(12-abs(i)*1.5+2*sin(i*1.7+frame*PI/3)+2*cos(i*.8-frame*PI/4));
-            for(int j=0;j<h;j++){
-                int edge=min(h-j,7-abs(i));
-                int c=edge<=1?0xffff6914:edge<=3?0xffffac16:j>4?0xffffe34b:0xffffffe4;
-                float u=pixel*(i-.5f+round(j*.14*sin(frame*PI/4+j*.21)));
-                float x=FIRE_X+u*.858f,z=FIRE_Z+u*.514f,y=.28f+j*pixel;
-                v(x,y,z,c);v(x+.858f*pixel,y,z+.514f*pixel,c);
-                v(x+.858f*pixel,y+pixel,z+.514f*pixel,c);v(x,y+pixel,z,c);
+    // Eight phases per lick. Accumulate light on one pixel grid so overlapping
+    // flames share a hot core without z-fighting or a rectangular silhouette.
+    private final int[] heat=new int[25*32];
+    private static final int[] colors={0,0xffff5a0e,0xffff9114,0xffffbd1c,0xffffde38,0xffffef78,0xfffff8b8,0xffffffeb};
+    private void lick(int frame,int offset,int base,int side,int tall){
+        int age=frame&7;
+        int radius=age<=3?age+1:8-age;
+        int rise=age*age/5;
+        int height=radius*2+tall*radius/4;
+        for(int j=0;j<height;j++){
+            float v=(j+.5f)/height;
+            float dx=side*(v*(1.9f+age*.25f)-.8f*(float)sin(6*v+frame*.6));
+            int cx=offset+round(dx);
+            int half=round((radius-.45f)*(1-abs(v-.36f)*1.48f));
+            int y=base+rise+j;
+            for(int i=-half;i<=half;i++){
+                int x=cx+i+12;
+                if(x<0 || x>=25 || y>=32)continue;
+                int strength=1+half-abs(i)+(v<.55f?1:0);
+                heat[y*25+x]+=strength;
             }
+        }
+    }
+    private void fire(){
+        java.util.Arrays.fill(heat,0);
+        int frame=(int)(t*12);
+        // Keep a low bed of embers between the logs as the tips lift away.
+        for(int x=-5;x<=5;x++){
+            int bed=3-abs(x)/2+round(.6f*(float)sin(frame*.8+x));
+            for(int j=0;j<=bed;j++)heat[25*j+12+x]=max(1,bed+1-j);
+        }
+        lick(frame,0,0,0,6);
+        lick(frame+4,0,0,0,5);
+        lick(frame+2,-3,0,-1,3);
+        lick(frame+6,3,0,1,3);
+        lick(frame+1,round(1.6f*(float)sin(frame*.4)),3,frame%16<8?1:-1,6);
+        for(int i=0;i<9;i++){
+            int age=(frame+i*7)%23;
+            int column=round((float)sin(i*4.3+age*.26)*(3+age*.32f));
+            int idx=(9+age)*25+column+12;
+            heat[idx]+=age<9?5:age<17?3:1;
+        }
+        float pixel=.058f,dx=.858f*pixel,dz=.514f*pixel;
+        for(int i=0;i<heat.length;i++){
+            if(heat[i]==0)continue;
+            int c=colors[min(7,heat[i])];
+            float u=i%25-12.5f,x=FIRE_X+dx*u,z=FIRE_Z+dz*u,y=.285f+(i/25)*pixel;
+            v(x,y,z,c);v(x+dx,y,z+dz,c);
+            v(x+dx,y+pixel,z+dz,c);v(x,y+pixel,z,c);
         }
     }
     private void camp(){
@@ -326,19 +361,6 @@ final class CampScene {
             box(FIRE_X-.09f+j*.39f,.21f,FIRE_Z-.55f,.18f,.18f,1.10f,0xff371711);
         }
         fire();
-        // Snap each ember to the flame grid, using the same ten-frame clock.
-        int tick=(int)(t*10);
-        float pixel=.067f;
-        for(int i=0;i<11;i++){
-            int age=(tick+i*7)%19;
-            int column=round((float)sin(i*4.3+age*.26)*(3+age*.36f));
-            float u=(column-.5f)*pixel;
-            float x=FIRE_X+u*.858f,z=FIRE_Z+u*.514f,y=.28f+(8+age)*pixel;
-            int color=age<6?0xffffef89:age<12?0xffffb126:age<16?0xffff6d13:0xffc64513;
-            float dx=.858f*pixel,dz=.514f*pixel;
-            v(x,y,z,color);v(x+dx,y,z+dz,color);
-            v(x+dx,y+pixel,z+dz,color);v(x,y+pixel,z,color);
-        }
     }
     private static void bend(net.minecraft.client.model.ModelPart part,float a){
         ((Pose.Joint)(Object)part).amd$set(a);

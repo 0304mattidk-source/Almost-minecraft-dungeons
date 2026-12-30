@@ -1,10 +1,9 @@
-**Almost Minecraft Dungeons 0.20.0-alpha · Menu og lejr**
+**Almost Minecraft Dungeons 0.21.0-alpha · Lejrbål og lodret sigte**
 
-Åbn **Indstillinger → Lejr og effekter → Menu**. Her kan du slå specialknapper, lejrbålet som baggrund og indlæsningsskærme til og fra uafhængigt. Her finder du også fem sekunders nedtælling og mappen til dine egne indlæsningsbilleder.
-
-**Skin ved opstart** lader din figur gå ind, når spillet åbner. Som standard kommer den ind ved Singleplayer og bliver i lejren, når du går tilbage.
-
-Startskærmen, Singleplayer og verdenslisten har fået fælles placering af knapper og venstrestreg. Bålet har fået gnister i pixelstil. Version og copyright er skjult på den tilpassede startskærm.
+- Ilden har en lys kerne, skiftende sideflammer og stigende pixelgnister. Flammernes otte faser er lavet til moddet med lejrens billedserier som reference.
+- Bålet knitrer. Der er dæmpede skridt på vej ind og en svag lyd af træ og stof, når figuren sætter sig. Brug Minecrafts lydstyrke for **Omgivelser/Miljø** til at justere lydene.
+- **Afslut spil** og **Tilbage** flugter på startskærmen, i Singleplayer og i verdenslisten med lejrens knapper.
+- I fri tredjeperson kan du kigge 90° ned. Sigtet flytter sig ind mod midten og rammer blokken under fødderne. Den faste kameravinkel kan også indstilles til 90°.
 
 Erstat den gamle JAR i profilens `mods`-mappe. Kræver Minecraft Java 1.21.1, Java 21, Fabric Loader 0.16.14+ og Fabric API 0.116.1+ til 1.21.1.
 

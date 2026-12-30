@@ -16,6 +16,7 @@ public final class CampScreen extends Screen {
     public static void panorama(DrawContext g,int width,int height){
         long now=Util.getMeasuringTimeMs();
         if(arrival<0 && (entered || Options.EARLY_SKIN.on()))arrival=now;
+        CampSounds.frame(now,arrival);
         drawCamp(g,width,height,arrival<0?-1:(now-arrival)*.001f);
     }
     private static void drawCamp(DrawContext g,int width,int height,float actorTime){
@@ -60,7 +61,7 @@ public final class CampScreen extends Screen {
     public static ButtonWidget menuButton(net.minecraft.client.font.TextRenderer textRenderer,int w,int h,
                                           int count,int i,Text label,ButtonWidget.PressAction action){
         int row=spacing(w,h),x=left(w),y=menuTop(w,h);
-        int top=y+i*row+(i==0?-row/4:0);
+        int top=y+(i==count-1?4:i)*row+(i==0?-row/4:0);
         return new ButtonWidget(x-5,top,count==4?w/4:w/3,row,label,action,supplier->supplier.get()){
             @Override protected void renderWidget(DrawContext g,int mx,int my,float delta){
                 boolean hot=active && isSelected();
