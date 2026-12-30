@@ -6,24 +6,28 @@ import java.io.IOException;
 import net.fabricmc.loader.api.FabricLoader;
 
 public enum Options {
-    CYCLE(75,0,100,5), PATCHES(40,0,100,5), DEPTH(65,0,100,5), REFLECT(55,0,100,5), SPHERE(1), DECOR(1),
-    ENEMIES(0), BOSS(1), PRESET(1,0,3,1), CLOUDS(65,0,100,5), WIND(65,0,100,5), FLICKER(65,0,100,5), GROUND(45,0,100,5), DUST(1),
-    CLEAR(45,0,85,5), FLOW(60,0,100,5), CAUSTICS(75,0,100,5), FOAM(1), SPLASH(1), DETAIL(2,1,4,1),
-    JOINTS(1), IDLE(65,0,100,5), SHAKE(35,0,100,5), PULL(55,0,100,5), NIGHT(1), EMBERS(1),
-    SMOOTH(40,0,100,5), FOV(5,0,12,1), PROFILES(85,0,100,5), TINT(0,0,5,1), COUNTDOWN(1), PROMPT(1), COMBO(1), READY(1),
-    SHADERS(1), SUN(85,0,100,5), RAYS(85,0,100,5), DAPPLE(95,0,100,5), FOG(55,0,100,5),
-    SOFT(65,0,100,5), QUALITY(2,1,3,1),
-    LAMPS(90,0,100,5), SHADOW(85,0,100,5), DUSK(80,0,100,5), FOOT(0,0,100,5),
-    LIGHT(80,0,100,5), HAZE(45,0,100,5), SHADE(45,0,100,5), WIDTH(3,1,6,1), OPACITY(15,5,45,5), FADE(1), FADE_MS(500,100,1500,50), LEAVES(1), WATER(1), ZOOM(6,2,16,1), ANGLE(48,20,80,2), ROTATION(0,-180,180,15),
-    SENSITIVITY(35,5,150,5), HIGHLIGHT(1), ACTIONS(1), BLOOM(65,0,100,5), CONTACT(70,0,100,5), VIGNETTE(45,0,100,5),
-    ROLL(1), PARTICLES(1), DENSITY(2,1,8,1), HUD(1), OFFSET(68,10,140,2);
+    ZOOM(Page.CAMERA,6,2,16,1), ANGLE(Page.CAMERA,48,20,80,2), ROTATION(Page.CAMERA,0,-180,180,15), SENSITIVITY(Page.CAMERA,35,5,150,5), FADE(Page.CAMERA,1), FADE_MS(Page.CAMERA,500,100,1500,50),
+    HIGHLIGHT(Page.COMBAT,1), ACTIONS(Page.COMBAT,1), COMBO(Page.COMBAT,1), ROLL(Page.COMBAT,1), PARTICLES(Page.COMBAT,1), DENSITY(Page.COMBAT,2,1,8,1),
+    HUD(Page.DISPLAY,1), OFFSET(Page.DISPLAY,68,10,140,2), WIDTH(Page.DISPLAY,3,1,6,1), OPACITY(Page.DISPLAY,15,5,45,5), LEAVES(Page.DISPLAY,1), WATER(Page.DISPLAY,1),
+    SHADERS(Page.GRAPHICS,1), LIGHT(Page.GRAPHICS,80,0,100,5), BLOOM(Page.GRAPHICS,65,0,100,5), CONTACT(Page.GRAPHICS,70,0,100,5), VIGNETTE(Page.GRAPHICS,45,0,100,5), HAZE(Page.GRAPHICS,45,0,100,5),
+    LAMPS(Page.LIGHTS,90,0,100,5), SHADOW(Page.LIGHTS,85,0,100,5), DUSK(Page.LIGHTS,80,0,100,5), FOOT(Page.LIGHTS,0,0,100,5), QUALITY(Page.LIGHTS,2,1,3,1), SHADE(Page.LIGHTS,45,0,100,5),
+    SUN(Page.SUN,85,0,100,5), RAYS(Page.SUN,85,0,100,5), DAPPLE(Page.SUN,95,0,100,5), FOG(Page.SUN,55,0,100,5), SOFT(Page.SUN,65,0,100,5), PROFILES(Page.SUN,85,0,100,5),
+    SMOOTH(Page.FX,40,0,100,5), FOV(Page.FX,5,0,12,1), TINT(Page.FX,0,0,5,1), READY(Page.FX,1), PROMPT(Page.FX,1), COUNTDOWN(Page.FX,1),
+    PRESET(Page.WORLD,1,0,3,1), CLOUDS(Page.WORLD,65,0,100,5), WIND(Page.WORLD,65,0,100,5), FLICKER(Page.WORLD,65,0,100,5), GROUND(Page.WORLD,45,0,100,5), DUST(Page.WORLD,1),
+    CLEAR(Page.WATER,45,0,85,5), FLOW(Page.WATER,60,0,100,5), CAUSTICS(Page.WATER,75,0,100,5), FOAM(Page.WATER,1), SPLASH(Page.WATER,1), DETAIL(Page.WATER,2,1,4,1),
+    JOINTS(Page.MOTION,1), IDLE(Page.MOTION,65,0,100,5), SHAKE(Page.MOTION,35,0,100,5), PULL(Page.MOTION,55,0,100,5), NIGHT(Page.MOTION,1), EMBERS(Page.MOTION,1),
+    ENEMIES(Page.HUD,0), BOSS(Page.HUD,1),
+    CYCLE(Page.SCENE,75,0,100,5), PATCHES(Page.SCENE,40,0,100,5), DEPTH(Page.SCENE,65,0,100,5), REFLECT(Page.SCENE,55,0,100,5), SPHERE(Page.SCENE,1), DECOR(Page.SCENE,1);
 
+    enum Page { CAMERA, COMBAT, DISPLAY, GRAPHICS, LIGHTS, SUN, FX, WORLD, WATER, MOTION, HUD, SCENE, KEYS }
+    final Page page;
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("amd-client.properties");
     final int initial, min, max, step;
     public int value;
 
-    Options(int initial) { this(initial,0,1,1); }
-    Options(int initial, int min, int max, int step) {
+    Options(Page page,int initial) { this(page,initial,0,1,1); }
+    Options(Page page,int initial, int min, int max, int step) {
+        this.page=page;
         this.initial = value = initial;
         this.min = min;
         this.max = max;

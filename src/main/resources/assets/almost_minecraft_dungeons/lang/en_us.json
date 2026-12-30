@@ -153,6 +153,8 @@
   "amd.BOSS.help": "Show gold trim and quarter marks on boss bars.",
   "amd.settings": "Settings",
   "amd.search": "Search settings and controls",
+  "amd.searchAll": "Search settings…",
+  "amd.modSettings": "Camp and effects",
   "amd.empty": "No matches",
   "amd.clear": "Clear search",
   "amd.FOOT": "Footlight %",

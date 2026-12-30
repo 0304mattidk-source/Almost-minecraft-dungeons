@@ -21,7 +21,11 @@ Lejren erstatter Minecrafts panorama på titelskærmen og i bl.a. Indstillinger,
 
 Vælg en verden under **Spil**. Brug musehjulet eller pilene ved lange lister. Under nedtællingen kan du trykke **Annuller** eller **Esc**. Slå ventetiden fra med **5 sek.** i listen eller **O → Effekt → Nedtælling i lejren**. **Administrer** åbner Minecrafts almindelige verdensliste til bl.a. sikkerhedskopiering. Minecrafts egne advarsler vises stadig før indlæsning.
 
-Moddets egne indstillinger er stadig på **O** inde i en verden. Lejren findes kun i menuen. Den ændrer ingen blokke i dine verdener.
+### Søg i indstillinger
+
+Åbn **Indstillinger** og klik i feltet øverst, eller tryk **Ctrl+F**. Søg fx efter `lyd`, `lys` eller `nedtælling`. Du kan justere mange Minecraft-valg direkte i søgeresultaterne. Enkelte valg åbner den tilhørende menu, så du stadig får Minecrafts advarsler. Brug musehjulet eller pilene til at skifte side. **Esc** rydder søgningen.
+
+**Lejr og effekter** åbner moddets indstillinger fra hovedmenuen. Brug også **O** i en verden. Moddets sider opbygges automatisk ud fra de registrerede valg og deres kategorier.
 
 ### Dine egne indlæsningsbilleder
 

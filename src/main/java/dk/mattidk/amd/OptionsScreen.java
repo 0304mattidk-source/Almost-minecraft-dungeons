@@ -11,21 +11,25 @@ import net.minecraft.text.Text;
 import static dk.mattidk.amd.Options.*;
 import static org.lwjgl.glfw.GLFW.*;
 
-final class OptionsScreen extends Screen {
-    OptionsScreen() { super(Text.literal("Almost Minecraft Dungeons")); }
-    private static final Options[][] PAGES = {
-        {ZOOM, ANGLE, ROTATION, SENSITIVITY, FADE, FADE_MS},
-        {HIGHLIGHT, ACTIONS, COMBO, ROLL, PARTICLES, DENSITY},
-        {HUD, OFFSET, WIDTH, OPACITY, LEAVES, WATER}, {SHADERS, LIGHT, BLOOM, CONTACT, VIGNETTE, HAZE},
-        {LAMPS, SHADOW, DUSK, FOOT, QUALITY, SHADE},
-        {SUN, RAYS, DAPPLE, FOG, SOFT, PROFILES},
-        {SMOOTH, FOV, TINT, READY, PROMPT, COUNTDOWN}, {PRESET,CLOUDS,WIND,FLICKER,GROUND,DUST},
-        {CLEAR,FLOW,CAUSTICS,FOAM,SPLASH,DETAIL}, {JOINTS,IDLE,SHAKE,PULL,NIGHT,EMBERS}, {ENEMIES,BOSS}, {CYCLE,PATCHES,DEPTH,REFLECT,SPHERE,DECOR}, {}
-    };
-    private final KeyBinding[] keys={AdventureClient.dash,AdventureClient.camera,AdventureClient.menu,
-            AdventureClient.closer,AdventureClient.farther};
+public final class OptionsScreen extends Screen {
+    private final Screen parent;
+    OptionsScreen(){this(null,null);}
+    public OptionsScreen(Screen parent,Options target){
+        super(Text.literal("Almost Minecraft Dungeons"));
+        this.parent=parent;
+        if(target!=null){
+            tab=target.page.ordinal();
+            row=java.util.Arrays.asList(PAGES[tab]).indexOf(target);
+        }
+    }
+    @Override public void close(){client.setScreen(parent);}
+    private static final Options[][] PAGES=java.util.Arrays.stream(Options.Page.values())
+        .map(page->java.util.Arrays.stream(values()).filter(o->o.page==page).toArray(Options[]::new))
+        .toArray(Options[][]::new);
+    private final KeyBinding[] keys=java.util.Arrays.stream(net.minecraft.client.MinecraftClient.getInstance().options.allKeys)
+        .filter(key->key.getTranslationKey().startsWith("key.amd.")).toArray(KeyBinding[]::new);
     private final float[] positions=new float[values().length];
-    private final float[] hover=new float[6];
+    private final float[] hover=new float[Math.max(keys.length,values().length)];
     private int tab,row;
     private boolean dragging,listening;
     private Text warning;
@@ -40,7 +44,7 @@ final class OptionsScreen extends Screen {
     private int content(){return left()+nav()+9;}
     private int navStep(){return Math.min(23,(height-60)/PAGES.length);}
     private int base(){return (height-navStep()*PAGES.length)/2;}
-    private int step(){return Math.min(34,(navStep()*PAGES.length-44)/6);}
+    private int step(){return Math.min(34,(navStep()*PAGES.length-44)/(filtering()?6:Math.max(6,count())));}
     private int top(){return base()+2;}
     private int end(){return left()+span()-6;}
     private int start(){return end()-Math.min(190,(end()-content())/2+12);}
@@ -68,6 +72,10 @@ final class OptionsScreen extends Screen {
             if(label(o.name()+".help").getString().toLowerCase(Locale.ROOT).contains(q))
                 matches.add(new Match(i,j,label(o.name())));
         }
+    }
+    void showKey(KeyBinding key){
+        select(PAGES.length-1);
+        row=Math.max(0,java.util.Arrays.asList(keys).indexOf(key));
     }
     private void openResult(int index){
         if(index<0||index>=matches.size())return;
@@ -251,9 +259,7 @@ final class OptionsScreen extends Screen {
         m.pop();
     }
     private void button(DrawContext g,int x,int y,int w,int h,Text txt,boolean hot,boolean down){
-        panel(g,x,y,w,h,down?0xffa24516:hot?0xff49748a:0xff2a4156,
-                down?GOLD:hot?0xffb3eaf0:0xff65879d,down?0xff68230e:0xff122332,down);
-        if(down)g.fill(x+2,y+h-3,x+w-2,y+h-1,GOLD);
+        CampTheme.face(g,x,y,w,h,hot,down,false);
         fit(g,txt,x+3,y+h/2+(down?1:0),w-6,down?0xffffedbb:WHITE,true);
     }
     private void slider(DrawContext g,Options o,int cy,int mx,boolean hot,boolean sel){
@@ -302,10 +308,11 @@ final class OptionsScreen extends Screen {
         clock=now;
         int l=left(),right=l+span(),h=step(),y0=base(),bottom=y0+navStep()*PAGES.length;
         int x=content(),w=right-x;
-        GuiArt.art(g,"sky",0,0,width,height);
+        if(client.world==null)CampScreen.panorama(g,width,height);
+        else GuiArt.art(g,"sky",0,0,width,height);
         g.fill(0,0,width,height,0xab07121c);
         fit(g,label("settings"),l+4,y0-16,nav()-7,WHITE,false);
-        g.fill(x,y0-26,right,y0-6,0xff14293a);
+        CampTheme.inset(g,x,y0-26,w,20,search.isFocused());
         g.fill(x,y0-7,right,y0-6,search.isFocused()?GOLD:0xff537082);
         g.drawBorder(x+7,y0-21,7,7,0xffa6c8cf);
         for(int i=0;i<4;i++)g.fill(x+13+i,y0-15+i,x+15+i,y0-14+i,0xffa6c8cf);

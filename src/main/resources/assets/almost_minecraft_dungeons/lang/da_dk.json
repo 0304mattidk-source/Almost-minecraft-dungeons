@@ -153,6 +153,8 @@
   "amd.BOSS.help": "Vis guldkanter og kvartmærker på bossbjælker.",
   "amd.settings": "Indstillinger",
   "amd.search": "Søg i indstillinger og taster",
+  "amd.searchAll": "Søg i indstillinger…",
+  "amd.modSettings": "Lejr og effekter",
   "amd.empty": "Ingen resultater",
   "amd.clear": "Ryd søgning",
   "amd.FOOT": "Lys ved fødder %",

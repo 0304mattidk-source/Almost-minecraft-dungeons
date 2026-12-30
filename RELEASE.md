@@ -1,11 +1,10 @@
-**Almost Minecraft Dungeons 0.18.0-alpha · En levende lejr**
+**Almost Minecraft Dungeons 0.19.0-alpha · Knapper og indstillinger**
 
-Bålet brænder allerede på titelskærmen. Lejren følger med i de menuer, der bruger Minecrafts panorama, bl.a. Indstillinger, Multiplayer og Ny verden. Dit skin går først ind, når du trykker på Singleplayer.
+Knapper, faner, tekstfelter og skydere har fået lejrens mørkeblå farver med gyldne kanter og markeringer.
 
-- Buskene følger fire placeringer fra lobbyens terrændata. Løvet bevæger sig i vinden, og blomsterne har buede 3D-kronblade.
-- Fem huse ligger spredt på bakkerne. Den halvt nedgravede træstamme viser årringene fra Minecrafts egestamme.
-- Græskanterne slutter tæt ved terrænet. Den lodrette streg ender i samme højde i lejren og verdenslisten.
-- Den hvide figur på indlæsningsskærmen går med glidende bevægelser.
+Åbn **Indstillinger** og skriv i søgefeltet øverst, eller tryk **Ctrl+F**. Prøv fx `lys`, `lyd` eller `nedtælling`. Brug musehjulet eller pilene til at skifte side. **Esc** rydder søgningen.
+
+Knappen **Lejr og effekter** åbner moddets egen menu uden at du først skal ind i en verden. **O** virker stadig i spillet. Moddets sider opbygges automatisk fra indstillingerne i hver kategori.
 
 Erstat den gamle JAR i profilens `mods`-mappe. Kræver Minecraft Java 1.21.1, Java 21, Fabric Loader 0.16.14+ og Fabric API 0.116.1+ til 1.21.1.
 
