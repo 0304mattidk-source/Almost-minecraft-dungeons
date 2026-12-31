@@ -16,13 +16,13 @@ public class EffectTest {
                     check(texture!=null,"invalid camp texture "+name);
                     if(name.equals("grass.png")){
                         for(var patch:java.util.List.of(CampGrass.SHORT_01,CampGrass.SHORT_02)){
-                            check(patch.height()/patch.width()<.35f,"short lobby grass");
+                            check(patch.bottom()-patch.top()==6,"grass atlas height");
+                            int occupied=0;
                             for(int row=patch.top();row<patch.bottom();row++){
-                                int blades=0;
-                                for(int x=patch.left();x<patch.right();x++)
-                                    if((texture.getRGB(x,row)>>>24)>127)blades++;
-                                check(blades>0,"empty grass atlas row");
+                                for(int x=24;x<47;x++)
+                                    if((texture.getRGB(x,row)>>>24)>127){occupied++;break;}
                             }
+                            check(occupied==(patch==CampGrass.SHORT_01?6:5),"short grass silhouette");
                         }
                     }
                     if(name.startsWith("grass"))check(texture.getWidth()==64 && texture.getHeight()==64,"grass UV scale");

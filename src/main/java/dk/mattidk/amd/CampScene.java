@@ -198,6 +198,7 @@ final class CampScene {
         v(x,low,z+1,a);v(x+1,low,z+1,a);v(x+1,high,z+1,a);v(x,high,z+1,a);
         v(x,low,z,b);v(x,low,z+1,b);v(x,high,z+1,b);v(x,high,z,b);
     }
+    private static int soil(boolean dark){return dark?0x897152:0x927354;}
     private void ground(){
         rng.setSeed(421);
         for(int i=0;i<HEIGHT.length;i++)for(int j=0;j<HEIGHT[i].length();j++){
@@ -208,7 +209,7 @@ final class CampScene {
             boolean timber=tile=='L';
             if(timber)y=0;
             if(height(x-1,z)<y || height(x,z+1)<y){
-                cliff(x,y-1.5f,y-.20f,z,0x75492f);
+                cliff(x,y-1.5f,y-.20f,z,soil(((x*31+z*13) & 2)==0));
                 cliff(x,y-.20f,y,z,0x4e8d2b);
                 for(int k=0;k<8;k++){
                     int seed=(x*71+z*79+k*11+k*k)&7;
@@ -224,7 +225,7 @@ final class CampScene {
             int n=(dirt>0 && dirt<1)?8:4;
             for(int u=0;u<n;u++)for(int v=0;v<n;v++){
                 float a=x+(float)u/n,b=z+(float)v/n,s=1f/n;
-                int color=rng.nextFloat()<dirt ? (rng.nextBoolean()?0x897152:0x927354)
+                int color=rng.nextFloat()<dirt ? soil(rng.nextBoolean())
                     : (rng.nextBoolean()?0x518237:0x467c32);
                 top(a,y,b,color);top(a+s,y,b,color);top(a+s,y,b+s,color);top(a,y,b+s,color);
             }
