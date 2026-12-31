@@ -12,6 +12,12 @@ public class EffectTest {
         }
         check(CampLayout.height(3,-8)==.5f && CampLayout.height(3,-4)==0,"log and clearing");
         check(CampLayout.BUSHES.length==19,"lobby shrub pivots");
+        check(CampLayout.PLANTS.length==65 && CampLayout.TREES.length==10,"map vegetation");
+        var pit=new CampLayout.Point(CampLayout.FIRE_X,0,CampLayout.FIRE_Z);
+        var slot=new CampLayout.Point(CampLayout.entranceX(1),-.05514f,CampLayout.entranceZ(1));
+        check(Math.abs(pit.screenX(800,450)-417)<1 && Math.abs(pit.screenY(800,450)-339)<1,"lobby fire");
+        check(Math.abs(slot.screenX(800,450)-297)<1 && Math.abs(slot.screenY(800,450)-306)<1,"first player");
+        check(Math.abs(pit.screenX(1000,450)-pit.screenX(800,450)-100)<.01,"wide view");
         var near=CampLayout.BUSHES[2];
         check(Math.abs(near.east()-1.2)<.0001 && near.up()==.5f && near.south()==3,"terrain pivot");
         for(int i=1;i<=3;i++)

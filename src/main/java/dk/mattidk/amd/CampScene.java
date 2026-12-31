@@ -134,6 +134,11 @@ final class CampScene {
             rect(x,y,19,450-y,c);
             fir(x,y+6,5+rng.nextInt(13),c);
         }
+        for(var tree:TREES){
+            float d=depth(tree.x(),tree.y(),tree.z());
+            int size=round(1.95f*focal(width,450)/d);
+            fir(tree.screenX(width,450),tree.screenY(width,450),size,0xff0a1532);
+        }
         for(int i=0;i<22;i++){
             float x=(i*67+t*(i%3+1)*1.6f)%(width+220)-180;
             int y=166+(i*19)%104;
@@ -229,22 +234,35 @@ final class CampScene {
     private void plants(){
         for(var b:BUSHES){
             float x=b.east(),z=b.south();
-            float across=(x-FIRE_X)*.802f+(z-FIRE_Z)*.597f;
-            float depth=(z-FIRE_Z)*.802f-(x-FIRE_X)*.597f;
-            if(abs(across)>12-depth*.48f || depth < -17)continue;
+            double across=(x-EYE_X)*cos(YAW)+(z-EYE_Z)*sin(YAW);
+            float d=depth(x,b.up(),z);
+            if(abs(across)>d*.85f+3 || d<1 || d>31)continue;
             boolean near=z>0;
             shrub(x,b.up(),z,near?1.48f:1.75f,near?2.16f:1.85f,b.yaw());
         }
         // Low tufts attached to the two grass pivots by the seat.
         tuft(4.45f,-6.8f,.34f);
         tuft(1.5f,-6.8f,.19f);
-        flower(-2.51f,-.89f,.81f,0xb998ff);
-        flower(-2.13f,-.64f,1.03f,0x9487ff);
-        flower(-1.78f,-.59f,.86f,0xceadff);
-        flower(-1.54f,-.95f,.6f,0xffdca5);
-        flower(5.89f,-7.85f,.95f,0x9b85ff);
-        flower(5.56f,-7.65f,.69f,0xc0adff);
-        flower(6.16f,-7.99f,.61f,0x9775de);
+        for(var p:PLANTS){
+            float d=depth(p.x(),p.y(),p.z());
+            if(d<2 || abs((p.x()-EYE_X)*cos(YAW)+(p.z()-EYE_Z)*sin(YAW))>d*.85+1)continue;
+            boolean grass=p.kind()==SHORT || p.kind()==TALL;
+            for(int i=0;i<(grass?5:p.kind()==BLUET?3:1);i++){
+                double angle=p.yaw()+i*2*PI/(grass?5:3);
+                float dx=(float)cos(angle),dz=(float)sin(angle);
+                float x=p.x(),y=p.y(),z=p.z(),size=p.scale();
+                if(grass){
+                    float tip=y+size*(p.kind()==SHORT?.09f:.19f);
+                    int green=tint(0x548122,.43f,warmth(x,y,z));
+                    v(x,y,z,green);
+                    v(x+.15f*dx-.065f*dz,y+.045f,z+.15f*dz+.065f*dx,green);
+                    v(x+.28f*dx,tip,z+.28f*dz,green);
+                    v(x+.15f*dx+.065f*dz,y+.045f,z+.15f*dz-.065f*dx,green);
+                }else if(p.kind()==BLUET){
+                    flower(x+.25f*dx,y,z+.25f*dz,size*(.69f+.11f*i),i==1?0xc1aaff:0x9487ff);
+                }else flower(x,y,z,size,p.kind()==TULIP?0xff839c:0x668dff);
+            }
+        }
     }
     private void tuft(float x,float z,float h){
         for(int i=0;i<5;i++){
@@ -291,8 +309,7 @@ final class CampScene {
     }
 
     // Cup-shaped flowers. Each petal is a curved strip with a rounded tip.
-    private void flower(float x,float z,float size,int color){
-        float base=height((int)floor(x),(int)floor(z));
+    private void flower(float x,float base,float z,float size,int color){
         float h=.49f*size;
         float sway=.039f*(float)sin(t*1.8f+x*3+z);
         float cx=x+sway,cy=base+h;
@@ -494,9 +511,10 @@ final class CampScene {
     void render(DrawContext g,int w,int h,float seconds,float actorTime){
         t=seconds;
         flame=1+.043f*(float)sin(t*9)+.025f*(float)sin(t*15);
-        float s=min(w,h*16f/9)/13.45f;
-        var world=new Matrix4f().translation(w*.522f,h*.747f,-350).scale(s,-s,14)
-                .rotateX(.176f).rotateY(.686f).translate(-FIRE_X,0,-FIRE_Z);
+        float distance=depth(FIRE_X,0,FIRE_Z);
+        float s=focal(w,h)/distance;
+        var world=new Matrix4f().translation(w*.5f,h*.5f,-350).scale(s,-s,14)
+                .translate(0,0,distance).rotateX(PITCH).rotateY(YAW).translate(-EYE_X,-EYE_Y,-EYE_Z);
         g.draw();
         RenderSystem.disableCull();
         RenderSystem.enableBlend();
@@ -511,7 +529,7 @@ final class CampScene {
             var gui=new Matrix4f(RenderSystem.getProjectionMatrix());
             var sort=RenderSystem.getVertexSorting();
             var lens=new Matrix4f().translation(w*.5f,h*.5f,-350)
-                .mul(new Matrix4f().m23(-1f/(14*23))).translate(-w*.5f,-h*.5f,350);
+                .mul(new Matrix4f().m23(-1f/(14*distance))).translate(-w*.5f,-h*.5f,350);
             var view=RenderSystem.getModelViewMatrix();
             RenderSystem.setProjectionMatrix(new Matrix4f(gui).mul(view).mul(lens).mul(new Matrix4f(view).invert()),sort);
             try{
@@ -524,7 +542,7 @@ final class CampScene {
                 if(actorTime>=0)player(g,world,actorTime);
             }finally{ RenderSystem.setProjectionMatrix(gui,sort); }
             // A soft halo around the fire in screen space, behind the labels.
-            var fire=world.transformPosition(FIRE_X,.65f,FIRE_Z,new org.joml.Vector3f());
+            var fire=lens.transformProject(world.transformPosition(FIRE_X,.65f,FIRE_Z,new org.joml.Vector3f()));
             RenderSystem.disableDepthTest();
             RenderSystem.depthMask(false);
             RenderSystem.disableCull();

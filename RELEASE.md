@@ -1,10 +1,8 @@
-**Almost Minecraft Dungeons 0.22.0-alpha · Lejrens lys og placeringer**
+**Almost Minecraft Dungeons 0.23.0-alpha · Lejrens kamera**
 
-- Brændet har lysere overkanter og mørkere ydersider. Lyset fra bålet rammer også bakken, træstammen og dit skin.
-- Lejren har fået perspektiv, en dybere dal, en snoet flod og flere buske. Det lokale terræn er kontrolleret mod lobbyens model, og lyset og beplantningen følger de tilgængelige komponentplaceringer.
-- De nederste knapper på startskærmen, i Singleplayer og i verdenslisten flugter nu række for række.
-
-Kamera og baggrund er tilpasset visuelt. Den præcise placering af alle objekter er ikke bekræftet.
+- Startskærmen, Singleplayer og verdenslisten bruger nu lobbykameraets placering, vinkel og synsfelt fra Menu_Spicewood.
+- Dit skin går hen til den første spillerplads ved stammen. Ruten er justeret, så figuren går uden om bålet.
+- 65 planter på lejrens terræn og 10 træer i dalen har fået placeringer fra kortet. Blomster, træer og landskab er fortsat moddets egne fortolkninger.
 
 Erstat den gamle JAR i profilens `mods`-mappe. Kræver Minecraft Java 1.21.1, Java 21, Fabric Loader 0.16.14+ og Fabric API 0.116.1+ til 1.21.1.
 

@@ -12,7 +12,7 @@ Et uofficielt Fabric-mod til **Minecraft Java 1.21.1** med egne bevægelses- og 
 
 Lejren erstatter Minecrafts panorama på titelskærmen og i bl.a. Indstillinger, Multiplayer og Ny verden. Hovedmenuen og Singleplayer har samme tekstknapper til venstre. Sprog og tilgængelighed findes nederst til højre på startskærmen. Tryk **Singleplayer** i hovedmenuen for at starte figurens entré. Dit skin følger stien rundt om bålet til træstammen og sætter sig ved bålet. Du kan klikke med det samme eller bruge Tab og Enter.
 
-Terrænet omkring bålet følger et udsnit på 22 × 22 felter af den delte lobbymodel. Lejrens lys, græstuer og buske bruger placeringer fra lobbyens blueprint. Perspektiv, blomster og landskabet i det fjerne er tilpasset efter referencebilledet.
+Terrænet omkring bålet følger et udsnit på 22 × 22 felter af den delte lobbymodel. Lejrens lys, græstuer og buske bruger placeringer fra lobbyens blueprint. Kameraet følger Camera_Lobby i Menu_Spicewood. Første spillerplads, 65 planteplaceringer på terrænet og 10 træpositioner i dalen er omregnet til lejrens lokale koordinater. Moddet tegner selv planterne og baggrunden.
 
 Bålet knitrer, og der høres lave skridt og et dæmpet knirk, når figuren sætter sig. Justér lydstyrken under Minecrafts lydindstillinger under **Omgivelser/Miljø**.
 
