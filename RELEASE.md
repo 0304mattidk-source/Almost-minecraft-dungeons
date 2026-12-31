@@ -1,8 +1,8 @@
-**Almost Minecraft Dungeons 0.32.0-alpha · Menuer og indlæsning**
+**Almost Minecraft Dungeons 0.33.0-alpha · Nyt landskab i lejren**
 
-- Tilbage er rykket én række op i Singleplayer og Verdener. Afslut spil bliver stående.
-- Annuller bruger nu hele pixels til bogstaverne, så knapfarven ikke bryder igennem L’et.
-- Indlæsningsbilledet bliver nu stående under Minecrafts korte mellemskærm, når den lokale server starter.
+- Den tidligere landsbybaggrund er erstattet af lag fra de delte lobbyfiler med bjerge, sletter, ørken og to tårne.
+- Vindmølle, vandfald, tåge og 16 lys følger lobbyens placeringer. Himmel og bevægelse er tilpasset til Minecraft.
+- Lejrbål, figur, menuknapper og indlæsningsskærme er bevaret.
 
 Erstat den gamle JAR i profilens `mods`-mappe. Kræver Minecraft Java 1.21.1, Java 21, Fabric Loader 0.16.14+ og Fabric API 0.116.1+ til 1.21.1.
 
