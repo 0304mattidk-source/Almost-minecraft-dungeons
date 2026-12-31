@@ -59,7 +59,7 @@ public class EffectTest {
         var near=CampLayout.BUSHES[2];
         check(Math.abs(near.east()-1.2)<.0001 && near.up()==.5f && near.south()==3,"terrain pivot");
         for(int i=0;i<3;i++)
-            check(CampLayout.menuRow(i,4)==CampLayout.menuRow(i+1,5),"continuous rows above back");
+            check(CampLayout.menuRow(i,4)==CampLayout.menuRow(i,5),"align upper buttons with title rows");
         check(CampLayout.menuRow(3,4)==4,"last row anchored");
         check(CampLayout.menuRow(3,4)==CampLayout.menuRow(4,5),"back and quit");
         check(CampLight.falloff(49)==0 && CampLight.falloff(64)==0,"lamp radius");

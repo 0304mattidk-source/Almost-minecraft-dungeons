@@ -93,35 +93,12 @@ public final class CampLoading {
         m.pop();
     }
 
-    // Continuous gait with swinging feet and a slight tilt through the spine.
+    private static final Identifier WALKER=Identifier.of("almost_minecraft_dungeons","textures/gui/walker.png");
     private static void walker(DrawContext g,long time){
-        var m=g.getMatrices();
-        double phase=(time%980)*Math.PI*2/980;
-        float swing=(float)Math.sin(phase);
-        m.push();
-        m.translate(0,.9f*Math.cos(phase*2),0);
-        m.scale(.061f,.061f,1);
-        int white=0xfffffdf3;
-        for(int side:new int[]{1,-1}){
-            m.push();
-            m.translate(side*26,94-13*side*swing,0);
-            m.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotation(-side*(.10f+.73f*swing*swing)));
-            int leg=side*swing>0?0xffd7dfdc:white;
-            g.fill(-35,-29,35,100,leg);
-            g.fill(-47,60,37,105,leg);
-            m.pop();
-        }
-        m.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotation(-.12f+.042f*swing));
-        g.fill(-41,-105,41,123,white);
-        m.translate(-17,-140,0);
-        m.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotation(.055f*swing));
-        g.fill(-98,-80,98,80,white);
-        int ink=0xff0c202a;
-        g.fill(-97,-39,-79,-2,ink);
-        g.fill(-54,-39,-34,-2,ink);
-        g.fill(-79,-2,-54,44,ink);
-        g.fill(-94,20,-79,74,ink);
-        g.fill(-54,20,-39,74,ink);
-        m.pop();
+        int frame=(int)((time/60)%16);
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+        g.drawTexture(WALKER,-11,-16,22,33,(frame%4)*128f,(frame/4)*192f,128,192,512,768);
+        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
     }
 }
