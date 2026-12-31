@@ -14,9 +14,11 @@ Lejren erstatter Minecrafts panorama på titelskærmen og i bl.a. Indstillinger,
 
 Terrænet omkring bålet følger et udsnit på 22 × 22 felter af den delte lobbymodel. Lejrens lys, græstuer og buske bruger placeringer fra lobbyens blueprint. Kameraet følger Camera_Lobby i Menu_Spicewood. Første spillerplads, 65 planteplaceringer på terrænet og 10 træpositioner i dalen er omregnet til lejrens lokale koordinater. Moddet tegner selv blomsterne og baggrunden. De 19 buske har fire varianter. Kameraet viser kun de dele, som er i billedet og ikke ligger bag terrænet.
 
+Græstuerne bruger to størrelser fra de delte CampSW-modeller. Farven skifter fra rod til spids. Materialet bruger den grønne kanal fra T_FoliageGrass_MRE til at variere glansen. Vinden bevæger spidserne, mens rødderne står stille.
+
 Bålet belyser græs, sti og granplanker med en radius på syv blokke. Moddets egen shader bruger farven `#FFCA7D`. De tre pulsers hastigheder fortolkes som cyklusser pr. sekund. Eksponering, flimmerkurver og tågelag er tilpasset til Minecraft. Slår du shaders fra, bruges Minecrafts standardprogram til teksturerne.
 
-Fra version 0.26 følger lejrens træer og buske med i JAR-filen. Den separate ressourcepakke fra 0.24 kan deaktiveres. Materialerne kan fortsat udskiftes via ressourcepakker. De syv modeller og to teksturer under `assets/almost_minecraft_dungeons/camp/` er konverteret fra brugerens filer fra Minecraft Dungeons II. Projektets MIT-licens for koden dækker ikke disse tredjepartsfiler.
+Fra version 0.26 følger lejrens træer og buske med i JAR-filen. Den separate ressourcepakke fra 0.24 kan deaktiveres. Materialerne kan fortsat udskiftes via ressourcepakker. De syv modeller og fire teksturer under `assets/almost_minecraft_dungeons/camp/` er konverteret fra brugerens filer fra Minecraft Dungeons II. Projektets MIT-licens for koden dækker ikke disse tredjepartsfiler.
 
 Bålet knitrer, og der høres lave skridt og et dæmpet knirk, når figuren sætter sig. Justér lydstyrken under Minecrafts lydindstillinger under **Omgivelser/Miljø**.
 
@@ -29,7 +31,7 @@ Under **Indstillinger → Lejr og effekter → Menu** kan du vælge knapper, lej
 | Indstillinger | Åbn Minecrafts almindelige indstillinger |
 | Tilbage eller Esc | Vend tilbage til hovedmenuen |
 
-Vælg en verden under **Spil**. Brug musehjulet eller pilene ved lange lister. Under nedtællingen kan du trykke **Annuller** eller **Esc**. Slå ventetiden fra under **O → Menu → Nedtælling i lejren**. **Administrer** åbner Minecrafts almindelige verdensliste til bl.a. sikkerhedskopiering. Minecrafts egne advarsler vises stadig før indlæsning.
+Vælg en verden under **Spil**. Brug musehjulet eller pilene ved lange lister. Under nedtællingen kan du klikke på **Annuller** nederst til venstre eller trykke **Esc** for at vende tilbage til lejren. Slå ventetiden fra under **O → Menu → Nedtælling i lejren**. **Administrer** åbner Minecrafts almindelige verdensliste til bl.a. sikkerhedskopiering. Minecrafts egne advarsler vises stadig før indlæsning.
 
 ### Søg i indstillinger
 

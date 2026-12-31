@@ -237,11 +237,8 @@ final class CampScene {
     }
     private final CampMaterial material=new CampMaterial();
     private void surfaces(){
-        material.begin(matrix,"short_grass",flame);
-        tuft(4.45f,0,-6.8f,.55f,0);
-        tuft(1.5f,0,-6.8f,.48f,0);
-        for(var p:PLANTS)if(p.kind()==SHORT || p.kind()==TALL)
-            tuft(p.x(),p.y(),p.z(),p.scale()*(p.kind()==SHORT?.44f:.60f),p.yaw());
+        material.beginGrass(matrix,flame);
+        CampGrass.draw(material,t);
         material.end();
         material.begin(matrix,"spruce_planks",flame);
         for(int j=-1;j<=1;j+=2){
@@ -267,16 +264,6 @@ final class CampScene {
         int c=0xffffdcad;
         material.vertex(x-dx-sx,h,z-dz-sz,0,.5f,c);material.vertex(x+dx-sx,h,z+dz-sz,1,.5f,c);
         material.vertex(x+dx+sx,h,z+dz+sz,1,.74f,c);material.vertex(x-dx+sx,h,z-dz+sz,0,.74f,c);
-    }
-    private void tuft(float x,float y,float z,float size,float yaw){
-        float sway=.025f*(float)sin(t*1.7+x-z);
-        for(int i=0;i<2;i++){
-            double angle=yaw+PI/4+i*PI/2;
-            float dx=.69f*size*(float)cos(angle),dz=.69f*size*(float)sin(angle);
-            material.vertex(x-dx,y,z-dz,0,1,0xcb81b13e);material.vertex(x+dx,y,z+dz,1,1,0xcb81b13e);
-            material.vertex(x+dx+sway,y+size,z+dz,1,0,0xffceff77);
-            material.vertex(x-dx+sway,y+size,z-dz,0,0,0xffceff77);
-        }
     }
     private final CampFoliage foliage=new CampFoliage();
     private void plants(){

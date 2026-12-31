@@ -1,9 +1,8 @@
-**Almost Minecraft Dungeons 0.26.0-alpha · Lejren**
+**Almost Minecraft Dungeons 0.27.0-alpha · Græs og nedtælling**
 
-- Knapperne over Tilbage er rykket én række ned på Singleplayer og i verdenslisten. Tilbage og Afslut spil står samme sted som før.
-- Græstuerne er lysere og højere. Stien og græsblokkene har igen mønsteret fra 0.24.
-- Stammen ved bålet er afbarket gran med årringe og bruger samme belysning som brændet.
-- Alle fire buskvarianter, de tre grantræsmodeller og deres teksturer er med i JAR-filen. Den separate ressourcepakke er valgfri.
+- Lejren har fået to græshøjder med forskellige bladformer, farveovergange og bevægelse i vinden. Stien og græsblokkene er uændrede.
+- Under nedtællingen er verdenslisten skjult. Nederst til venstre kan du se verdensnavn, sekunder og en rød Annuller-knap med Esc-mærke.
+- Klik på knappen eller tryk Esc for at blive i lejren. Hvis du har slået de tilpassede knapper fra, vises Minecrafts standardknap.
 
 Erstat den gamle JAR i profilens `mods`-mappe. Kræver Minecraft Java 1.21.1, Java 21, Fabric Loader 0.16.14+ og Fabric API 0.116.1+ til 1.21.1.
 

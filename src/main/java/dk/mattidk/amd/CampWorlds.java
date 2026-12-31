@@ -102,10 +102,56 @@ final class CampWorlds extends Screen {
         addDrawableChild(b);
     }
 
+    private int cancelHeight(){return Math.clamp(height/19,16,28);}
+    private int cancelY(){return height-height/8-cancelHeight();}
+    private void cancelButton(){
+        Text label=Text.translatable("amd.camp.cancel").formatted(Formatting.BOLD);
+        int h=cancelHeight(),y=cancelY();
+        int w=Math.max(h*4,Math.round(textRenderer.getWidth(label)*.72f)+28);
+        if(!Options.BUTTONS.on()){
+            action(left,y,w,h,label,null,this::close,true);
+            return;
+        }
+        addDrawableChild(new ButtonWidget(left,y,w,h,label,b->close(),s->s.get()){
+            @Override protected void renderWidget(DrawContext g,int mx,int my,float dt){
+                int x=getX(),top=getY(),right=x+w,bottom=top+h;
+                boolean hot=isSelected();
+                int outline=hot?0xffffda8a:0xff240f1a;
+                g.fill(x-1,top+2,right+1,bottom+2,0x9103050b);
+                g.fill(x,top-1,right,bottom+1,outline);
+                g.fill(x-1,top,right+1,bottom,outline);
+                g.fill(x,top,right,bottom,0xff682022);
+                g.fill(x,top,right,bottom-2,hot?0xffdb5445:0xffae3934);
+                g.fill(x+1,top,right-1,top+1,hot?0xffffa587:0xffe87d66);
+                g.fill(x,top+1,x+1,bottom-2,0xffcd5a4a);
+                int cy=top+(h-2)/2;
+                int keyWidth=Math.max(15,h);
+                int key=right-keyWidth-4;
+                float scale=Math.min(h/19f,(key-x-8f)/textRenderer.getWidth(label));
+                var m=g.getMatrices();
+                m.push();
+                m.translate((x+key-scale*textRenderer.getWidth(label))*.5f,cy-scale*4,0);
+                m.scale(scale,scale,1);
+                g.drawTextWithShadow(textRenderer,label,0,0,0xfffff9ee);
+                m.pop();
+                int half=Math.max(5,h/3);
+                g.fill(key,cy-half,key+keyWidth,cy+half+1,0xff35171e);
+                g.fill(key+1,cy-half+1,key+keyWidth-1,cy+half,0xffa7a5a7);
+                g.fill(key+1,cy-half+1,key+keyWidth-1,cy+half-1,0xfff0ece9);
+                float esc=(keyWidth-4f)/textRenderer.getWidth("ESC");
+                m.push();
+                m.translate(key+2,cy-4*esc,0);
+                m.scale(esc,esc,1);
+                g.drawText(textRenderer,"ESC",0,0,0xff211c25,false);
+                m.pop();
+            }
+        });
+    }
+
     private void rebuild(){
         setFocused(null); clearChildren();
         if(choice!=null){
-            action(left,height-40,pane,20,Text.translatable("amd.camp.cancel"),null,this::close,true);
+            cancelButton();
             return;
         }
 
@@ -140,25 +186,44 @@ final class CampWorlds extends Screen {
         if(choice==null && dy!=0)scroll(dy>0?-1:1);
         return true;
     }
-    @Override public void close(){choice=null;client.setScreen(camp);}
+    @Override public void close(){
+        choice=null;
+        if(artwork!=null)artwork.cancel(false);
+        artwork=null;
+        client.setScreen(camp);
+    }
     @Override public void renderBackground(DrawContext g,int mx,int my,float dt){}
     @Override public void render(DrawContext g,int mx,int my,float dt){
         camp.backdrop(g);
-        int edge=left+pane+12;
-        for(int x=0;x<edge;x+=2)g.fill(x,0,x+2,height,((int)(220*(1-Math.pow((double)x/edge,4)))<<24)|0x050b1a);
-        int y=choice==null?top-20:height-78;
-        if(Options.BUTTONS.on()){
-            g.fill(left-10,y,left-9,CampScreen.railEnd(width,height),0x997e828e);
-            CampScreen.diamond(g,left-10,CampScreen.railEnd(width,height),2,0xffbd945a);
-        }
         if(choice==null){
+            int edge=left+pane+12;
+            for(int x=0;x<edge;x+=2)g.fill(x,0,x+2,height,((int)(220*(1-Math.pow((double)x/edge,4)))<<24)|0x050b1a);
+            int y=top-20;
+            if(Options.BUTTONS.on()){
+                g.fill(left-10,y,left-9,CampScreen.railEnd(width,height),0x997e828e);
+                CampScreen.diamond(g,left-10,CampScreen.railEnd(width,height),2,0xffbd945a);
+            }
             g.drawTextWithShadow(textRenderer,title.copy().formatted(Formatting.BOLD),left,y,0xffffc55b);
             if(status!=null||pending!=null)g.drawTextWithShadow(textRenderer,status==null?Text.literal("..."):Text.translatable(status),left,top+6,0xffeee6da);
         }else{
+            int h=cancelHeight(),y=cancelY(),end=y+h+h/2;
             long ms=Math.max(0,deadline-Util.getMeasuringTimeMs());
-            g.drawTextWithShadow(textRenderer,(ms==0?Text.literal("LOADING..."):Text.translatable("amd.camp.wait",(ms+999)/1000)).formatted(Formatting.BOLD),left,y,0xffffc55b);
-            g.drawTextWithShadow(textRenderer,textRenderer.trimToWidth(choice.getDisplayName(),pane),left,y+14,0xffffffff);
-            g.fill(left,y+29,left+(int)(pane*ms/5000),y+31,0xffffbf49);
+            Text wait=(ms==0?Text.literal("LOADING..."):Text.translatable("amd.camp.wait",(ms+999)/1000)).formatted(Formatting.BOLD);
+            float scale=Math.min(h/12f,(float)pane/textRenderer.getWidth(wait));
+            if(Options.BUTTONS.on()){
+                int rail=left-10;
+                g.fill(rail,y-h,rail+1,end-2,0x997e828e);
+                g.fill(rail+2,end,left+4*h,end+1,0x997e828e);
+                CampScreen.diamond(g,rail,end,2,0xff858085);
+                CampScreen.diamond(g,rail,end,1,0xff24232b);
+            }
+            var m=g.getMatrices();
+            m.push();
+            m.translate(left,y-h,0);
+            m.scale(scale,scale,1);
+            g.drawTextWithShadow(textRenderer,wait,0,0,0xfffffbef);
+            m.pop();
+            g.drawTextWithShadow(textRenderer,textRenderer.trimToWidth(choice.getDisplayName(),pane),left,y-h-18,0xffdad6d1);
         }
         super.render(g,mx,my,dt);
     }

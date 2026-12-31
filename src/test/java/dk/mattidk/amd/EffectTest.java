@@ -5,13 +5,17 @@ public class EffectTest {
         if(!ok) throw new AssertionError(name);
     }
     public static void main(String[] args) throws java.io.IOException {
-        for(String name:new String[]{"bush.png","spruce.png","sm_plainsbush_01.mesh","sm_plainsbush_02.mesh",
+        for(String name:new String[]{"grass.png","grass_mre.png","bush.png","spruce.png","sm_plainsbush_01.mesh","sm_plainsbush_02.mesh",
                 "sm_plainsbush_03.mesh","sm_plainsbush_04.mesh","sm_tree_spruce_3x3_var1.mesh",
                 "sm_tree_spruce_3x3_var2.mesh","sm_tree_spruce_3x3_var3.mesh"}){
             try(var in=EffectTest.class.getResourceAsStream("/assets/almost_minecraft_dungeons/camp/"+name)){
                 check(in!=null,"missing bundled camp art "+name);
                 if(name.endsWith(".mesh"))CampMesh.read(in);
-                else check(javax.imageio.ImageIO.read(in)!=null,"invalid camp texture "+name);
+                else {
+                    var texture=javax.imageio.ImageIO.read(in);
+                    check(texture!=null,"invalid camp texture "+name);
+                    if(name.startsWith("grass"))check(texture.getWidth()==64 && texture.getHeight()==64,"grass UV scale");
+                }
             }
         }
         var triangle=java.nio.ByteBuffer.allocate(90);

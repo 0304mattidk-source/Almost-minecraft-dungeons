@@ -1,5 +1,7 @@
 #version 150
 uniform sampler2D Sampler0;
+uniform sampler2D Sampler1;
+uniform float Grass;
 uniform vec4 Lamp;
 uniform float Power;
 in vec3 localPos;
@@ -17,5 +19,9 @@ void main(){
     vec3 moon=vec3(.21,.30,.53);
     vec3 surface=texel.rgb*tint.rgb;
     vec3 diffuse=surface*(moon+amber*glow*tint.a);
+    if(Grass>0.5){
+        float roughness=texture(Sampler1,uv).g;
+        diffuse+=amber*glow*(1.0-roughness)*.12*tint.a;
+    }
     fragColor=vec4(diffuse+amber*glow*tint.a*.035,texel.a);
 }
