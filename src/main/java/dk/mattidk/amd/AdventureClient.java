@@ -59,6 +59,7 @@ public class AdventureClient implements ClientModInitializer {
 
     public void onInitializeClient() {
         CampFoliage.registerReload();
+        CampMaterial.register();
         Options.load();
         CampLoading.ensureFolder();
         ClientTickEvents.END_CLIENT_TICK.register(CampSounds::tick);

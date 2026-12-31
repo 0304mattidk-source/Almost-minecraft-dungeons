@@ -1,9 +1,11 @@
-**Almost Minecraft Dungeons 0.24.0-alpha · Træer og buske i lejren**
+**Almost Minecraft Dungeons 0.25.0-alpha · Lys og materialer i lejren**
 
-- Fjernede afstandsgrænsen, som skjulte buske i dalen. Alle 19 buskplaceringer følger nu hver sin variant og rotation.
-- Ti grantræer placeres i 3D, så bakkerne kan skjule dele af dem.
-- Blade får en kølig nattefarve og varmere toner tæt på bålet. Spidserne bevæger sig i vinden.
-- En separat ressourcepakke kan erstatte buske og grantræer. GitHub-udgaven indeholder egne modeller og bruger Minecrafts bladteksturer som standard.
+- Brændet har nu granplankernes åretegning. De små gnister er fjernet, og flammerne er bevaret.
+- Græstuer bruger Minecrafts korte græs. Græs, sti og brænde deler en ny shader med varmt bållys og tre pulser. Lyset aftager over syv blokke.
+- Landsbyen til venstre har fået et svagere lysskær. Tågen bevæger sig i tre lag over dalen.
+- De øverste valg i Singleplayer og verdenslisten er rykket en række op. Tilbage og Afslut spil står fortsat på samme linje.
+
+Den separate ressourcepakke til træer og buske fra 0.24 virker stadig.
 
 Erstat den gamle JAR i profilens `mods`-mappe. Kræver Minecraft Java 1.21.1, Java 21, Fabric Loader 0.16.14+ og Fabric API 0.116.1+ til 1.21.1.
 

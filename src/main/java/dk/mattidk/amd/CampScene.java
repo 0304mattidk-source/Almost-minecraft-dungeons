@@ -112,7 +112,7 @@ final class CampScene {
                 rect(x+1,y-4,7,2,0xff17132f);
                 rect(x+2,y+2,2,2,0xffffbd53);
                 rect(x+5,y+2,2,2,0xffde6528);
-                for(int r=2;r<10;r+=2)rect(x+4-r/2,y+3-r/2,r,r,0x24ff7519);
+                for(int r=2;r<10;r+=2)rect(x+4-r/2,y+3-r/2,r,r,0x15ff7519);
                 for(int k=0;k<4;k++)rect(x+2+(float)sin(k*4+t),water+k*3,4,1,0x42ff9b40);
             }
         }
@@ -123,7 +123,7 @@ final class CampScene {
                 float r=j*2.7f;
                 for(int k=-6;k<6;k++){
                     float a=r*(float)sqrt(1-pow((k+.5)/6,2));
-                    rect(cx-a,155+k*r*.072f,2*a,r*.072f,i==0?0x08ff5410:0x048e567b);
+                    rect(cx-a,155+k*r*.072f,2*a,r*.072f,i==0?0x02e46a32:0x038e567b);
                 }
             }
         }
@@ -133,6 +133,25 @@ final class CampScene {
             int c=i%2==0?0xff0a1532:0xff0b1936;
             rect(x,y,19,450-y,c);
             fir(x,y+6,5+rng.nextInt(13),c);
+        }
+        end();
+        valleyFog(width,h);
+    }
+    private void valleyFog(float width,int h){
+        if(!Options.SHADERS.on())return;
+        begin(new Matrix4f().scale(h/450f,h/450f,1));
+        // Three independent soft bands with staggered breaks over the river.
+        for(int layer=0;layer<3;layer++){
+            float phase=t*(.065f+.024f*layer)+layer*2.7f;
+            for(int i=0;i<80;i++){
+                float x=i*width/80;
+                float y=161+layer*31+9*(float)sin(i*.1+phase);
+                float mask=.5f+.5f*(float)sin(i*.19+phase);
+                for(int j=-4;j<=4;j++){
+                    int alpha=round((4+9*mask)*(1-j*j/20f));
+                    rect(x,y+5*j,width/80,5,(alpha<<24)|0x728ede);
+                }
+            }
         }
         for(int i=0;i<22;i++){
             float x=(i*67+t*(i%3+1)*1.6f)%(width+220)-180;
@@ -160,18 +179,10 @@ final class CampScene {
     }
     private float warmth(float x,float y,float z){
         float dx=x-LIGHT_X,dz=z-LIGHT_Z,dy=y-LIGHT_Y;
-        return flame*max(0,1.65f/(1+.13f*(dx*dx+dz*dz+dy*dy))-.083f);
+        return flame*CampLight.falloff(dx*dx+dz*dz+dy*dy);
     }
     private void box(float x,float y,float z,float w,float h,float d,int rgb){
-        float glow=warmth(x+w*.5f,y+h,z+d*.5f);
-        int a=tint(rgb,.64f,glow),b=tint(rgb,.39f,glow*.84f),c=tint(rgb,.28f,glow*.52f);
-        if(rgb==0x412519 || rgb==0x572e1e){
-            // Only the upper edges and inner faces see the hot flame core.
-            a=tint(rgb,.52f,1.18f*glow);
-            b=tint(rgb,.32f,(z<FIRE_Z?.92f:.42f)*glow);
-            c=tint(rgb,.25f,(x>FIRE_X?.91f:.33f)*glow);
-        }
-        if(rgb<0)a=b=c=rgb;
+        int a=rgb,b=rgb,c=rgb;
         float X=x+w,Y=y+h,Z=z+d;
         v(x,Y,z,a);v(X,Y,z,a);v(X,Y,Z,a);v(x,Y,Z,a);
         v(x,y,Z,b);v(X,y,Z,b);v(X,Y,Z,b);v(x,Y,Z,b);
@@ -188,7 +199,6 @@ final class CampScene {
         v(x,low,z,b);v(x,low,z+1,b);v(x,high,z+1,b);v(x,high,z,b);
     }
     private void ground(){
-        rng.setSeed(421);
         for(int i=0;i<HEIGHT.length;i++)for(int j=0;j<HEIGHT[i].length();j++){
             int x=LEFT+j,z=BACK+i;
             float y=height(x,z);
@@ -209,51 +219,84 @@ final class CampScene {
                     v(x-.001f,a,z+u+.125f,c);v(x-.001f,a,z+u,c);
                 }
             }
-            float dirt=switch(tile){case '1'->.20f;case '2'->.56f;case '3'->.90f;case 'D'->1;default->0;};
-            int n=(dirt>0 && dirt<1)?8:4;
-            for(int u=0;u<n;u++)for(int v=0;v<n;v++){
-                float a=x+(float)u/n,b=z+(float)v/n,s=1f/n;
-                int color=rng.nextFloat()<dirt ? (rng.nextBoolean()?0x897152:0x927354)
-                    : (rng.nextBoolean()?0x518237:0x467c32);
-                top(a,y,b,color);top(a+s,y,b,color);top(a+s,y,b+s,color);top(a,y,b+s,color);
-            }
         }
     }
-    private void top(float x,float y,float z,int color){
-        float light=warmth(x,y,z)*(y>0?1.1f:.79f);
-        float sky=.21f+.16f*max(0,1-abs(x-3)*.10f);
-        v(x,y,z,tint(color,sky,light));
+    private final CampMaterial material=new CampMaterial();
+    private void surfaces(){
+        material.begin(matrix,"grass_block_top",flame);
+        rng.setSeed(421);
+        for(int i=0;i<HEIGHT.length;i++)for(int j=0;j<HEIGHT[i].length();j++){
+            int x=LEFT+j,z=BACK+i;
+            float y=height(x,z);
+            if(y<0)continue;
+            char tile=SURFACE[i].charAt(j);
+            if(tile=='L')y=0;
+            float dirt=switch(tile){case '1'->.20f;case '2'->.56f;case '3'->.90f;case 'D'->1;default->0;};
+            int n=(dirt>0 && dirt<1)?8:1;
+            for(int u=0;u<n;u++)for(int v=0;v<n;v++){
+                float a=x+(float)u/n,b=z+(float)v/n,s=1f/n;
+                int color=rng.nextFloat()<dirt?0xd4e1bb8f:0xf685c452;
+                float U=(float)u/n,V=(float)v/n;
+                material.vertex(a,y,b,U,V,color);material.vertex(a+s,y,b,U+s,V,color);
+                material.vertex(a+s,y,b+s,U+s,V+s,color);material.vertex(a,y,b+s,U,V+s,color);
+            }
+        }
+        material.end();
+        material.begin(matrix,"short_grass",flame);
+        tuft(4.45f,0,-6.8f,.42f,0);
+        tuft(1.5f,0,-6.8f,.34f,0);
+        for(var p:PLANTS)if(p.kind()==SHORT || p.kind()==TALL)
+            tuft(p.x(),p.y(),p.z(),p.scale()*(p.kind()==SHORT?.31f:.5f),p.yaw());
+        material.end();
+        material.begin(matrix,"spruce_planks",flame);
+        for(int j=-1;j<=1;j+=2){
+            beam(FIRE_X,FIRE_Z+j*.39f,.03f,false);
+            beam(FIRE_X+j*.39f,FIRE_Z,.21f,true);
+        }
+        material.end();
+    }
+    private void beam(float x,float z,float y,boolean alongZ){
+        float h=y+.18f;
+        float dx=alongZ?0:.55f,dz=alongZ?.55f:0;
+        float sx=alongZ?.09f:0,sz=alongZ?0:-.09f;
+        for(int side:new int[]{-1,1}){
+            float X=x+side*sx,Z=z+side*sz;
+            int c=(X-FIRE_X)*side*sx+(Z-FIRE_Z)*side*sz<0?0xffffda94:0x83bb916f;
+            material.vertex(X-dx,y,Z-dz,0,.24f,c);material.vertex(X+dx,y,Z+dz,1,.24f,c);
+            material.vertex(X+dx,h,Z+dz,1,0,c);material.vertex(X-dx,h,Z-dz,0,0,c);
+            X=x+side*dx;Z=z+side*dz;
+            c=0x8ddda274;
+            material.vertex(X-sx,y,Z-sz,0,.73f,c);material.vertex(X+sx,y,Z+sz,.23f,.73f,c);
+            material.vertex(X+sx,h,Z+sz,.23f,.5f,c);material.vertex(X-sx,h,Z-sz,0,.5f,c);
+        }
+        int c=0xffffdcad;
+        material.vertex(x-dx-sx,h,z-dz-sz,0,.5f,c);material.vertex(x+dx-sx,h,z+dz-sz,1,.5f,c);
+        material.vertex(x+dx+sx,h,z+dz+sz,1,.74f,c);material.vertex(x-dx+sx,h,z-dz+sz,0,.74f,c);
+    }
+    private void tuft(float x,float y,float z,float size,float yaw){
+        float sway=.025f*(float)sin(t*1.7+x-z);
+        for(int i=0;i<2;i++){
+            double angle=yaw+PI/4+i*PI/2;
+            float dx=.69f*size*(float)cos(angle),dz=.69f*size*(float)sin(angle);
+            material.vertex(x-dx,y,z-dz,0,1,0xaa51702e);material.vertex(x+dx,y,z+dz,1,1,0xaa51702e);
+            material.vertex(x+dx+sway,y+size,z+dz,1,0,0xffa4e052);
+            material.vertex(x-dx+sway,y+size,z-dz,0,0,0xffa4e052);
+        }
     }
     private final CampFoliage foliage=new CampFoliage();
     private void plants(){
-        // Low tufts attached to the two grass pivots by the seat.
-        tuft(4.45f,-6.8f,.34f);
-        tuft(1.5f,-6.8f,.19f);
         for(var p:PLANTS){
             float d=depth(p.x(),p.y(),p.z());
             if(d<2 || abs((p.x()-EYE_X)*cos(YAW)+(p.z()-EYE_Z)*sin(YAW))>d*.85+1)continue;
-            boolean grass=p.kind()==SHORT || p.kind()==TALL;
-            for(int i=0;i<(grass?5:p.kind()==BLUET?3:1);i++){
-                double angle=p.yaw()+i*2*PI/(grass?5:3);
+            if(p.kind()==SHORT || p.kind()==TALL)continue;
+            for(int i=0;i<(p.kind()==BLUET?3:1);i++){
+                double angle=p.yaw()+i*2*PI/3;
                 float dx=(float)cos(angle),dz=(float)sin(angle);
                 float x=p.x(),y=p.y(),z=p.z(),size=p.scale();
-                if(grass){
-                    float tip=y+size*(p.kind()==SHORT?.09f:.19f);
-                    int green=tint(0x548122,.43f,warmth(x,y,z));
-                    v(x,y,z,green);
-                    v(x+.15f*dx-.065f*dz,y+.045f,z+.15f*dz+.065f*dx,green);
-                    v(x+.28f*dx,tip,z+.28f*dz,green);
-                    v(x+.15f*dx+.065f*dz,y+.045f,z+.15f*dz-.065f*dx,green);
-                }else if(p.kind()==BLUET){
+                if(p.kind()==BLUET){
                     flower(x+.25f*dx,y,z+.25f*dz,size*(.69f+.11f*i),i==1?0xc1aaff:0x9487ff);
                 }else flower(x,y,z,size,p.kind()==TULIP?0xff839c:0x668dff);
             }
-        }
-    }
-    private void tuft(float x,float z,float h){
-        for(int i=0;i<5;i++){
-            float y=h*(.68f+.31f*(float)sin(7*i));
-            box(x+i*.09f-.24f,0,z+.065f*(i%2),.08f,y,.074f,0x35491a);
         }
     }
     // Cup-shaped flowers. Each petal is a curved strip with a rounded tip.
@@ -361,12 +404,6 @@ final class CampScene {
         lick(frame+2,-3,0,-1,3);
         lick(frame+6,3,0,1,3);
         lick(frame+1,round(1.6f*(float)sin(frame*.4)),3,frame%16<8?1:-1,6);
-        for(int i=0;i<9;i++){
-            int age=(frame+i*7)%23;
-            int column=round((float)sin(i*4.3+age*.26)*(3+age*.32f));
-            int idx=(9+age)*25+column+12;
-            heat[idx]+=age<9?5:age<17?3:1;
-        }
         float pixel=.058f,dx=.858f*pixel,dz=.514f*pixel;
         for(int i=0;i<heat.length;i++){
             if(heat[i]==0)continue;
@@ -379,10 +416,6 @@ final class CampScene {
     private void camp(){
         log();
         box(FIRE_X-.62f,.008f,FIRE_Z-.62f,1.24f,.025f,1.24f,0xff190f16);
-        for(int j=-1;j<=1;j+=2){
-            box(FIRE_X-.55f,.03f,FIRE_Z-.09f+j*.39f,1.10f,.19f,.18f,0x412519);
-            box(FIRE_X-.09f+j*.39f,.21f,FIRE_Z-.55f,.18f,.18f,1.10f,0x572e1e);
-        }
         fire();
     }
     private static void bend(net.minecraft.client.model.ModelPart part,float a){
@@ -458,7 +491,7 @@ final class CampScene {
     }
     void render(DrawContext g,int w,int h,float seconds,float actorTime){
         t=seconds;
-        flame=1+.043f*(float)sin(t*9)+.025f*(float)sin(t*15);
+        flame=Options.SHADERS.on()?CampLight.intensity(t):1;
         float distance=depth(FIRE_X,0,FIRE_Z);
         float s=focal(w,h)/distance;
         var world=new Matrix4f().translation(w*.5f,h*.5f,-350).scale(s,-s,14)
@@ -486,6 +519,7 @@ final class CampScene {
                 camp();
                 plants();
                 end();
+                surfaces();
                 endGrain();
                 foliage.draw(world,t,flame,w,h);
                 if(actorTime>=0)player(g,world,actorTime);

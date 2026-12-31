@@ -34,9 +34,19 @@ public class EffectTest {
         check(Math.abs(pit.screenX(1000,450)-pit.screenX(800,450)-100)<.01,"wide view");
         var near=CampLayout.BUSHES[2];
         check(Math.abs(near.east()-1.2)<.0001 && near.up()==.5f && near.south()==3,"terrain pivot");
-        for(int i=1;i<=3;i++)
-            check(CampLayout.menuRow(i,4)==CampLayout.menuRow(i+1,5),"aligned lower actions");
+        for(int i=0;i<3;i++)
+            check(CampLayout.menuRow(i,4)==CampLayout.menuRow(i,5),"aligned upper actions");
         check(CampLayout.menuRow(3,4)==4,"last row anchored");
+        check(CampLayout.menuRow(3,4)==CampLayout.menuRow(4,5),"back and quit");
+        check(CampLight.falloff(49)==0 && CampLight.falloff(64)==0,"lamp radius");
+        float previous=Float.MAX_VALUE;
+        for(int i=0;i<700;i++){
+            float r=i*.01f,light=CampLight.falloff(r*r);
+            check(light>0 && light<previous,"lamp falloff");
+            previous=light;
+            float pulse=CampLight.intensity(i*.02);
+            check(pulse>.85f && pulse<1.15f,"bounded flicker");
+        }
         var anim=new Locomotion();
         for(int i=0;i<54;i++)anim.update(false,true,0,0,false,false,false);
         check(anim.phase==Locomotion.Phase.LOOK,"idle variation");
