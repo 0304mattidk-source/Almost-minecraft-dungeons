@@ -16,7 +16,7 @@ Terrænet omkring bålet følger et udsnit på 22 × 22 felter af den delte lobb
 
 Bålet belyser græs, sti og granplanker med en radius på syv blokke. Moddets egen shader bruger farven `#FFCA7D`. De tre pulsers hastigheder fortolkes som cyklusser pr. sekund. Eksponering, flimmerkurver og tågelag er tilpasset til Minecraft. Slår du shaders fra, bruges Minecrafts standardprogram til teksturerne.
 
-**Egne modeller** kan indlæses som en ressourcepakke. Læg den konverterede pakke i `resourcepacks`, og vælg den under Indstillinger → Ressourcepakker. Moddet bruger `assets/almost_minecraft_dungeons/camp/` med `sm_plainsbush_01.mesh` til `sm_plainsbush_04.mesh`, `sm_tree_spruce_3x3_var1.mesh` til `sm_tree_spruce_3x3_var3.mesh` samt `bush.png` og `spruce.png`. Formatet er beskrevet i `CampMesh.java`. En lokal udgave kan bygges med `./gradlew clean build -PcampArt=/sti/til/udpakket-pakke`. GitHub-udgaven bruger egne modeller med Minecrafts bladteksturer, når pakken ikke er aktiv.
+Fra version 0.26 følger lejrens træer og buske med i JAR-filen. Den separate ressourcepakke fra 0.24 kan deaktiveres. Materialerne kan fortsat udskiftes via ressourcepakker. De syv modeller og to teksturer under `assets/almost_minecraft_dungeons/camp/` er konverteret fra brugerens filer fra Minecraft Dungeons II. Projektets MIT-licens for koden dækker ikke disse tredjepartsfiler.
 
 Bålet knitrer, og der høres lave skridt og et dæmpet knirk, når figuren sætter sig. Justér lydstyrken under Minecrafts lydindstillinger under **Omgivelser/Miljø**.
 
@@ -159,7 +159,7 @@ Solens vinkel følger tiden i verdenen. Regn dæmper solen, og solstrålerne slu
 
 Lyset virker i alle kameravisninger, også i første person. Blokudtoning gælder kun for de to modkameraer. Effekterne bruger Minecrafts standardrendering og er slået fra med Sodium eller Iris. Ressourcepakker med egne terrænshadere kan give konflikter. Kister og andre separat tegnede objekter kan stadig dække figuren. Ved mange lag kan gennemsigtigheden lægge sig oven i hinanden. Udtoning og efterbehandling kan påvirke billedhastigheden. Ved lav FPS kan du sænke solkvaliteten eller slå Alle shaders fra.
 
-Grafikken er tegnet til moddet med udgangspunkt i brugerens skærmbilleder. Se også [den officielle præsentation](https://www.minecraft.net/en-us/about-dungeons-ii) og [opdelingen af UI-lag i Default-Dungeons](https://github.com/Faithful-Pack/Default-Dungeons/tree/dungeons-latest/Content/UI/Materials/HotBar). Ingen filer fra Default-Dungeons følger med. Kør eventuelt `node design/paint.mjs` med Inkscape og DejaVu Sans installeret for at genskabe PNG-filerne. Skriften Liberation Sans Bold følger med under SIL Open Font License i `assets/almost_minecraft_dungeons/font/license.txt`.
+Brugerfladens grafik er tegnet til moddet med udgangspunkt i brugerens skærmbilleder. Se også [den officielle præsentation](https://www.minecraft.net/en-us/about-dungeons-ii) og [opdelingen af UI-lag i Default-Dungeons](https://github.com/Faithful-Pack/Default-Dungeons/tree/dungeons-latest/Content/UI/Materials/HotBar). Ingen filer fra Default-Dungeons følger med. Kør eventuelt `node design/paint.mjs` med Inkscape og DejaVu Sans installeret for at genskabe PNG-filerne. Skriften Liberation Sans Bold følger med under SIL Open Font License i `assets/almost_minecraft_dungeons/font/license.txt`.
 
 ### Test af teksturoverførsel
 

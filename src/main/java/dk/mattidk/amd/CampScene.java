@@ -199,6 +199,7 @@ final class CampScene {
         v(x,low,z,b);v(x,low,z+1,b);v(x,high,z+1,b);v(x,high,z,b);
     }
     private void ground(){
+        rng.setSeed(421);
         for(int i=0;i<HEIGHT.length;i++)for(int j=0;j<HEIGHT[i].length();j++){
             int x=LEFT+j,z=BACK+i;
             float y=height(x,z);
@@ -219,34 +220,28 @@ final class CampScene {
                     v(x-.001f,a,z+u+.125f,c);v(x-.001f,a,z+u,c);
                 }
             }
+            float dirt=switch(tile){case '1'->.20f;case '2'->.56f;case '3'->.90f;case 'D'->1;default->0;};
+            int n=(dirt>0 && dirt<1)?8:4;
+            for(int u=0;u<n;u++)for(int v=0;v<n;v++){
+                float a=x+(float)u/n,b=z+(float)v/n,s=1f/n;
+                int color=rng.nextFloat()<dirt ? (rng.nextBoolean()?0x897152:0x927354)
+                    : (rng.nextBoolean()?0x518237:0x467c32);
+                top(a,y,b,color);top(a+s,y,b,color);top(a+s,y,b+s,color);top(a,y,b+s,color);
+            }
         }
+    }
+    private void top(float x,float y,float z,int color){
+        float light=warmth(x,y,z)*(y>0?1.1f:.79f);
+        float sky=.21f+.16f*max(0,1-abs(x-3)*.10f);
+        v(x,y,z,tint(color,sky,light));
     }
     private final CampMaterial material=new CampMaterial();
     private void surfaces(){
-        material.begin(matrix,"grass_block_top",flame);
-        rng.setSeed(421);
-        for(int i=0;i<HEIGHT.length;i++)for(int j=0;j<HEIGHT[i].length();j++){
-            int x=LEFT+j,z=BACK+i;
-            float y=height(x,z);
-            if(y<0)continue;
-            char tile=SURFACE[i].charAt(j);
-            if(tile=='L')y=0;
-            float dirt=switch(tile){case '1'->.20f;case '2'->.56f;case '3'->.90f;case 'D'->1;default->0;};
-            int n=(dirt>0 && dirt<1)?8:1;
-            for(int u=0;u<n;u++)for(int v=0;v<n;v++){
-                float a=x+(float)u/n,b=z+(float)v/n,s=1f/n;
-                int color=rng.nextFloat()<dirt?0xd4e1bb8f:0xf685c452;
-                float U=(float)u/n,V=(float)v/n;
-                material.vertex(a,y,b,U,V,color);material.vertex(a+s,y,b,U+s,V,color);
-                material.vertex(a+s,y,b+s,U+s,V+s,color);material.vertex(a,y,b+s,U,V+s,color);
-            }
-        }
-        material.end();
         material.begin(matrix,"short_grass",flame);
-        tuft(4.45f,0,-6.8f,.42f,0);
-        tuft(1.5f,0,-6.8f,.34f,0);
+        tuft(4.45f,0,-6.8f,.55f,0);
+        tuft(1.5f,0,-6.8f,.48f,0);
         for(var p:PLANTS)if(p.kind()==SHORT || p.kind()==TALL)
-            tuft(p.x(),p.y(),p.z(),p.scale()*(p.kind()==SHORT?.31f:.5f),p.yaw());
+            tuft(p.x(),p.y(),p.z(),p.scale()*(p.kind()==SHORT?.44f:.60f),p.yaw());
         material.end();
         material.begin(matrix,"spruce_planks",flame);
         for(int j=-1;j<=1;j+=2){
@@ -278,9 +273,9 @@ final class CampScene {
         for(int i=0;i<2;i++){
             double angle=yaw+PI/4+i*PI/2;
             float dx=.69f*size*(float)cos(angle),dz=.69f*size*(float)sin(angle);
-            material.vertex(x-dx,y,z-dz,0,1,0xaa51702e);material.vertex(x+dx,y,z+dz,1,1,0xaa51702e);
-            material.vertex(x+dx+sway,y+size,z+dz,1,0,0xffa4e052);
-            material.vertex(x-dx+sway,y+size,z-dz,0,0,0xffa4e052);
+            material.vertex(x-dx,y,z-dz,0,1,0xcb81b13e);material.vertex(x+dx,y,z+dz,1,1,0xcb81b13e);
+            material.vertex(x+dx+sway,y+size,z+dz,1,0,0xffceff77);
+            material.vertex(x-dx+sway,y+size,z-dz,0,0,0xffceff77);
         }
     }
     private final CampFoliage foliage=new CampFoliage();
@@ -340,33 +335,27 @@ final class CampScene {
             v(cx,cy+r,z,0xffffefae);
         }
     }
-    private void log(){
-        // All three faces share the same 1/16-block grid, without an applied end cap.
-        for(int i=0;i<64;i++){
-            float x=1+i/16f;
-            for(int j=0;j<16;j++){
-                int c=(j*31+i/7)%5==0?0x865030:j%3==0?0x56352a:0x70412a;
-                float z=-8+j/16f;
-                int a=tint(c,.6f,warmth(x,.5f,z));
-                v(x,.5f,z,a);v(x+.0625f,.5f,z,a);v(x+.0625f,.5f,z+.0625f,a);v(x,.5f,z+.0625f,a);
-                if(j>=8)continue;
-                float y=j/16f;
-                a=tint(c,.34f,warmth(x,y,-7)*1.13f);
-                v(x,y,-7,a);v(x+.0625f,y,-7,a);v(x+.0625f,y+.0625f,-7,a);v(x,y+.0625f,-7,a);
-            }
+    // Turn the bark UVs along the seat. The lower half is buried.
+    private void seat(){
+        material.begin(matrix,"stripped_spruce_log",flame);
+        int top=0xffffe8d0,side=0xd5ffceb2,base=0xaac09b89;
+        for(int x=1;x<5;x++){
+            material.vertex(x,.5f,-8,0,0,top);
+            material.vertex(x+1,.5f,-8,0,1,top);
+            material.vertex(x+1,.5f,-7,1,1,top);
+            material.vertex(x,.5f,-7,1,0,top);
+            material.vertex(x,0,-7,.5f,0,base);
+            material.vertex(x+1,0,-7,.5f,1,base);
+            material.vertex(x+1,.5f,-7,0,1,side);
+            material.vertex(x,.5f,-7,0,0,side);
         }
-    }
-    // A full log extends from -0.5 to +0.5. Only its upper half clears the soil.
-    private void endGrain(){
-        RenderSystem.setShaderTexture(0,net.minecraft.util.Identifier.ofVanilla("textures/block/oak_log_top.png"));
-        RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
-        buf=Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS,VertexFormats.POSITION_TEXTURE_COLOR);
-        int bottom=0xff492836,top=0xff8a5447;
-        buf.vertex(matrix,1,0,-8).texture(0,.5f).color(bottom);
-        buf.vertex(matrix,1,0,-7).texture(1,.5f).color(bottom);
-        buf.vertex(matrix,1,.5f,-7).texture(1,0).color(top);
-        buf.vertex(matrix,1,.5f,-8).texture(0,0).color(top);
-        BufferRenderer.drawWithGlobalProgram(buf.end());
+        material.end();
+        material.begin(matrix,"stripped_spruce_log_top",flame);
+        material.vertex(1,0,-8,0,.5f,base);
+        material.vertex(1,0,-7,1,.5f,base);
+        material.vertex(1,.5f,-7,1,0,side);
+        material.vertex(1,.5f,-8,0,0,side);
+        material.end();
     }
     // Eight phases per lick. Accumulate light on one pixel grid so overlapping
     // flames share a hot core without z-fighting or a rectangular silhouette.
@@ -414,7 +403,6 @@ final class CampScene {
         }
     }
     private void camp(){
-        log();
         box(FIRE_X-.62f,.008f,FIRE_Z-.62f,1.24f,.025f,1.24f,0xff190f16);
         fire();
     }
@@ -520,7 +508,7 @@ final class CampScene {
                 plants();
                 end();
                 surfaces();
-                endGrain();
+                seat();
                 foliage.draw(world,t,flame,w,h);
                 if(actorTime>=0)player(g,world,actorTime);
             }finally{ RenderSystem.setProjectionMatrix(gui,sort); }

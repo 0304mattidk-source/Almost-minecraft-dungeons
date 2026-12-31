@@ -5,6 +5,15 @@ public class EffectTest {
         if(!ok) throw new AssertionError(name);
     }
     public static void main(String[] args) throws java.io.IOException {
+        for(String name:new String[]{"bush.png","spruce.png","sm_plainsbush_01.mesh","sm_plainsbush_02.mesh",
+                "sm_plainsbush_03.mesh","sm_plainsbush_04.mesh","sm_tree_spruce_3x3_var1.mesh",
+                "sm_tree_spruce_3x3_var2.mesh","sm_tree_spruce_3x3_var3.mesh"}){
+            try(var in=EffectTest.class.getResourceAsStream("/assets/almost_minecraft_dungeons/camp/"+name)){
+                check(in!=null,"missing bundled camp art "+name);
+                if(name.endsWith(".mesh"))CampMesh.read(in);
+                else check(javax.imageio.ImageIO.read(in)!=null,"invalid camp texture "+name);
+            }
+        }
         var triangle=java.nio.ByteBuffer.allocate(90);
         triangle.putInt(0x414d4401).putInt(3).putInt(3);
         for(int i=0;i<3;i++)triangle.putFloat(i-1).putFloat(i%2).putFloat(0).putFloat(0).putFloat(1).putFloat(1);
@@ -35,7 +44,7 @@ public class EffectTest {
         var near=CampLayout.BUSHES[2];
         check(Math.abs(near.east()-1.2)<.0001 && near.up()==.5f && near.south()==3,"terrain pivot");
         for(int i=0;i<3;i++)
-            check(CampLayout.menuRow(i,4)==CampLayout.menuRow(i,5),"aligned upper actions");
+            check(CampLayout.menuRow(i,4)==CampLayout.menuRow(i+1,5),"continuous rows above back");
         check(CampLayout.menuRow(3,4)==4,"last row anchored");
         check(CampLayout.menuRow(3,4)==CampLayout.menuRow(4,5),"back and quit");
         check(CampLight.falloff(49)==0 && CampLight.falloff(64)==0,"lamp radius");
