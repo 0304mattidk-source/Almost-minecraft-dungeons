@@ -12,7 +12,9 @@ Et uofficielt Fabric-mod til **Minecraft Java 1.21.1** med egne bevægelses- og 
 
 Lejren erstatter Minecrafts panorama på titelskærmen og i bl.a. Indstillinger, Multiplayer og Ny verden. Hovedmenuen og Singleplayer har samme tekstknapper til venstre. Sprog og tilgængelighed findes nederst til højre på startskærmen. Tryk **Singleplayer** i hovedmenuen for at starte figurens entré. Dit skin følger stien rundt om bålet til træstammen og sætter sig ved bålet. Du kan klikke med det samme eller bruge Tab og Enter.
 
-Terrænet omkring bålet følger et udsnit på 22 × 22 felter af den delte lobbymodel. Lejrens lys, græstuer og buske bruger placeringer fra lobbyens blueprint. Kameraet følger Camera_Lobby i Menu_Spicewood. Første spillerplads, 65 planteplaceringer på terrænet og 10 træpositioner i dalen er omregnet til lejrens lokale koordinater. Moddet tegner selv planterne og baggrunden.
+Terrænet omkring bålet følger et udsnit på 22 × 22 felter af den delte lobbymodel. Lejrens lys, græstuer og buske bruger placeringer fra lobbyens blueprint. Kameraet følger Camera_Lobby i Menu_Spicewood. Første spillerplads, 65 planteplaceringer på terrænet og 10 træpositioner i dalen er omregnet til lejrens lokale koordinater. Moddet tegner selv blomsterne og baggrunden. De 19 buske har fire varianter. Kameraet viser kun de dele, som er i billedet og ikke ligger bag terrænet.
+
+**Egne modeller** kan indlæses som en ressourcepakke. Læg den konverterede pakke i `resourcepacks`, og vælg den under Indstillinger → Ressourcepakker. Moddet bruger `assets/almost_minecraft_dungeons/camp/` med `sm_plainsbush_01.mesh` til `sm_plainsbush_04.mesh`, `sm_tree_spruce_3x3_var1.mesh` til `sm_tree_spruce_3x3_var3.mesh` samt `bush.png` og `spruce.png`. Formatet er beskrevet i `CampMesh.java`. En lokal udgave kan bygges med `./gradlew clean build -PcampArt=/sti/til/udpakket-pakke`. GitHub-udgaven bruger egne modeller med Minecrafts bladteksturer, når pakken ikke er aktiv.
 
 Bålet knitrer, og der høres lave skridt og et dæmpet knirk, når figuren sætter sig. Justér lydstyrken under Minecrafts lydindstillinger under **Omgivelser/Miljø**.
 

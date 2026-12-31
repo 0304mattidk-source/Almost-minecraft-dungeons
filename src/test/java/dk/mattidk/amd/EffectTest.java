@@ -4,7 +4,21 @@ public class EffectTest {
     private static void check(boolean ok,String name) {
         if(!ok) throw new AssertionError(name);
     }
-    public static void main(String[] args) {
+    public static void main(String[] args) throws java.io.IOException {
+        var triangle=java.nio.ByteBuffer.allocate(90);
+        triangle.putInt(0x414d4401).putInt(3).putInt(3);
+        for(int i=0;i<3;i++)triangle.putFloat(i-1).putFloat(i%2).putFloat(0).putFloat(0).putFloat(1).putFloat(1);
+        triangle.putShort((short)2).putShort((short)1).putShort((short)0);
+        var mesh=CampMesh.read(new java.io.ByteArrayInputStream(triangle.array()));
+        check(mesh.vertices()[2].x()==-1 && mesh.vertices()[0].x()==1,"mesh pivot and indexing");
+        triangle.putShort(88,(short)3);
+        try{
+            CampMesh.read(new java.io.ByteArrayInputStream(triangle.array()));
+            throw new AssertionError("invalid index accepted");
+        }catch(java.io.IOException expected){}
+        int variants=0;
+        for(var bush:CampLayout.BUSHES)variants|=1<<bush.variant();
+        check(variants==30 && CampLayout.BUSHES[2].variant()==2,"four bush variants and foreground mesh");
         for(int i=0;i<=1000;i++){
             float x=CampLayout.entranceX(i*.001f),z=CampLayout.entranceZ(i*.001f);
             check(CampLayout.height((int)Math.floor(x),(int)Math.floor(z))==0,"level camp path");

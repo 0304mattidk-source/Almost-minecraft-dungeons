@@ -2,7 +2,7 @@ plugins {
     id 'fabric-loom' version '1.10.5'
 }
 
-version = '0.23.0+1.21.1'
+version = '0.24.0+1.21.1'
 group = 'dk.mattidk'
 
 dependencies {
@@ -61,3 +61,10 @@ tasks.register('checkLoadingArt', JavaExec) {
     mainClass = 'dk.mattidk.amd.LoadingArtTest'
 }
 check.dependsOn checkLoadingArt
+
+// Optional, user-supplied camp art stays outside the public source tree.
+if (project.hasProperty('campArt')) {
+    processResources {
+        from(project.property('campArt')) { include 'assets/almost_minecraft_dungeons/camp/**' }
+    }
+}

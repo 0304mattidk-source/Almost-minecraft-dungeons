@@ -134,11 +134,6 @@ final class CampScene {
             rect(x,y,19,450-y,c);
             fir(x,y+6,5+rng.nextInt(13),c);
         }
-        for(var tree:TREES){
-            float d=depth(tree.x(),tree.y(),tree.z());
-            int size=round(1.95f*focal(width,450)/d);
-            fir(tree.screenX(width,450),tree.screenY(width,450),size,0xff0a1532);
-        }
         for(int i=0;i<22;i++){
             float x=(i*67+t*(i%3+1)*1.6f)%(width+220)-180;
             int y=166+(i*19)%104;
@@ -229,17 +224,8 @@ final class CampScene {
         float sky=.21f+.16f*max(0,1-abs(x-3)*.10f);
         v(x,y,z,tint(color,sky,light));
     }
-    // BP_Lobby3D PlainsBush components, relative to the terrain origin. The local
-    // models have a fixed base and independent branches sharing a moving gust.
+    private final CampFoliage foliage=new CampFoliage();
     private void plants(){
-        for(var b:BUSHES){
-            float x=b.east(),z=b.south();
-            double across=(x-EYE_X)*cos(YAW)+(z-EYE_Z)*sin(YAW);
-            float d=depth(x,b.up(),z);
-            if(abs(across)>d*.85f+3 || d<1 || d>31)continue;
-            boolean near=z>0;
-            shrub(x,b.up(),z,near?1.48f:1.75f,near?2.16f:1.85f,b.yaw());
-        }
         // Low tufts attached to the two grass pivots by the seat.
         tuft(4.45f,-6.8f,.34f);
         tuft(1.5f,-6.8f,.19f);
@@ -270,44 +256,6 @@ final class CampScene {
             box(x+i*.09f-.24f,0,z+.065f*(i%2),.08f,y,.074f,0x35491a);
         }
     }
-    private void shrub(float x,float y,float z,float radius,float h,int yaw){
-        var leaves=new Random((long)(z*425));
-        float gust=.049f*(float)sin(t*1.63+x-z*.5)+.019f*(float)sin(t*3.1+x);
-        // Overlapping groups follow the terrain axes. Only their tips flutter.
-        for(int i=0;i<9;i++){
-            float a=(i%3-1)*.52f,b=(i/3-1)*.52f;
-            float crown=h*(1-.49f*(a*a+b*b)-leaves.nextFloat()*.26f);
-            float cx=x+radius*(yaw==90?-b:yaw==0?a:-a);
-            float cz=z+radius*(yaw==90?a:yaw==0?b:-b);
-            float r=.30f*radius;
-            box(cx-r,y-.48f,cz-r,r*2,crown+.33f,r*2,0x1b321e);
-            for(int j=0;j<52;j++){
-                float u=leaves.nextFloat()*2-1,w=leaves.nextFloat()*2-1;
-                float dx=u*r,dz=w*r;
-                float level=.96f;
-                if(j%3!=0){
-                    level=leaves.nextFloat();
-                    if(j%3==1)dx=-r;else dz=r;
-                }
-                float px=cx+dx,py=y+crown*level,pz=cz+dz;
-                float wind=(gust+.024f*(float)sin(3*t+dx*4+pz*3))*level;
-                float length=.13f+leaves.nextFloat()*.18f;
-                float angle=leaves.nextFloat()*6.283f;
-                float ax=length*(float)cos(angle),az=length*(float)sin(angle);
-                float rise=length*(leaves.nextFloat()-.55f)+wind*.48f;
-                float light=.25f+.43f*level;
-                int green=leaves.nextBoolean()?0x3c682c:0x38553b;
-                int col=tint(green,light,warmth(px,py,pz)*.55f);
-                int tip=tint(green,light*1.17f,warmth(px,py,pz)*.66f);
-                px+=wind*.48f;
-                v(px,py,pz,col);
-                v(px+ax*.62f-az*.40f,py+rise*.6f+.035f,pz+az*.62f+ax*.40f,col);
-                v(px+ax+wind,py+rise,pz+az,tip);
-                v(px+ax*.62f+az*.40f,py+rise*.6f+.035f,pz+az*.62f-ax*.40f,tip);
-            }
-        }
-    }
-
     // Cup-shaped flowers. Each petal is a curved strip with a rounded tip.
     private void flower(float x,float base,float z,float size,int color){
         float h=.49f*size;
@@ -539,6 +487,7 @@ final class CampScene {
                 plants();
                 end();
                 endGrain();
+                foliage.draw(world,t,flame,w,h);
                 if(actorTime>=0)player(g,world,actorTime);
             }finally{ RenderSystem.setProjectionMatrix(gui,sort); }
             // A soft halo around the fire in screen space, behind the labels.
