@@ -4,7 +4,28 @@ package dk.mattidk.amd;
  * Rows run towards the camera. Heights are half steps above the clearing. */
 final class CampLayout {
     static final float FIRE_X=3.10f, FIRE_Z=-3.60f;
+    static final float LIGHT_X=3.2f, LIGHT_Y=1.7f, LIGHT_Z=-3.6f;
+    // BP_Lobby3D component origins in cm. Convert from the terrain pivot
+    // (880,-50,-350) and subtract the clearing's 500 cm elevation.
+    record Bush(int x,int y,int z,int yaw){
+        float east(){return (x-880)*.01f;}
+        float up(){return (z-150)*.01f;}
+        float south(){return (y+50)*.01f;}
+    }
+    static final Bush[] BUSHES={
+        new Bush(2200,-3350,-400,0), new Bush(1950,-3350,-400,90),
+        new Bush(1000,250,200,0), new Bush(700,-950,150,0),
+        new Bush(1350,500,150,0), new Bush(1050,450,150,90),
+        new Bush(-20,-970,320,-180), new Bush(330,-1010,250,0),
+        new Bush(70,-970,140,-180), new Bush(180,-750,150,0),
+        new Bush(2430,-3100,-440,0), new Bush(3770,-1370,-150,90),
+        new Bush(3530,-1900,-150,0), new Bush(4720,-1300,-150,0),
+        new Bush(6070,-880,50,180), new Bush(5180,-1060,-250,0),
+        new Bush(1240,-2460,-190,0), new Bush(1950,-3300,-350,0),
+        new Bush(1250,-2350,-100,0)
+    };
     static final float SEAT_X=3, SEAT_Z=-7.5f;
+    static int menuRow(int index,int count){return 5-count+index;}
     static final int LEFT=-8, BACK=-12;
     static final String[] HEIGHT = {
         "........000...000.....",

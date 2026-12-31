@@ -11,6 +11,12 @@ public class EffectTest {
             check(Math.hypot(x-CampLayout.FIRE_X,z-CampLayout.FIRE_Z)>1.25,"clear fire pit");
         }
         check(CampLayout.height(3,-8)==.5f && CampLayout.height(3,-4)==0,"log and clearing");
+        check(CampLayout.BUSHES.length==19,"lobby shrub pivots");
+        var near=CampLayout.BUSHES[2];
+        check(Math.abs(near.east()-1.2)<.0001 && near.up()==.5f && near.south()==3,"terrain pivot");
+        for(int i=1;i<=3;i++)
+            check(CampLayout.menuRow(i,4)==CampLayout.menuRow(i+1,5),"aligned lower actions");
+        check(CampLayout.menuRow(3,4)==4,"last row anchored");
         var anim=new Locomotion();
         for(int i=0;i<54;i++)anim.update(false,true,0,0,false,false,false);
         check(anim.phase==Locomotion.Phase.LOOK,"idle variation");

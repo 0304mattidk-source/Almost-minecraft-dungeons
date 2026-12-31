@@ -31,7 +31,7 @@ final class CampWorlds extends Screen {
     @Override protected void init(){
         left=CampScreen.left(width);
         pane=Math.min(235,width*38/100);
-        int bottom=CampScreen.menuTop(width,height)+CampScreen.spacing(width,height);
+        int bottom=CampScreen.menuTop(width,height)+CampLayout.menuRow(1,4)*CampScreen.spacing(width,height);
         slots=Math.max(1,(bottom-32)/30);
         top=bottom-30*slots;
         if(pending==null && status==null && worlds.isEmpty()){

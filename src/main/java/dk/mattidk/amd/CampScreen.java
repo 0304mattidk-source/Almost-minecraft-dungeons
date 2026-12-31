@@ -30,7 +30,7 @@ public final class CampScreen extends Screen {
     private static boolean entered;
     static int left(int width){return Math.max(18,width/20);}
     static int menuTop(int width,int height){return height-5*spacing(width,height)-4;}
-    public static int spacing(int width,int height){return Math.max(16,Math.min(height/15,width/23));}
+    public static int spacing(int width,int height){return Math.max(15,Math.min(height/16,width/24));}
     public static void rail(DrawContext g,int width,int height){
         int x=left(width)-10,row=spacing(width,height);
         int end=railEnd(width,height);
@@ -61,7 +61,7 @@ public final class CampScreen extends Screen {
     public static ButtonWidget menuButton(net.minecraft.client.font.TextRenderer textRenderer,int w,int h,
                                           int count,int i,Text label,ButtonWidget.PressAction action){
         int row=spacing(w,h),x=left(w),y=menuTop(w,h);
-        int top=y+(i==count-1?4:i)*row+(i==0?-row/4:0);
+        int top=y+CampLayout.menuRow(i,count)*row+(i==0?-row/4:0);
         return new ButtonWidget(x-5,top,count==4?w/4:w/3,row,label,action,supplier->supplier.get()){
             @Override protected void renderWidget(DrawContext g,int mx,int my,float delta){
                 boolean hot=active && isSelected();
