@@ -14,7 +14,7 @@ Lejren erstatter Minecrafts panorama på titelskærmen og i bl.a. Indstillinger,
 
 Terrænet omkring bålet følger et udsnit på 22 × 22 felter af den delte lobbymodel. Lejrens lys, græstuer og buske bruger placeringer fra lobbyens blueprint. Kameraet følger Camera_Lobby i Menu_Spicewood. Første spillerplads, 65 planteplaceringer på terrænet og 10 træpositioner i dalen er omregnet til lejrens lokale koordinater. Moddet tegner selv blomsterne og baggrunden. De 19 buske har fire varianter. Kameraet viser kun de dele, som er i billedet og ikke ligger bag terrænet.
 
-Græstuerne bruger to størrelser fra de delte CampSW-modeller. Farven skifter fra rod til spids. Materialet bruger den grønne kanal fra T_FoliageGrass_MRE til at variere glansen. Vinden bevæger spidserne, mens rødderne står stille.
+Ved stammen følger to korte græstuer placeringerne fra BP_Lobby3D. Udsnittene af T_FoliageGrass og højderne er valgt efter referencebilledet. Græsset på bakkerne ligger lavt mod jorden. Farven skifter fra rod til spids. Materialet bruger den grønne kanal fra T_FoliageGrass_MRE til at variere glansen. Vinden bevæger spidserne, mens rødderne står stille.
 
 Bålet belyser græs, sti og granplanker med en radius på syv blokke. Moddets egen shader bruger farven `#FFCA7D`. De tre pulsers hastigheder fortolkes som cyklusser pr. sekund. Eksponering, flimmerkurver og tågelag er tilpasset til Minecraft. Slår du shaders fra, bruges Minecrafts standardprogram til teksturerne.
 
