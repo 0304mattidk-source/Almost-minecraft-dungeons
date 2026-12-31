@@ -20,7 +20,7 @@ class Walker {
             g.scale(.269,.269);
             double t=i*Math.PI/8, stride=Math.cos(t);
             g.translate(-206,-338+9*Math.cos(2*t));
-            g.setColor(new Color(0xdad9d0));
+            g.setColor(new Color(0xfffbef));
             for(int side:new int[]{1,-1})for(int end:new int[]{-1,1}){
                 Graphics2D foot=(Graphics2D)g.create();
                 double step=side*end*stride;

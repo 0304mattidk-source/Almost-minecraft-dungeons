@@ -2,7 +2,7 @@ plugins {
     id 'fabric-loom' version '1.10.5'
 }
 
-version = '0.31.0+1.21.1'
+version = '0.31.1+1.21.1'
 group = 'dk.mattidk'
 
 dependencies {
