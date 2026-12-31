@@ -58,10 +58,12 @@ public class EffectTest {
         check(Math.abs(pit.screenX(1000,450)-pit.screenX(800,450)-100)<.01,"wide view");
         var near=CampLayout.BUSHES[2];
         check(Math.abs(near.east()-1.2)<.0001 && near.up()==.5f && near.south()==3,"terrain pivot");
-        for(int i=0;i<3;i++)
-            check(CampLayout.menuRow(i,4)==CampLayout.menuRow(i,5),"align upper buttons with title rows");
-        check(CampLayout.menuRow(3,4)==4,"last row anchored");
-        check(CampLayout.menuRow(3,4)==CampLayout.menuRow(4,5),"back and quit");
+        for(int row:new int[]{15,18,24,31,45}){
+            int top=124;
+            check(CampLayout.menuY(top,row,0)==top-row/4,"large first button");
+            for(int i=1;i<=4;i++)
+                check(CampLayout.menuY(top,row,i)==top+i*row,"no skipped row before Back or Quit");
+        }
         check(CampLight.falloff(49)==0 && CampLight.falloff(64)==0,"lamp radius");
         float previous=Float.MAX_VALUE;
         for(int i=0;i<700;i++){

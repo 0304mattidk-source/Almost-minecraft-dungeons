@@ -61,7 +61,7 @@ public final class CampScreen extends Screen {
     public static ButtonWidget menuButton(net.minecraft.client.font.TextRenderer textRenderer,int w,int h,
                                           int count,int i,Text label,ButtonWidget.PressAction action){
         int row=spacing(w,h),x=left(w),y=menuTop(w,h);
-        int top=y+CampLayout.menuRow(i,count)*row+(i==0?-row/4:0);
+        int top=CampLayout.menuY(y,row,i);
         return new ButtonWidget(x-5,top,count==4?w/4:w/3,row,label,action,supplier->supplier.get()){
             @Override protected void renderWidget(DrawContext g,int mx,int my,float delta){
                 boolean hot=active && isSelected();

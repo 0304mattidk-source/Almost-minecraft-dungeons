@@ -1,6 +1,8 @@
 package dk.mattidk.amd.mixin;
 
 import dk.mattidk.amd.CampScreen;
+import dk.mattidk.amd.CampLoading;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.RotatingCubeMapRenderer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,7 +15,7 @@ abstract class CampPanoramaMixin {
     @Inject(method="render",at=@At("HEAD"),cancellable=true)
     private void amd$landscape(DrawContext g,int width,int height,float alpha,float delta,CallbackInfo ci){
         if(!dk.mattidk.amd.Options.CAMP.on())return;
-        CampScreen.panorama(g,width,height);
+        if(!CampLoading.covers(MinecraftClient.getInstance().currentScreen))CampScreen.panorama(g,width,height);
         ci.cancel();
     }
 }

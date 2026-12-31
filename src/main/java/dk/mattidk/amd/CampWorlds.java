@@ -31,7 +31,7 @@ final class CampWorlds extends Screen {
     @Override protected void init(){
         left=CampScreen.left(width);
         pane=Math.min(235,width*38/100);
-        int bottom=CampScreen.menuTop(width,height)+CampLayout.menuRow(1,4)*CampScreen.spacing(width,height);
+        int bottom=CampLayout.menuY(CampScreen.menuTop(width,height),CampScreen.spacing(width,height),1);
         slots=Math.max(1,(bottom-32)/30);
         top=bottom-30*slots;
         if(pending==null && status==null && worlds.isEmpty()){
@@ -107,7 +107,7 @@ final class CampWorlds extends Screen {
     private void cancelButton(){
         Text label=Text.translatable("amd.camp.cancel").formatted(Formatting.BOLD);
         int h=cancelHeight(),y=cancelY();
-        int w=Math.max(h*4,Math.round(textRenderer.getWidth(label)*.72f)+28);
+        int w=Math.max(h*4,textRenderer.getWidth(label)+Math.max(15,h)+14);
         if(!Options.BUTTONS.on()){
             action(left,y,w,h,label,null,this::close,true);
             return;
@@ -127,13 +127,10 @@ final class CampWorlds extends Screen {
                 int cy=top+(h-2)/2;
                 int keyWidth=Math.max(15,h);
                 int key=right-keyWidth-4;
-                float scale=Math.min(h/19f,(key-x-8f)/textRenderer.getWidth(label));
+                // Bold glyphs use two passes. Keep both on whole pixels at every GUI scale.
+                int labelX=x+(key-x-textRenderer.getWidth(label))/2;
+                g.drawTextWithShadow(textRenderer,label,labelX,cy-4,0xfffff9ee);
                 var m=g.getMatrices();
-                m.push();
-                m.translate((x+key-scale*textRenderer.getWidth(label))*.5f,cy-scale*4,0);
-                m.scale(scale,scale,1);
-                g.drawTextWithShadow(textRenderer,label,0,0,0xfffff9ee);
-                m.pop();
                 int half=Math.max(5,h/3);
                 g.fill(key,cy-half,key+keyWidth,cy+half+1,0xff35171e);
                 g.fill(key+1,cy-half+1,key+keyWidth-1,cy+half,0xffa7a5a7);

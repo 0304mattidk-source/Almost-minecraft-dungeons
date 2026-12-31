@@ -132,7 +132,10 @@ final class CampLayout {
     };
     // First party preview pivot, before the seated pose shifts back.
     static final float SEAT_X=2.641801f, SEAT_Z=-6.650527f;
-    static int menuRow(int index,int count){return index==count-1?4:index;}
+    // Row indices include Back. Only the larger first label needs an offset.
+    static int menuY(int top,int row,int index){
+        return top+index*row-(index==0?row/4:0);
+    }
     static final int LEFT=-8, BACK=-12;
     static final String[] HEIGHT = {
         "........000...000.....",

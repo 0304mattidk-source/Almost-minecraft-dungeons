@@ -58,15 +58,21 @@ public final class CampLoading {
         active=false;
     }
 
+    // Starting the integrated server briefly runs disconnect() with a plain ProgressScreen.
+    // Restrict the overlay to passive screens so backup and recovery prompts stay usable.
+    public static boolean covers(Screen screen){
+        return active && Options.LOADING.on() && screen!=null &&
+            (screen instanceof LevelLoadingScreen || screen instanceof DownloadingTerrainScreen ||
+             screen.getClass()==MessageScreen.class || screen.getClass()==ProgressScreen.class);
+    }
+
     public static void draw(Screen screen,DrawContext g){
         if(!active || !Options.LOADING.on())return;
         if(screen instanceof CampScreen || screen instanceof TitleScreen || screen instanceof DisconnectedScreen){
             finish();
             return;
         }
-        // Never obscure backup, version, recovery or datapack prompts.
-        if(!(screen instanceof LevelLoadingScreen || screen instanceof DownloadingTerrainScreen ||
-             screen.getClass()==MessageScreen.class))return;
+        if(!covers(screen))return;
         int w=screen.width,h=screen.height;
         float scale=Math.max((float)w/imageWidth,(float)h/imageHeight);
         int a=Math.round(imageWidth*scale),b=Math.round(imageHeight*scale);
