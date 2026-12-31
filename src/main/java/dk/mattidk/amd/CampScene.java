@@ -188,15 +188,22 @@ final class CampScene {
         v(x,y,Z,b);v(X,y,Z,b);v(X,Y,Z,b);v(x,Y,Z,b);
         v(x,y,z,c);v(x,y,Z,c);v(x,Y,Z,c);v(x,Y,z,c);
     }
-    // Exact endpoints shared with the horizontal faces, no recessed top or gap.
-    private void cliff(float x,float low,float high,float z,int color){
-        float light=warmth(x+.5f,high,z+.5f);
-        // West-facing risers catch the fire on the right of the clearing.
-        float west=max(0,x-LIGHT_X),south=max(0,LIGHT_Z-z-1);
-        int a=tint(color,.35f,light*(.57f+.13f*min(4,south)));
-        int b=tint(color,.32f,light*(.54f+.18f*min(4,west)));
-        v(x,low,z+1,a);v(x+1,low,z+1,a);v(x+1,high,z+1,a);v(x,high,z+1,a);
-        v(x,low,z,b);v(x,low,z+1,b);v(x,high,z+1,b);v(x,high,z,b);
+    // Sample at shared world coordinates, including the overhanging grass edge.
+    private void sideVertex(float x,float y,float z,boolean west,int color,float offset){
+        float facing=west?x-LIGHT_X:LIGHT_Z-z;
+        float gain=.66f+.105f*min(4,max(0,facing));
+        int lit=tint(color,west?.33f:.35f,warmth(x,y,z)*gain);
+        v(west?x-offset:x,y,west?z:z+offset,lit);
+    }
+    private void cliff(float x,float low,float high,float z,float u,float width,int color,float offset){
+        sideVertex(x+u,low,z+1,false,color,offset);
+        sideVertex(x+u+width,low,z+1,false,color,offset);
+        sideVertex(x+u+width,high,z+1,false,color,offset);
+        sideVertex(x+u,high,z+1,false,color,offset);
+        sideVertex(x,low,z+u,true,color,offset);
+        sideVertex(x,low,z+u+width,true,color,offset);
+        sideVertex(x,high,z+u+width,true,color,offset);
+        sideVertex(x,high,z+u,true,color,offset);
     }
     private static int soil(boolean dark){return dark?0x897152:0x927354;}
     private void ground(){
@@ -209,16 +216,17 @@ final class CampScene {
             boolean timber=tile=='L';
             if(timber)y=0;
             if(height(x-1,z)<y || height(x,z+1)<y){
-                cliff(x,y-1.5f,y-.20f,z,soil(((x*31+z*13) & 2)==0));
-                cliff(x,y-.20f,y,z,0x4e8d2b);
+                // Match the path's soil variation within blocks instead of alternating whole walls.
+                for(int row=0;row<5;row++)for(int col=0;col<4;col++){
+                    float high=y-.20f-row*.25f;
+                    int hash=(x*31+z*13+row*7+col)*0x9e3779b9;
+                    cliff(x,row==4?y-1.5f:high-.25f,high,z,col*.25f,.25f,soil(hash<0),0);
+                }
+                cliff(x,y-.20f,y,z,0,1,0x4e8d2b,0);
                 for(int k=0;k<8;k++){
                     int seed=(x*71+z*79+k*11+k*k)&7;
                     float a=y-.2f,b=a-.023f*seed,u=k*.125f;
-                    int c=tint(0x50852c,.35f,warmth(x,y,z)*.82f);
-                    v(x+u,b,z+1.001f,c);v(x+u+.125f,b,z+1.001f,c);
-                    v(x+u+.125f,a,z+1.001f,c);v(x+u,a,z+1.001f,c);
-                    v(x-.001f,b,z+u,c);v(x-.001f,b,z+u+.125f,c);
-                    v(x-.001f,a,z+u+.125f,c);v(x-.001f,a,z+u,c);
+                    cliff(x,b,a,z,u,.125f,0x4e8d2b,.001f);
                 }
             }
             float dirt=switch(tile){case '1'->.20f;case '2'->.56f;case '3'->.90f;case 'D'->1;default->0;};
