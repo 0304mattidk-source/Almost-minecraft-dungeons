@@ -1,7 +1,6 @@
 #version 150
 uniform sampler2D Sampler0;
 uniform float Time;
-uniform float Mode;
 in vec2 uv;
 in vec4 tint;
 out vec4 fragColor;
@@ -32,28 +31,34 @@ vec3 sky(vec2 p){
     return mix(c,vec3(.042,.081,.19)+vec3(.075,.11,.21)*max(0.,cloud-rim)*2.,
                .84*smoothstep(.41,.66,cloud)*(1.-smoothstep(-.18,-.116,p.y)));
 }
+float halo(vec2 p,float radius){
+    return exp(-dot(p,p)/(radius*radius));
+}
+vec3 valley(vec2 p){
+    vec2 st=p/vec2(1120.,480.);
+    vec4 terrain=texture(Sampler0,st);
+    if(p.y<0.)terrain.a=0.;
+    vec3 c=terrain.rgb;
+    // Depth haze in the far pass and low mist across the water.
+    float fog=halo(vec2(0.,p.y-174.),37.)*noise(p*vec2(.009,.036)+vec2(.035*Time,0.));
+    c+=vec3(.055,.105,.23)*fog;
+    float blue=smoothstep(.33,.56,c.b)*smoothstep(.12,.34,c.g-c.r);
+    c+=blue*vec3(.04,.11,.21)*(.5+.5*sin(p.y*.78-Time*6.));
+    float glow=halo(p-vec2(448.,158.),21.)+.7*halo(p-vec2(416.,156.),10.)
+              +.6*halo(p-vec2(574.,119.),11.)+.55*halo(p-vec2(858.,89.),8.)
+              +.55*halo(p-vec2(911.,60.),8.);
+    c+=vec3(.25,.068,.011)*glow*(.91+.09*sin(Time*3.+p.x*.22));
+    // Four narrow wood sails at the projected centre of the mill.
+    vec2 rotor=p-vec2(466.,138.);
+    float a=Time*.38+.78;
+    vec2 arm=abs(mat2(cos(a),-sin(a),sin(a),cos(a))*rotor);
+    float span=max(arm.x,arm.y);
+    float blade=(1.-smoothstep(.28,1.05,min(arm.x,arm.y)))*(1.-smoothstep(6.6,7.6,span));
+    c=mix(c,vec3(.39,.30,.23),blade);
+    c+=vec3(.29,.12,.02)*halo(rotor,1.2);
+    return mix(sky((p-vec2(560.,225.))/841.),c,terrain.a);
+}
 void main(){
-    int mode=int(Mode);
-    vec2 p=uv-.5;
-    if(mode==0){fragColor=vec4(sky(uv),1.);return;}
-    if(mode==7){
-        float pulse=.89+.11*sin(Time*3.+gl_FragCoord.x*.03);
-        fragColor=vec4(1.,.51,.12,pulse*(.44*exp(-dot(p,p)*21.)+.51*exp(-dot(p,p)*340.)));
-        return;
-    }
-    if(mode==6){
-        float a=Time*.39;
-        vec2 st=mat2(cos(a),-sin(a),sin(a),cos(a))*p+.5;
-        if(any(lessThan(st,vec2(0)))||any(greaterThan(st,vec2(1))))discard;
-        fragColor=texture(Sampler0,st);return;
-    }
-    vec4 tex=texture(Sampler0,uv);
-    if(mode==1){fragColor=tex*tint;fragColor.rgb*=vec3(.86,.95,1.14);return;}
-    if(mode==2||mode==3){
-        float mist=noise(uv*vec2(10.,6.)+vec2(.032*Time,0.));
-        float mask=mode==2?tex.g:tex.r;
-        fragColor=vec4(.22,.31,.79,mask*(.14+.21*mist));return;
-    }
-    float ripple=mode==4?sin(uv.y*660.+Time*2.+4.*sin(uv.x*33.)):sin(uv.y*55.-Time*6.);
-    fragColor=vec4(.29,.6,1.,(mode==4?tex.b*.11:tex.r*.32)*(.64+.36*ripple));
+    vec2 p=uv+vec2(560.,225.);
+    fragColor=vec4(valley(p)*(1.-smoothstep(285.,382.,p.y)),1.)*tint;
 }

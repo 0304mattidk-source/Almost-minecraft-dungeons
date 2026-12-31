@@ -7,8 +7,7 @@ uniform mat4 ProjMat;
 out vec2 uv;
 out vec4 tint;
 void main(){
-    // Preserve perspective interpolation after projecting the plane into GUI coordinates.
-    gl_Position=(ProjMat*ModelViewMat*vec4(Position.xy,0.,1.))*Position.z;
+    gl_Position=(ProjMat*ModelViewMat*vec4(Position,1.));
     uv=UV0;
     tint=Color;
 }

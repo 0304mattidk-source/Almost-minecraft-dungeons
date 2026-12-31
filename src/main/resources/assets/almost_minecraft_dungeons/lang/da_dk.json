@@ -182,6 +182,8 @@
   "amd.BUTTONS.help": "Slå fra for at bruge Minecrafts normale knapper og startmenu.",
   "amd.CAMP": "Lejrbål som baggrund",
   "amd.CAMP.help": "Vis lejren og dit skin i stedet for panoramaet.",
+  "amd.WINTER_VALLEY": "Vinterdal",
+  "amd.WINTER_VALLEY.help": "Vis dalen med sne på granerne. Slå fra for at se Månedalen.",
   "amd.LOADING": "Indlæsningsskærme",
   "amd.LOADING.help": "Vis illustrationer, når en verden åbnes fra lejren.",
   "amd.EARLY_SKIN": "Skin ved opstart",

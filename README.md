@@ -18,7 +18,9 @@ Ved stammen følger to korte græstuer placeringerne fra BP_Lobby3D. Ved stammen
 
 Bålet belyser græs, sti og granplanker med en radius på syv blokke. Moddets egen shader bruger farven `#FFCA7D`. De tre pulsers hastigheder fortolkes som cyklusser pr. sekund. Eksponering, flimmerkurver og tågelag er tilpasset til Minecraft. Slår du shaders fra, bruges Minecrafts standardprogram til lejrens blokteksturer, og landskabet vises uden bevægelige effekter.
 
-Baggrunden bruger 11 konverterede teksturer og masker under `assets/almost_minecraft_dungeons/lobby/` fra de delte Minecraft Dungeons II-filer. Placeringer og størrelser for 29 lag følger BP_Lobby_2D og Menu_Spicewood. Himmel, måne, skyer, flimmer, tåge og vandbevægelse er tilpasset med egne shaderberegninger. De konverterede teksturer og masker er ikke omfattet af projektets MIT-licens.
+Fra version 0.34 er fjernbaggrundene egne Blender-renderinger. Månedalen er standard. Vælg **Vinterdal** under **Indstillinger → Lejr og effekter → Menu** for at få sne på granerne. Baggrundens kamera peger 18° ned, mens kameraet ved bålet er uændret. Minecraft tegner himmel, dis, lys og møllevinger over landskabet. De tidligere landskabsteksturer fra 0.33 er fjernet.
+
+Genskab billederne med Blender 4.3 fra projektets rod. Kør `blender -b -t 2 -P tools/valley/render.py -- /tmp/moon 2` og derefter samme kommando med `/tmp/snow`. Kopiér de to PNG-filer til `src/main/resources/assets/almost_minecraft_dungeons/lobby/`.
 
 Fra version 0.26 følger lejrens træer og buske med i JAR-filen. Den separate ressourcepakke fra 0.24 kan deaktiveres. Materialerne kan fortsat udskiftes via ressourcepakker. De syv modeller og fire teksturer under `assets/almost_minecraft_dungeons/camp/` er konverteret fra brugerens filer fra Minecraft Dungeons II. Projektets MIT-licens for koden dækker ikke disse tredjepartsfiler.
 
