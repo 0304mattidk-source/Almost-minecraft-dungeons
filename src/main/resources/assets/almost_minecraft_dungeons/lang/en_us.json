@@ -182,8 +182,6 @@
   "amd.BUTTONS.help": "Turn off to use Minecraft’s standard buttons and title layout.",
   "amd.CAMP": "Campfire background",
   "amd.CAMP.help": "Show the camp and your skin in place of the panorama.",
-  "amd.WINTER_VALLEY": "Winter valley",
-  "amd.WINTER_VALLEY.help": "Show the snowy spruce valley. Turn off to see Moon Valley.",
   "amd.LOADING": "Custom loading screens",
   "amd.LOADING.help": "Show artwork when opening a world from camp.",
   "amd.EARLY_SKIN": "Skin on startup",

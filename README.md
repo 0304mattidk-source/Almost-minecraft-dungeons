@@ -12,15 +12,13 @@ Et uofficielt Fabric-mod til **Minecraft Java 1.21.1** med egne bevægelses- og 
 
 Lejren erstatter Minecrafts panorama på titelskærmen og i bl.a. Indstillinger, Multiplayer og Ny verden. Hovedmenuen og Singleplayer har samme tekstknapper til venstre. Sprog og tilgængelighed findes nederst til højre på startskærmen. Tryk **Singleplayer** i hovedmenuen for at starte figurens entré. Dit skin følger stien rundt om bålet til træstammen og sætter sig ved bålet. Du kan klikke med det samme eller bruge Tab og Enter.
 
-Terrænet omkring bålet følger et udsnit på 22 × 22 felter af den delte lobbymodel. Lejrens lys, græstuer og buske bruger placeringer fra lobbyens blueprint. Kameraet følger Camera_Lobby i Menu_Spicewood. Første spillerplads, 65 planteplaceringer på terrænet og 10 træpositioner i dalen er omregnet til lejrens lokale koordinater. Moddet tegner selv blomsterne. De 19 buske har fire varianter. Kameraet viser kun de dele, som er i billedet og ikke ligger bag terrænet.
+Fra 0.35 bruger lejren igen landsbyen og floden fra 0.32 med glattere konturer. Med shaders slået til udjævnes kun fjernbaggrunden, så figuren og menuerne står skarpt.
+
+Terrænet omkring bålet følger et udsnit på 22 × 22 felter af den delte lobbymodel. Lejrens lys, græstuer og buske bruger placeringer fra lobbyens blueprint. Kameraet følger Camera_Lobby i Menu_Spicewood. Første spillerplads, 65 planteplaceringer på terrænet og 10 træpositioner i dalen er omregnet til lejrens lokale koordinater. Moddet tegner selv blomsterne og baggrunden. De 19 buske har fire varianter. Kameraet viser kun de dele, som er i billedet og ikke ligger bag terrænet.
 
 Ved stammen følger to korte græstuer placeringerne fra BP_Lobby3D. Ved stammen følger størrelse og teksturudsnit SM_GrassShort_01 og SM_GrassShort_02. Farverne ved rod og spids er omregnet fra MI_Grass_Camp. Bakkernes jordsider bruger samme farver som stien, med lys afhængigt af retningen. Græsset på bakkerne ligger lavt mod jorden. Farven skifter fra rod til spids. Materialet bruger den grønne kanal fra T_FoliageGrass_MRE til at variere glansen. Vinden bevæger spidserne, mens rødderne står stille.
 
-Bålet belyser græs, sti og granplanker med en radius på syv blokke. Moddets egen shader bruger farven `#FFCA7D`. De tre pulsers hastigheder fortolkes som cyklusser pr. sekund. Eksponering, flimmerkurver og tågelag er tilpasset til Minecraft. Slår du shaders fra, bruges Minecrafts standardprogram til lejrens blokteksturer, og landskabet vises uden bevægelige effekter.
-
-Fra version 0.34 er fjernbaggrundene egne Blender-renderinger. Månedalen er standard. Vælg **Vinterdal** under **Indstillinger → Lejr og effekter → Menu** for at få sne på granerne. Baggrundens kamera peger 18° ned, mens kameraet ved bålet er uændret. Minecraft tegner himmel, dis, lys og møllevinger over landskabet. De tidligere landskabsteksturer fra 0.33 er fjernet.
-
-Genskab billederne med Blender 4.3 fra projektets rod. Kør `blender -b -t 2 -P tools/valley/render.py -- /tmp/moon 2` og derefter samme kommando med `/tmp/snow`. Kopiér de to PNG-filer til `src/main/resources/assets/almost_minecraft_dungeons/lobby/`.
+Bålet belyser græs, sti og granplanker med en radius på syv blokke. Moddets egen shader bruger farven `#FFCA7D`. De tre pulsers hastigheder fortolkes som cyklusser pr. sekund. Eksponering, flimmerkurver og tågelag er tilpasset til Minecraft. Slår du shaders fra, bruges Minecrafts standardprogram til teksturerne.
 
 Fra version 0.26 følger lejrens træer og buske med i JAR-filen. Den separate ressourcepakke fra 0.24 kan deaktiveres. Materialerne kan fortsat udskiftes via ressourcepakker. De syv modeller og fire teksturer under `assets/almost_minecraft_dungeons/camp/` er konverteret fra brugerens filer fra Minecraft Dungeons II. Projektets MIT-licens for koden dækker ikke disse tredjepartsfiler.
 
