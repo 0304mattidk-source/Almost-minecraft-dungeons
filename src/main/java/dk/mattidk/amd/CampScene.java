@@ -55,17 +55,11 @@ final class CampScene {
         rect(moon-13,55,26,26,0xffdef2ff);
         rect(moon-11,59,7,5,0xffb3d3f0);
         rect(moon+3,72,6,7,0xffbddbfa);
-        for(int i=0;i<15;i++){
-            float x=(rng.nextFloat()*(width+250)+t*(.9f+i%3))%(width+250)-145;
-            int y=14+rng.nextInt(94);
-            if(abs(x+66-moon)<90 && abs(y-68)<27)continue;
-            for(int k=0;k<5;k++){
-                int length=26+rng.nextInt(68),rise=rng.nextInt(14);
-                rect(x+k*20,y-rise,length,12+rise,0x571a2d64);
-                rect(x+k*20,y-rise,length,4,0x352e4979);
-                rect(x+k*20,y+6,length,6,0x66081538);
-            }
-        }
+        end();
+        CampClouds.draw(width,h,t);
+        begin(new Matrix4f().scale(h/450f,h/450f,1));
+        // Preserve the original 16:9 treeline independently of moving clouds.
+        rng.setSeed(80852782894371L);
         // Layered banks. The winding channel widens toward the clearing.
         for(int j=0;j<3;j++){
             int c=new int[]{0xff142e7e,0xff0e245e,0xff0b1740}[j];
@@ -123,19 +117,7 @@ final class CampScene {
                 band(x+2,x+7,y-4,x-1,x+10,y-2,0xff17132f);
                 rect(x+2,y+2,2,2,0xffffbd53);
                 rect(x+5,y+2,2,2,0xffde6528);
-                for(int r=2;r<10;r+=2)rect(x+4-r/2,y+3-r/2,r,r,0x15ff7519);
                 for(int k=0;k<4;k++)rect(x+2+(float)sin(k*4+t),water+k*3,4,1,0x42ff9b40);
-            }
-        }
-        // Soft pools of reflected village light and valley mist.
-        for(int i=0;i<2;i++){
-            float cx=width*(.365f+i*.225f);
-            for(int j=25;j>0;j--){
-                float r=j*2.7f;
-                for(int k=-6;k<6;k++){
-                    float a=r*(float)sqrt(1-pow((k+.5)/6,2));
-                    rect(cx-a,155+k*r*.072f,2*a,r*.072f,i==0?0x02e46a32:0x038e567b);
-                }
             }
         }
         for(int i=0;i<150;i++){
