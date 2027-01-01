@@ -12,7 +12,7 @@ Et uofficielt Fabric-mod til **Minecraft Java 1.21.1** med egne bevægelses- og 
 
 Lejren erstatter Minecrafts panorama på titelskærmen og i bl.a. Indstillinger, Multiplayer og Ny verden. Hovedmenuen og Singleplayer har samme tekstknapper til venstre. Sprog og tilgængelighed findes nederst til højre på startskærmen. Tryk **Singleplayer** i hovedmenuen for at starte figurens entré. Dit skin følger stien rundt om bålet til træstammen og sætter sig ved bålet. Du kan klikke med det samme eller bruge Tab og Enter.
 
-Startmenuen, Singleplayer, Verdener og nedtællingen deler en hjørneramme. Med brugerdefinerede knapper slået til bruger de en blokskrift tegnet til moddet. Minecraft leverer tegn uden for det indbyggede alfabet. Kør `java tools/CampType.java` fra projektmappen for at genskabe skrifttypens PNG-fil.
+Startmenuen, Singleplayer, Verdener og nedtællingen deler en hjørneramme. Med brugerdefinerede knapper slået til bruger knapperne og overskrifterne [MC Ten Lowercase Alt](https://www.dafont.com/mc-ten-lowercase-alt.font) af Patred Lomsons (© Patred 2022). Den uændrede font følger med under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Minecraft leverer tegn, der mangler i skrifttypen.
 
 Bag lejren ligger en dal med trinvise bakker, grantræer og en flod, der spejler landsbyens vinduer. Med shaders slået til driver let dis mellem bakkerne, og fjerne kanter bliver blødere. Figuren, bålet og menuerne står skarpt. På nattehimlen ses blinkende stjerner, blødt måneskær og fem lag skyer.
 

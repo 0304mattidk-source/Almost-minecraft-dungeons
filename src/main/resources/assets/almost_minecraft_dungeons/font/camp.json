@@ -1,7 +1,6 @@
 {
   "providers": [
-    {"type":"bitmap","file":"almost_minecraft_dungeons:font/camp.png","height":11,"ascent":10,
-     "chars":["ABCDEFGHIJ","KLMNOPQRST","UVWXYZ0123","456789ÆØÅ."]},
+    {"type":"ttf","file":"almost_minecraft_dungeons:mc-ten-lowercase-alt.ttf","size":10.4,"shift":[0,1],"oversample":5},
     {"type":"reference","id":"minecraft:default"}
   ]
 }

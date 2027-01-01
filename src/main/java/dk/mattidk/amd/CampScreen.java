@@ -84,7 +84,7 @@ public final class CampScreen extends Screen {
                                           int count,int i,Text message,ButtonWidget.PressAction action){
         Text label=heading(message);
         int row=spacing(w,h),x=left(w),y=menuTop(w,h);
-        int top=CampLayout.menuY(y,row,i);
+        int top=CampLayout.menuY(y+(5-count)*row,row,i);
         return new ButtonWidget(x-5,top,count==4?w/4:w/3,row,label,action,supplier->supplier.get()){
             @Override protected void renderWidget(DrawContext g,int mx,int my,float delta){
                 boolean hot=active && isSelected();
