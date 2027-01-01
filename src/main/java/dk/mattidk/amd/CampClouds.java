@@ -6,7 +6,7 @@ import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.render.*;
 import net.minecraft.util.Identifier;
 
-/** Two drifting banks of layered, moonlit clouds, drawn behind the ridges. */
+/** Drifting banks of layered, moonlit clouds, drawn behind the ridges. */
 final class CampClouds {
     private static ShaderProgram shader;
     static void register(){
