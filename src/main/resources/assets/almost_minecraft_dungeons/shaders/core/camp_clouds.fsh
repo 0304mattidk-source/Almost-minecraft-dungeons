@@ -41,18 +41,54 @@ vec4 bank(float seed,float spacing,float altitude,float speed,float depth){
     return vec4(rgb,mask*(.93-.29*depth));
 }
 
+// Low-resolution, softly filtered variation for the haze and star density.
+float noiseGrid(vec2 p){
+    vec2 i=floor(p), f=smoothstep(.22,.78,fract(p));
+    float n=i.x+89.*i.y;
+    return mix(mix(hash(n),hash(n+1.),f.x),mix(hash(n+89.),hash(n+90.),f.x),f.y);
+}
+
+float stars(vec2 p){
+    vec2 cell=floor(p/12.);
+    float n=cell.x+137.*cell.y;
+    float power=hash(n+34.);
+    vec2 d=abs(mod(p,12.)-3.-6.*vec2(hash(n),hash(n+7.)));
+    float core=1.-smoothstep(.15,.55+.54*power,max(d.x,d.y));
+    float flare=max(0.,1.-min(d.x,d.y)*2.)*max(0.,1.-length(d)/2.8);
+    return (core+.48*flare*step(.96,power))*power*power*(.73+.22*sin(Time*.8+n));
+}
+
 void main(){
+    vec2 delta=uv-Moon;
+    float dist=length(delta);
+    float haze=noiseGrid(uv/vec2(33.,22.))-.5;
+    float horizon=smoothstep(-10.,145.,uv.y+6.*haze);
+    // Linear night palette mapped to the camp's display-space landscape.
+    vec3 zenith=vec3(.005633,.008984,.036458);
+    vec3 low=vec3(.016731,.020537,.105903);
+    vec3 sky=sqrt(mix(zenith,low,horizon))*mix(vec3(.30,.34,.64),vec3(.54,.91,1.21),horizon);
+    sky+=vec3(.009,.015,.037)*haze;
+    float star=stars(uv+vec2(Time*.038,0.))*(1.-smoothstep(54.,123.,uv.y));
+    sky+=vec3(.77,.885,1.)*star*(.79+.37*haze)*smoothstep(21.,80.,dist);
+
     vec4 cloud=vec4(0.);
-    // Smaller, more closely spaced silhouettes recede into the valley haze.
     for(int i=0;i<5;i++){
         float k=float(i);
         float s=pow(.62,k);
         vec4 layer=bank(4.44+k*13.73,327.*s,113.-95.*s,2.4*s,.19*k);
         cloud+=(1.-cloud.a)*vec4(layer.rgb*layer.a,layer.a);
     }
-    float dist=length(uv-Moon);
-    vec3 color=cloud.rgb/max(cloud.a,.0001);
-    color+=vec3(.15,.26,.42)*exp(-dist*.019);
-    float alpha=cloud.a*smoothstep(18.,72.,dist)*(1.-smoothstep(105.,139.,uv.y));
-    fragColor=vec4(color,alpha)*tint;
+    float visibility=smoothstep(12.,57.,dist)*(1.-smoothstep(105.,139.,uv.y));
+    sky=sky*(1.-cloud.a*visibility)+cloud.rgb*visibility;
+
+    // Scattered light extends well beyond the small square lunar disc.
+    vec3 glow=vec3(.35988,.55809,1.);
+    float halo=.38*exp(-dist*dist/1580.)+.54*exp(-dist/14.);
+    sky+=glow*halo*(1.+.14*haze);
+    float edge=max(abs(delta.x),abs(delta.y));
+    vec2 tile=floor(delta*.5);
+    float detail=hash(tile.x+tile.y*17.);
+    vec3 moon=vec3(.7713,.8854,1.)*(.92+.11*detail-.065*step(6.,edge));
+    sky=mix(sky,moon,1.-smoothstep(7.5,8.5,edge));
+    fragColor=vec4(sky,1.)*tint;
 }

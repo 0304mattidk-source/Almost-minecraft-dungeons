@@ -1,8 +1,8 @@
-**Almost Minecraft Dungeons 0.37.0-alpha · Skyer over lejren**
+**Almost Minecraft Dungeons 0.38.0-alpha · Nattehimmel over lejren**
 
-- Fem lag skyer bevæger sig med forskellig hastighed. De fjerneste er mindre og tættere på hinanden.
-- Skyerne har trinvise konturer med lyse overkanter, mørke undersider og bløde overgange i måneskinnet.
-- Slå shaders til for at se skyerne. Den nye shader tegner dem uden eksterne spilfiler.
+- En mørkeblå himmel med et lysere bånd af dis ved horisonten samler skyerne og dalen.
+- Månen står højere og har en mindre, mønstret overflade med et blødt, rundt lysskær. Stjernerne varierer i lysstyrke og toner ud nær månen og horisonten.
+- Slå shaders til for at se den nye himmel. Uden shaders bevares den enkle himmel.
 
 Erstat den gamle JAR i profilens `mods`-mappe. Kræver Minecraft Java 1.21.1, Java 21, Fabric Loader 0.16.14+ og Fabric API 0.116.1+ til 1.21.1.
 

@@ -38,26 +38,27 @@ final class CampScene {
     private void sky(int w,int h){
         rng.setSeed(533);
         float width=w*450f/h;
+        if(!CampClouds.draw(width,h,t)){
+            begin(new Matrix4f().scale(h/450f,h/450f,1));
+            v(0,0,0,0xff060823);v(width,0,0,0xff080b2a);
+            v(width,208,0,0xff354bb0);v(0,208,0,0xff354bb0);
+            for(int i=0;i<330;i++){
+                int x=rng.nextInt((int)width),y=rng.nextInt(143);
+                int a=(int)(125+85*sin(t*.9+i));
+                rect(x,y,i%6==0?2:1,2,(a<<24)|0xd5eaff);
+            }
+            float moon=width*.776f;
+            for(int i=30;i>0;i--){
+                float r=13+i*2;
+                rect(moon-r,68-r,r*2,r*2,0x074e94ff);
+            }
+            rect(moon-13,55,26,26,0xffdef2ff);
+            rect(moon-11,59,7,5,0xffb3d3f0);
+            rect(moon+3,72,6,7,0xffbddbfa);
+            end();
+        }
         begin(new Matrix4f().scale(h/450f,h/450f,1));
-        v(0,0,0,0xff060823);v(width,0,0,0xff080b2a);
-        v(width,208,0,0xff354bb0);v(0,208,0,0xff354bb0);
         rect(0,208,width,242,0xff203870);
-        for(int i=0;i<330;i++){
-            int x=rng.nextInt((int)width),y=rng.nextInt(143);
-            int a=(int)(125+85*sin(t*.9+i));
-            rect(x,y,i%6==0?2:1,2,(a<<24)|0xd5eaff);
-        }
-        float moon=width*.776f;
-        for(int i=30;i>0;i--){
-            float r=13+i*2;
-            rect(moon-r,68-r,r*2,r*2,0x074e94ff);
-        }
-        rect(moon-13,55,26,26,0xffdef2ff);
-        rect(moon-11,59,7,5,0xffb3d3f0);
-        rect(moon+3,72,6,7,0xffbddbfa);
-        end();
-        CampClouds.draw(width,h,t);
-        begin(new Matrix4f().scale(h/450f,h/450f,1));
         // Preserve the original 16:9 treeline independently of moving clouds.
         rng.setSeed(80852782894371L);
         // Layered banks. The winding channel widens toward the clearing.
