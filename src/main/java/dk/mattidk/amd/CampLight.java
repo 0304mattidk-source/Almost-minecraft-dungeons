@@ -12,7 +12,8 @@ final class CampLight {
     }
     static float intensity(double t){
         double gate=1-.37*smooth(.5+.5*sin(t*2*PI/.54));
-        return (float)(1+.24*(pulse(t,.28,.13,0)+pulse(t,.64,.34,2)+gate*pulse(t,1.36,.52,4)));
+        // Let small changes show while keeping the brightest and darkest peaks gentle.
+        return (float)(1+.149*tanh(2.9*(pulse(t,.28,.13,0)+pulse(t,.64,.34,2)+gate*pulse(t,1.36,.52,4))));
     }
     private static double smooth(double x){return x*x*(3-2*x);}
     static float falloff(float distanceSquared){

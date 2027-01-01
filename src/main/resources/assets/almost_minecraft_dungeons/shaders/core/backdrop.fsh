@@ -11,7 +11,7 @@ void main(){
     vec2 p=vec2(uv.x,1.-uv.y)*units;
     float valley=smoothstep(56.,122.,p.y)*(1.-smoothstep(205.,300.,p.y));
     // Separable binomial weights in one pass. Keep the sky's fine stars.
-    vec2 stepUV=vec2(mix(.82,1.48,valley))/units;
+    vec2 stepUV=vec2(mix(.82,1.26,valley))/units;
     vec3 rgb=vec3(0.);
     for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){
         float weight=float((2-abs(x))*(2-abs(y)))/16.;

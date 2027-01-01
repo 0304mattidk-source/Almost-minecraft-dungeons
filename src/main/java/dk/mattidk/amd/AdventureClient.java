@@ -25,21 +25,22 @@ public class AdventureClient implements ClientModInitializer {
         }
     }
     public static final Map<Entity, Animation> rolls = new WeakHashMap<>();
-    public static int tick, remaining, total, mode;
+    public static int tick, remaining, total;
+    private static boolean freeCamera;
     public static double x, y = -42;
     public static float baseYaw, orbitPitch;
     private static boolean startFree;
     private static int ready;
 
     public static float cameraYaw() {
-        return mode==1 ? baseYaw+ROTATION.value : baseYaw;
+        return baseYaw;
     }
 
     private static void enterFree(MinecraftClient c) {
         previous=c.options.getPerspective();
         baseYaw=c.player.getYaw();
         orbitPitch=24;
-        mode=2;
+        freeCamera=true;
         c.options.setPerspective(Perspective.THIRD_PERSON_BACK);
         c.worldRenderer.scheduleTerrainUpdate();
     }
@@ -48,7 +49,7 @@ public class AdventureClient implements ClientModInitializer {
 
     public static boolean active() {
         var c = MinecraftClient.getInstance();
-        return mode != 0 && c.player != null && c.getCameraEntity() == c.player
+        return freeCamera && c.player != null && c.getCameraEntity() == c.player
             && c.options.getPerspective() == Perspective.THIRD_PERSON_BACK;
     }
 
@@ -85,8 +86,8 @@ public class AdventureClient implements ClientModInitializer {
             Ambience.reset();
             Pointer.highlighted = null;
             remaining = ready = 0;
-            if (mode != 0) c.options.setPerspective(previous);
-            mode = 0;
+            if (freeCamera) c.options.setPerspective(previous);
+            freeCamera = false;
         });
         ClientPlayNetworking.registerGlobalReceiver(Adventure.Roll.ID, (msg, ctx) -> {
             var c = ctx.client();
@@ -102,7 +103,9 @@ public class AdventureClient implements ClientModInitializer {
 
     private static void update(MinecraftClient c) {
         var p = c.player;
-        if (p == null || c.isPaused()) return;
+        if (p == null) return;
+        CampScene.rememberSkin(c,p.getSkinTextures());
+        if (c.isPaused()) return;
         if (startFree && c.getCameraEntity()==p) {
             startFree=false;
             enterFree(c);
@@ -121,22 +124,18 @@ public class AdventureClient implements ClientModInitializer {
                 c.world.addParticle(ParticleTypes.CLOUD, e.getParticleX(.5), e.getY()+.1,
                     e.getParticleZ(.5), 0, .018, 0);
         }
-        if (c.options.getPerspective() != Perspective.THIRD_PERSON_BACK) mode = 0;
+        if (c.options.getPerspective() != Perspective.THIRD_PERSON_BACK) freeCamera = false;
         if (c.currentScreen != null) return;
-        if (mode==2 && Pointer.canControl() && !Pointer.aiming())
+        if (freeCamera && Pointer.canControl() && !Pointer.aiming())
             p.setPitch(p.getPitch()*.7f);
         while (camera.wasPressed()) {
-            if (mode==0) enterFree(c);
-            else if (mode==2) {
-                mode=1;
-                x=0;
-                y=-42;
-            } else {
-                mode=0;
+            if (!freeCamera) enterFree(c);
+            else {
+                freeCamera=false;
                 c.options.setPerspective(previous);
             }
             c.worldRenderer.scheduleTerrainUpdate();
-            p.sendMessage(Text.translatable("amd.mode." + mode), true);
+            p.sendMessage(Text.translatable(freeCamera ? "amd.mode.2" : "amd.mode.0"), true);
         }
         while (closer.wasPressed()) if (active()) ZOOM.adjust(-1);
         while (farther.wasPressed()) if (active()) ZOOM.adjust(1);
@@ -162,11 +161,8 @@ public class AdventureClient implements ClientModInitializer {
             int u = cx + (int)x, v = cy + (int)y;
             boolean lock = Pointer.highlighted != null && HIGHLIGHT.on();
             Feedback.prompt(draw,c,u,v);
-            if (mode==1) GuiArt.art(draw,lock?"aim":"pointer",u-1,v-1,16,16);
-            else {
-                draw.fill(u-2,v-2,u+3,v+3,0x99061219);
-                draw.fill(u-1,v-1,u+2,v+2,lock?Feedback.accent():0xffffffff);
-            }
+            draw.fill(u-2,v-2,u+3,v+3,0x99061219);
+            draw.fill(u-1,v-1,u+2,v+2,lock?Feedback.accent():0xffffffff);
         }
         if (!HUD.on() || (remaining<=0 && (!READY.on() || ready==0))
                 || !ClientPlayNetworking.canSend(Adventure.Request.ID)) return;

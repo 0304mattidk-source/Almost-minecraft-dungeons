@@ -16,7 +16,7 @@ abstract class InputMixin extends Input {
         if (!Pointer.canControl()) return;
         var player = MinecraftClient.getInstance().player;
         float f = movementForward, l = movementSideways;
-        if(mode==2 && !Pointer.aiming() && (f!=0 || l!=0)) {
+        if(!Pointer.aiming() && (f!=0 || l!=0)) {
             float facing=Motion.movementYaw()-(float)Math.toDegrees(Math.atan2(l,f));
             player.setYaw(player.getYaw()+net.minecraft.util.math.MathHelper.wrapDegrees(facing-player.getYaw()));
         }

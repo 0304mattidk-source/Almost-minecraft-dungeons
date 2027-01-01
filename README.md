@@ -59,19 +59,19 @@ Kig helt ned for at mine lodret. Sigtet glider ind mod midten fra 66° og peger 
 
 | Tast | Funktion |
 | --- | --- |
-| V | Skift fra frit kamera til skråt kamera, dernæst oprindelig visning og tilbage til frit kamera |
-| WASD | Bevæg dig i forhold til skærmen i begge modkameraer |
-| Mus | Flyt markøren frit i skrå visning. Drej kameraet i fri visning |
+| V | Skift mellem fri tredjeperson og den oprindelige Minecraft-visning |
+| WASD | Bevæg dig i forhold til skærmen i fri tredjeperson |
+| Mus | Drej kameraet i fri tredjeperson |
 | R | Dash i bevægelsesretningen eller fremad, hvis du står stille |
-| ↑ / ↓ | Zoom ind og ud i de to kameratilstande |
+| ↑ / ↓ | Zoom ind og ud i fri tredjeperson |
 | O | Åbn indstillinger for kamera, sigte, rulning, partikler og dashbjælke |
 
-## Byg og kæmp med markøren
+## Byg og kæmp med sigtet
 
-Tryk **V** for at åbne den skrå visning. Markøren følger musen i hele spilvinduet.
+I fri tredjeperson styrer du sigtet med musen.
 
 - Vælg en blok, peg på en synlig blokflade og højreklik for at placere. Venstreklik for at angribe eller grave. Minecrafts normale rækkevidde gælder.
-- Hold højre museknap nede med bue eller trefork. Flyt markøren hen over et synligt væsen og slip, når omridset lyser. Moddet sigter mod kroppen og anslår projektilfald. Bevægelse, spredning, ladetid og forhindringer kan påvirke skuddet. Våbnene bruger Minecrafts normale regler for ammunition, holdbarhed og fortryllelser.
+- Hold højre museknap nede med bue eller trefork. Flyt sigtet hen over et synligt væsen og slip, når omridset lyser. Moddet sigter mod kroppen og anslår projektilfald. Bevægelse, spredning, ladetid og forhindringer kan påvirke skuddet. Våbnene bruger Minecrafts normale regler for ammunition, holdbarhed og fortryllelser.
 - Se sværdhug, buespænding, treforkkast og rulninger i tredjeperson.
 
 ## Interface
@@ -121,7 +121,7 @@ MIT-licens. Projektet er uafhængigt af Mojang og Microsoft.
 
 - **O → Effekt** styrer udjævning af kameravinkler og zoom, ekstra synsfelt ved fart, signalfarve, dashsignal og brugstips. Sæt udjævning og ekstra synsfelt til 0 for direkte kamerastyring uden moddens ekstra zoom ved fart. Minecrafts egen indstilling for synsfelteffekter skalerer også ændringen.
 - **O → Kamp → Slagserie** viser et skråt hug, et baghåndsslag og et lodret hug. Næste slag skal startes inden for 22 spilticks. I luften vises et særskilt hug. Dette er visuelle variationer på spillermodellen og kræver **Kampbevægelser**. Serverens kampregler er uændrede.
-- **O → Sol → Områdelys** tilpasser farver, dis og solstråler. Profilerne følger biom, himmellys og løv over spilleren. Overgange foregår løbende i begge modkameraer og i normal visning. Vælg 0 for at beholde grundlyset uden profiler.
+- **O → Sol → Områdelys** tilpasser farver, dis og solstråler. Profilerne følger biom, himmellys og løv over spilleren. Overgange foregår løbende i fri tredjeperson og i normal visning. Vælg 0 for at beholde grundlyset uden profiler.
 - Vandringe og kølvand har et gitter på 8 × 8 pixels pr. blok. Farve og synlighed ændrer sig, mens bølgen breder sig.
 
 Under **O → Visning** styrer **Faldende blade** og **Vandringe og kølvand** to separate effekter. De virker også med **Alle shaders** slået fra. Skygger findes nu under **O → Lys**.
@@ -161,7 +161,7 @@ De ekstra lyskilder ændrer kun det gengivne terræn. De ændrer hverken spillet
 
 Solens vinkel følger tiden i verdenen. Regn dæmper solen, og solstrålerne slukker om natten. Moddet beregner lokale skygger fra blade og massive blokke i et felt på 32 × 25 × 32 blokke omkring spilleren. To lag bladformede skygger følger træernes placering og solens retning. Bladspidserne kan rage ud i lysåbningerne. Former og placering er simuleret og følger ikke teksturpakken. Blokke uden for feltet, figurer og detaljer som hegn kaster ikke præcise solskygger. Strålerne beregnes i halv opløsning ved at følge synslinjen gennem sollys og skygge. Direkte sollys fortsætter uden for feltet, mens lokale skygger toner ud. Solstrålerne bliver synlige tæt ved forhindringer og dæmpes under åben himmel.
 
-Lyset virker i alle kameravisninger, også i første person. Blokudtoning gælder kun for de to modkameraer. Effekterne bruger Minecrafts standardrendering og er slået fra med Sodium eller Iris. Ressourcepakker med egne terrænshadere kan give konflikter. Kister og andre separat tegnede objekter kan stadig dække figuren. Ved mange lag kan gennemsigtigheden lægge sig oven i hinanden. Udtoning og efterbehandling kan påvirke billedhastigheden. Ved lav FPS kan du sænke solkvaliteten eller slå Alle shaders fra.
+Lyset virker i alle kameravisninger, også i første person. Blokudtoning gælder kun i fri tredjeperson. Effekterne bruger Minecrafts standardrendering og er slået fra med Sodium eller Iris. Ressourcepakker med egne terrænshadere kan give konflikter. Kister og andre separat tegnede objekter kan stadig dække figuren. Ved mange lag kan gennemsigtigheden lægge sig oven i hinanden. Udtoning og efterbehandling kan påvirke billedhastigheden. Ved lav FPS kan du sænke solkvaliteten eller slå Alle shaders fra.
 
 Brugerfladens grafik er tegnet til moddet med udgangspunkt i brugerens skærmbilleder. Se også [den officielle præsentation](https://www.minecraft.net/en-us/about-dungeons-ii) og [opdelingen af UI-lag i Default-Dungeons](https://github.com/Faithful-Pack/Default-Dungeons/tree/dungeons-latest/Content/UI/Materials/HotBar). Ingen filer fra Default-Dungeons følger med. Kør eventuelt `node design/paint.mjs` med Inkscape og DejaVu Sans installeret for at genskabe PNG-filerne. Skriften Liberation Sans Bold følger med under SIL Open Font License i `assets/almost_minecraft_dungeons/font/license.txt`.
 

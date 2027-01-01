@@ -24,31 +24,21 @@ public final class Pointer {
             && !c.player.hasVehicle() && !c.player.isSpectator() && !c.player.isFallFlying() && !c.player.isSwimming();
     }
 
-    public static void move(double dx, double dy) {
-        var window = MinecraftClient.getInstance().getWindow();
-        double gain = Options.SENSITIVITY.value / 100.0;
-        double w = window.getScaledWidth() * .5 - 1, h = window.getScaledHeight() * .5 - 1;
-        x = Math.clamp(x + dx * gain, -w, w);
-        y = Math.clamp(y + dy * gain, -h, h);
-    }
-
     public static void pick(double fov) {
         highlighted = null;
         if (!enabled()) return;
         var c = MinecraftClient.getInstance();
         var camera = c.gameRenderer.getCamera();
         if (!camera.isReady()) return;
-        if(mode==2) {
-            x=0;
-            // Move the raised reticle onto the camera axis at the vertical limit.
-            double blend=Math.clamp((90.0-camera.getPitch())/24,0,1);
-            y=-.085*c.getWindow().getScaledHeight()*blend*blend*(3-2*blend);
-        } else move(0,0);
+        x=0;
+        // Move the raised reticle onto the camera axis at the vertical limit.
+        double blend=Math.clamp((90.0-camera.getPitch())/24,0,1);
+        y=-.085*c.getWindow().getScaledHeight()*blend*blend*(3-2*blend);
         var p = c.player;
         var eyes = p.getEyePos();
         double k = 2 * Math.tan(Math.toRadians(fov * .5)) / c.getWindow().getScaledHeight();
         var v = new Vector3f((float)(x*k), (float)(-y*k), -1).rotate(camera.getRotation()).normalize();
-        boolean down=mode==2 && camera.getPitch()>=89.95f;
+        boolean down=camera.getPitch()>=89.95f;
         Vec3d from=down?eyes:camera.getPos();
         Vec3d end=down?eyes.add(0,-96,0):from.add(v.x*96,v.y*96,v.z*96);
         var block = c.world.raycast(new RaycastContext(from,end,RaycastContext.ShapeType.OUTLINE,
@@ -89,7 +79,7 @@ public final class Pointer {
             if (wall.getType() == HitResult.Type.MISS || wall.getBlockPos().equals(block.getBlockPos())) hit = block;
         }
         c.crosshairTarget = hit;
-        if(mode==2 && !aiming() && !forcing) return;
+        if(!aiming() && !forcing) return;
         var d = point.subtract(eyes);
         float yaw = (float)Math.toDegrees(Math.atan2(-d.x,d.z));
         if(d.horizontalLengthSquared()>1e-8)p.setYaw(p.getYaw() + MathHelper.wrapDegrees(yaw - p.getYaw()));
@@ -103,7 +93,7 @@ public final class Pointer {
     }
 
     public static void faceTarget() {
-        if(mode!=2 || !enabled()) return;
+        if(!enabled()) return;
         var c=MinecraftClient.getInstance();
         var p=c.player;
         forcing=true;

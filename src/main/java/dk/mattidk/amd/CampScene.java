@@ -19,6 +19,30 @@ final class CampScene {
     private float t,flame;
     private PlayerEntityModel<?> actor;
     private boolean slim;
+    // The local player and network handler can disappear before the saving
+    // panorama renders. Keep both the texture and arm model for this session.
+    private static java.util.UUID skinOwner;
+    private static SkinTextures lastSkin;
+
+    static void rememberSkin(MinecraftClient client,SkinTextures skin){
+        var id=client.getGameProfile().getId();
+        if(id==null)return;
+        if(!id.equals(skinOwner)){
+            skinOwner=id;
+            lastSkin=null;
+        }
+        var fallback=net.minecraft.client.util.DefaultSkinHelper.getSkinTextures(id);
+        if(lastSkin==null || !skin.texture().equals(fallback.texture())) lastSkin=skin;
+    }
+
+    private static SkinTextures campSkin(MinecraftClient client){
+        var id=client.getGameProfile().getId();
+        if(lastSkin!=null && skinOwner.equals(id)
+                && client.currentScreen instanceof net.minecraft.client.gui.screen.MessageScreen)return lastSkin;
+        var skin=client.getSkinProvider().getSkinTextures(client.getGameProfile());
+        rememberSkin(client,skin);
+        return id==null ? skin : lastSkin;
+    }
 
     private void begin(Matrix4f transform){
         matrix=transform;
@@ -391,7 +415,7 @@ final class CampScene {
     }
     private void player(DrawContext g,Matrix4f world,float t){
         var client=MinecraftClient.getInstance();
-        SkinTextures skin=client.getSkinProvider().getSkinTextures(client.getGameProfile());
+        SkinTextures skin=campSkin(client);
         boolean thin=skin.model()==SkinTextures.Model.SLIM;
         if(actor==null||thin!=slim){
             slim=thin;
