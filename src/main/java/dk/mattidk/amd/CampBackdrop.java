@@ -17,7 +17,7 @@ final class CampBackdrop {
         CoreShaderRegistrationCallback.EVENT.register(ctx->ctx.register(
             Identifier.of("almost_minecraft_dungeons","backdrop"),VertexFormats.POSITION_TEXTURE_COLOR,p->shader=p));
     }
-    static void draw(int w,int h,Runnable landscape){
+    static void draw(int w,int h,float seconds,Runnable landscape){
         if(!Options.SHADERS.on() || shader==null){
             landscape.run();
             return;
@@ -41,6 +41,7 @@ final class CampBackdrop {
             target.beginWrite(true);
         }
         RenderSystem.setShader(()->shader);
+        shader.getUniformOrDefault("Time").set(seconds);
         RenderSystem.setShaderTexture(0,scene.getColorAttachment());
         var buf=Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS,VertexFormats.POSITION_TEXTURE_COLOR);
         buf.vertex(0,0,0).texture(0,1).color(0xffffffff);

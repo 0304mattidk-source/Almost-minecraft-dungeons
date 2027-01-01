@@ -59,33 +59,18 @@ final class CampScene {
         }
         begin(new Matrix4f().scale(h/450f,h/450f,1));
         rect(0,208,width,242,0xff203870);
-        // Preserve the original 16:9 treeline independently of moving clouds.
-        rng.setSeed(80852782894371L);
-        // Layered banks. The winding channel widens toward the clearing.
-        for(int j=0;j<3;j++){
-            int c=new int[]{0xff142e7e,0xff0e245e,0xff0b1740}[j];
-            float last=0;
-            for(int x=0;x<width;x+=4){
-                float k=x/width;
-                int y=(int)(125+19*j+12*sin(x*.023+j*5)+6*sin(x*.061+j)-abs(k-.5)*95+rng.nextInt(6));
-                if(x>0){
-                    v(x-4,last,0,c);v(x,y,0,c);v(x,331,0,c);v(x-4,331,0,c);
-                }
-                if(x+4>=width)rect(x,y,4,331-y,c);
-                last=y;
-                if(rng.nextInt(4)==0)fir(x,y+3,4+rng.nextInt(4+j*4),c);
-            }
-        }
+        rng.setSeed(533);
+        terrain(width);
         for(int y=128;y<315;y+=3){
             float d=(y-128)/187f;
             float bend=.495f+.062f*(float)sin(12*d+1)+.022f*(float)sin(26*d);
             float mid=width*bend;
-            float r=10+120*d+13*(float)sin(17*d);
+            float r=5+112*d+9*(float)sin(17*d);
             int blue=(int)(d*24);
             float next=d+3f/187;
             float mid2=width*(.495f+.062f*(float)sin(12*next+1)+.022f*(float)sin(26*next));
-            float r2=10+120*next+13*(float)sin(17*next);
-            band(mid-r,mid+r,y,mid2-r2,mid2+r2,y+3,0xff18419e-blue*0x000104);
+            float r2=5+112*next+9*(float)sin(17*next);
+            band(mid-r,mid+r,y,mid2-r2,mid2+r2,y+3,0xff163d91-blue*0x000104);
             for(int k=0;k<4;k++){
                 float u=r*(rng.nextFloat()*1.8f-.9f);
                 rect(mid+u+2*(float)sin(t+k+y),y+rng.nextInt(3),2+rng.nextInt(12),1,0x263e79d7);
@@ -93,7 +78,7 @@ final class CampScene {
             if(y%9!=2)continue;
             for(int side:new int[]{-1,1}){
                 float x=mid+side*(r+3);
-                rect(x-8,y-6,19,10,0xff0d1d46);
+                rect(x-8,y-6,19,10,0xff0b1c42);
                 rect(x-8,y-6,19,3,0xff26386e);
                 if(rng.nextBoolean())fir(x,y-4,2+rng.nextInt(5),0xff0a193b);
             }
@@ -106,7 +91,11 @@ final class CampScene {
                 int edge=terrace(j,i);
                 int x=center+j*5;
                 rect(x,edge,5,water-edge,0xff101b3c);
-                rect(x,edge,5,3,0xff213054);
+                int lip=water-6-(abs(j)/4)*3-(j<0?3:0);
+                rect(x,edge,5,lip-edge,0xff122850);
+                rect(x,edge,5,4,0xff1c3766);
+                rect(x,lip-2,5,2,0xff1b325d);
+                if(j%4==0)rect(x,lip,4,water-lip,0xff0b1737);
                 rect(x,water-2,5,2,0xff142449);
                 if(abs(j)>=8 && j%2==0)fir(x,edge+2,4+i,0xff101934);
             }
@@ -129,34 +118,33 @@ final class CampScene {
             fir(x,y+6,5+rng.nextInt(13),c);
         }
         end();
-        valleyFog(width,h);
     }
-    private void valleyFog(float width,int h){
-        if(!Options.SHADERS.on())return;
-        begin(new Matrix4f().scale(h/450f,h/450f,1));
-        // Three independent soft bands with staggered breaks over the river.
-        for(int layer=0;layer<3;layer++){
-            float phase=t*(.065f+.024f*layer)+layer*2.7f;
-            for(int i=0;i<80;i++){
-                float x=i*width/80;
-                float y=161+layer*31+9*(float)sin(i*.1+phase);
-                float mask=.5f+.5f*(float)sin(i*.19+phase);
-                for(int j=-4;j<=4;j++){
-                    int alpha=round((4+9*mask)*(1-j*j/20f));
-                    rect(x,y+5*j,width/80,5,(alpha<<24)|0x728ede);
+    // Orthographic rows of stepped ground. Draw each ledge and its tree line
+    // before the next, so nearer banks hide the roots of the distant forest.
+    private void terrain(float width){
+        int[] face={0xff162e70,0xff11245a,0xff0a1a46,0xff081836,0xff08132d};
+        int[] top={0xff213d88,0xff203878,0xff192f63,0xff122952,0xff102344};
+        for(int row=0;row<face.length;row++){
+            float step=4+2*row;
+            int last=0;
+            for(float x=0;x<width;x+=step){
+                float u=x/width;
+                double ridge=sin(17*u+row*2.7)+.46*sin(41*u+row)+.24*sin(88*u-row);
+                int y=4*(int)((123+23*row-94*abs(u-.51)+12*ridge)/4);
+                int ledge=4+row*2;
+                rect(x,y,step,332-y,face[row]);
+                rect(x,y,step,ledge,top[row]);
+                if(x>0 && last<y)rect(x,y,step*.42f,ledge+5,face[row]);
+                if(rng.nextFloat()<.40+.25*sin(57*u+row)){
+                    int size=2+rng.nextInt(2+row);
+                    fir(x+step*.5f,y+ledge*.45f,size,face[row]);
                 }
+                last=y;
             }
         }
-        for(int i=0;i<22;i++){
-            float x=(i*67+t*(i%3+1)*1.6f)%(width+220)-180;
-            int y=166+(i*19)%104;
-            rect(x,y,145,8,0x087099fc);
-            rect(x+32,y-4,120,14,0x06598aff);
-        }
-        end();
     }
     private static int terrace(int j,int island){
-        return 136+island*4+abs(j)/3*7;
+        return 137+island*4+abs(j)/3*5;
     }
     private void fir(float x,float y,int size,int c){
         rect(x-1,y-size*3,3,size*3+4,c);
@@ -483,7 +471,7 @@ final class CampScene {
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         try{
-            CampBackdrop.draw(w,h,()->sky(w,h));
+            CampBackdrop.draw(w,h,t,()->sky(w,h));
             RenderSystem.depthMask(true);
             RenderSystem.enableDepthTest();
             // Perspective divide about the centre, preserving GUI depth at the fire.
