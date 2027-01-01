@@ -17,7 +17,7 @@ final class CampWorlds extends Screen {
     private final CampScreen camp;
     private CompletableFuture<List<LevelSummary>> pending;
     private List<LevelSummary> worlds=List.of();
-    private int first, slots, left, pane, top;
+    private int first, slots, left, pane, top, cancelWidth;
     private String status;
     private LevelSummary choice;
     private long deadline;
@@ -88,7 +88,7 @@ final class CampWorlds extends Screen {
                 boolean hot=active&&isSelected();
                 if(hot){
                     g.fill(x-4,y,x+w,y+h-1,0x684d321f);
-                    CampScreen.diamond(g,x-8,y+h/2,2,0xffffbf49);
+                    CampScreen.diamond(g,x-10,y+h/2,2,0xffffbf49);
                 }
                 int color=!active?0xff9b9daf:hot?0xffffc55b:0xfff6ecda;
                 var text=name.copy().formatted(Formatting.BOLD);
@@ -102,12 +102,13 @@ final class CampWorlds extends Screen {
         addDrawableChild(b);
     }
 
-    private int cancelHeight(){return Math.clamp(height/19,16,28);}
-    private int cancelY(){return height-height/8-cancelHeight();}
+    private int cancelHeight(){return CampScreen.cancelHeight(height);}
+    private int cancelY(){return CampScreen.railEnd(height)-cancelHeight()/2-cancelHeight();}
     private void cancelButton(){
-        Text label=Text.translatable("amd.camp.cancel").formatted(Formatting.BOLD);
+        Text label=CampScreen.heading(Text.translatable("amd.camp.cancel").formatted(Formatting.BOLD));
         int h=cancelHeight(),y=cancelY();
-        int w=Math.max(h*4,textRenderer.getWidth(label)+Math.max(15,h)+14);
+        cancelWidth=Math.max(h*4,textRenderer.getWidth(label)+Math.max(15,h)+14);
+        int w=cancelWidth;
         if(!Options.BUTTONS.on()){
             action(left,y,w,h,label,null,this::close,true);
             return;
@@ -127,7 +128,6 @@ final class CampWorlds extends Screen {
                 int cy=top+(h-2)/2;
                 int keyWidth=Math.max(15,h);
                 int key=right-keyWidth-4;
-                // Bold glyphs use two passes. Keep both on whole pixels at every GUI scale.
                 int labelX=x+(key-x-textRenderer.getWidth(label))/2;
                 g.drawTextWithShadow(textRenderer,label,labelX,cy-4,0xfffff9ee);
                 var m=g.getMatrices();
@@ -196,24 +196,17 @@ final class CampWorlds extends Screen {
             int edge=left+pane+12;
             for(int x=0;x<edge;x+=2)g.fill(x,0,x+2,height,((int)(220*(1-Math.pow((double)x/edge,4)))<<24)|0x050b1a);
             int y=top-20;
-            if(Options.BUTTONS.on()){
-                g.fill(left-10,y,left-9,CampScreen.railEnd(width,height),0x997e828e);
-                CampScreen.diamond(g,left-10,CampScreen.railEnd(width,height),2,0xffbd945a);
-            }
-            g.drawTextWithShadow(textRenderer,title.copy().formatted(Formatting.BOLD),left,y,0xffffc55b);
+            if(Options.BUTTONS.on())CampScreen.rail(g,width,height,y,pane);
+            g.drawTextWithShadow(textRenderer,CampScreen.heading(title.copy().formatted(Formatting.BOLD)),left,y,0xffffc55b);
             if(status!=null||pending!=null)g.drawTextWithShadow(textRenderer,status==null?Text.literal("..."):Text.translatable(status),left,top+6,0xffeee6da);
         }else{
-            int h=cancelHeight(),y=cancelY(),end=y+h+h/2;
+            int h=cancelHeight(),y=cancelY();
             long ms=Math.max(0,deadline-Util.getMeasuringTimeMs());
-            Text wait=(ms==0?Text.literal("LOADING..."):Text.translatable("amd.camp.wait",(ms+999)/1000)).formatted(Formatting.BOLD);
+            Text wait=CampScreen.heading((ms==0?Text.literal("LOADING..."):Text.translatable("amd.camp.wait",(ms+999)/1000)).formatted(Formatting.BOLD));
             float scale=Math.min(h/12f,(float)pane/textRenderer.getWidth(wait));
-            if(Options.BUTTONS.on()){
-                int rail=left-10;
-                g.fill(rail,y-h,rail+1,end-2,0x997e828e);
-                g.fill(rail+2,end,left+4*h,end+1,0x997e828e);
-                CampScreen.diamond(g,rail,end,2,0xff858085);
-                CampScreen.diamond(g,rail,end,1,0xff24232b);
-            }
+            if(Options.BUTTONS.on())CampScreen.rail(g,width,height,y-h-18,
+                Math.max(cancelWidth,
+                    Math.round(textRenderer.getWidth(wait)*scale))+8);
             var m=g.getMatrices();
             m.push();
             m.translate(left,y-h,0);

@@ -516,22 +516,6 @@ final class CampScene {
                 foliage.draw(world,t,flame,w,h);
                 if(actorTime>=0)player(g,world,actorTime);
             }finally{ RenderSystem.setProjectionMatrix(gui,sort); }
-            // A soft halo around the fire in screen space, behind the labels.
-            var fire=lens.transformProject(world.transformPosition(FIRE_X,.65f,FIRE_Z,new org.joml.Vector3f()));
-            RenderSystem.disableDepthTest();
-            RenderSystem.depthMask(false);
-            RenderSystem.disableCull();
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            begin(new Matrix4f());
-            for(int i=1;i<=26;i++){
-                float r=s*.052f*i*flame;
-                for(int j=-7;j<=7;j++){
-                    float a=r*(float)sqrt(1-j*j/64f);
-                    rect(fire.x-a,fire.y+(j-.5f)*r/8,2*a,r/8,i<9?0x0affdf65:0x03ff8010);
-                }
-            }
-            end();
         }finally{
             RenderSystem.enableDepthTest();
             RenderSystem.depthMask(true);

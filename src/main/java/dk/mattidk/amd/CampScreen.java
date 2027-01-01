@@ -23,19 +23,41 @@ public final class CampScreen extends Screen {
         scene.render(g,width,height,(Util.getMeasuringTimeMs()-dawn)*.001f,actorTime);
         g.fillGradient(0,height/2,width,height,0x0002020e,0x65040512);
     }
-    static int railEnd(int width,int height){
-        return height-5;
+    static int cancelHeight(int height){return Math.clamp(height/19,16,28);}
+    static int railEnd(int height){
+        int h=cancelHeight(height);
+        return height-height/8+h/2;
     }
     private static long arrival=-1;
     private static boolean entered;
     static int left(int width){return Math.max(18,width/20);}
-    static int menuTop(int width,int height){return height-5*spacing(width,height)-4;}
+    static int menuTop(int width,int height){return railEnd(height)-5*spacing(width,height)-4;}
     public static int spacing(int width,int height){return Math.max(15,Math.min(height/16,width/24));}
     public static void rail(DrawContext g,int width,int height){
-        int x=left(width)-10,row=spacing(width,height);
-        int end=railEnd(width,height);
-        g.fill(x,menuTop(width,height)-row/3,x+1,end,0x997e828e);
-        diamond(g,x,end,2,0xffbd945a);
+        rail(g,width,height,menuTop(width,height)-spacing(width,height)/2,width/3);
+    }
+    // Keep the countdown corner fixed, extending only the arms for longer lists.
+    static void rail(DrawContext g,int width,int height,int top,int length){
+        int x=left(width)-10,end=railEnd(height);
+        int right=Math.min(width-1,left(width)+length);
+        int fade=Math.max(9,spacing(width,height)*2);
+        int start=Math.max(0,top-fade/2);
+        int solid=Math.min(end-3,start+fade);
+        g.fillGradient(x,start,x+1,solid,0x007e828e,0x997e828e);
+        g.fill(x,solid,x+1,end-2,0x997e828e);
+        int last=right-Math.min(fade,(right-x)/2);
+        g.fill(x+3,end,last,end+1,0x997e828e);
+        for(int i=last;i<right;i++){
+            int alpha=153*(right-i)/(right-last);
+            g.fill(i,end,i+1,end+1,(alpha<<24)|0x7e828e);
+        }
+        diamond(g,x,end,2,0xff858085);
+        diamond(g,x,end,1,0xff24232b);
+    }
+    private static final net.minecraft.util.Identifier FONT=net.minecraft.util.Identifier.of("almost_minecraft_dungeons","camp");
+    static Text heading(Text label){
+        if(!Options.BUTTONS.on())return label;
+        return label.copy().styled(style->style.withFont(FONT).withBold(false));
     }
 
     public CampScreen(Screen parent) {
@@ -59,7 +81,8 @@ public final class CampScreen extends Screen {
         addDrawableChild(menuButton(textRenderer,width,height,4,i,label,action));
     }
     public static ButtonWidget menuButton(net.minecraft.client.font.TextRenderer textRenderer,int w,int h,
-                                          int count,int i,Text label,ButtonWidget.PressAction action){
+                                          int count,int i,Text message,ButtonWidget.PressAction action){
+        Text label=heading(message);
         int row=spacing(w,h),x=left(w),y=menuTop(w,h);
         int top=CampLayout.menuY(y,row,i);
         return new ButtonWidget(x-5,top,count==4?w/4:w/3,row,label,action,supplier->supplier.get()){
